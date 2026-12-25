@@ -1,40 +1,50 @@
-/* Colours that go with each place. Set data-place="snow" on an element, and use them there and inside of it. */
+/* Colours that go with each place, by day and by night. Set data-place="snow" on an element, and use them there and inside
+   of it. A page shows them by day unless it says `color-scheme: dark`, or `light dark` to follow the system. */
 [data-place] {
-  --wander-ink: #fbf6ec;
-  --wander-chosen: #1f1810; /* words on ink or on the accent */
+  --wander-ink: light-dark(#16231b, #f6f1e6);
+  --wander-chosen: light-dark(#fffdf7, #16231b); /* words on ink */
+  --wander-on-accent: #16231b; /* words on the accent */
 }
 [data-place='snow'] {
-  --wander-bg: #1b2532;
-  --wander-raise: #28354a;
-  --wander-edge: #3d4d66;
-  --wander-soft: #b9c4d3;
-  --wander-accent: #ffcd85;
+  --wander-bg: light-dark(#e6eff4, #101a21);
+  --wander-raise: light-dark(#fcfdfe, #1b2932);
+  --wander-edge: light-dark(#bfd0da, #364a56);
+  --wander-soft: light-dark(#485965, #a9bdc8);
+  --wander-accent: #83bfd8;
+  --wander-deep: light-dark(
+    #23637f,
+    #93cde4
+  ); /* the accent for words, and for the rim of what has its colour */
 }
 [data-place='meadow'] {
-  --wander-bg: #1c2716;
-  --wander-raise: #2a3821;
-  --wander-edge: #435535;
-  --wander-soft: #bccaae;
-  --wander-accent: #ffd569;
+  --wander-bg: light-dark(#ebf2e1, #131b10);
+  --wander-raise: light-dark(#fdfef9, #1f2a19);
+  --wander-edge: light-dark(#c5d3b3, #3c4b32);
+  --wander-soft: light-dark(#4e5d46, #b2c2a4);
+  --wander-accent: #98c873;
+  --wander-deep: light-dark(#3a6d2d, #abd888);
 }
 [data-place='woods'] {
-  --wander-bg: #2a1a11;
-  --wander-raise: #3b271a;
-  --wander-edge: #5b4130;
-  --wander-soft: #d6bfab;
-  --wander-accent: #ffb066;
+  --wander-bg: light-dark(#f6ecdf, #1e150f);
+  --wander-raise: light-dark(#fffdf9, #2c2018);
+  --wander-edge: light-dark(#dcc7ae, #503e30);
+  --wander-soft: light-dark(#665242, #cdb7a5);
+  --wander-accent: #eca06c;
+  --wander-deep: light-dark(#98471c, #f3b185);
 }
 [data-place='room'] {
-  --wander-bg: #1d2a28;
-  --wander-raise: #2a3b38;
-  --wander-edge: #435a55;
-  --wander-soft: #b6cac4;
-  --wander-accent: #f6c987;
+  --wander-bg: light-dark(#f0ebf7, #18141e);
+  --wander-raise: light-dark(#fefdff, #251f2f);
+  --wander-edge: light-dark(#d0c4e1, #453b57);
+  --wander-soft: light-dark(#594f6d, #bfb3d0);
+  --wander-accent: #b9a2e2;
+  --wander-deep: light-dark(#5f3f9d, #cbb8ee);
 }
 [data-place='beach'] {
-  --wander-bg: #232738;
-  --wander-raise: #32374d;
-  --wander-edge: #4b526d;
-  --wander-soft: #c1c6d9;
-  --wander-accent: #ffc197;
+  --wander-bg: light-dark(#fbece7, #201615);
+  --wander-raise: light-dark(#fffcfa, #2f2222);
+  --wander-edge: light-dark(#e6c4ba, #58413f);
+  --wander-soft: light-dark(#6c514c, #d5bab5);
+  --wander-accent: #f0998a;
+  --wander-deep: light-dark(#a23c2f, #f8b3a6);
 }

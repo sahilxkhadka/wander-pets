@@ -11,9 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^5.2.0",
     "@wander-pets/engine": "1.4.0",
     "@wander-pets/react": "1.4.0",
+    "@wander-pets/ui": "1.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

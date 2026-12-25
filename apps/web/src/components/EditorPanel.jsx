@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { DogEditor } from '@wander-pets/react';
+import { Icon } from '@wander-pets/ui';
 import css from './EditorPanel.module.css';
 
 export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {
@@ -17,7 +18,10 @@ export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {
           <button type="button" onClick={onCancel}>
             Cancel
           </button>
-          <button className="main">Save</button>
+          <button className="main">
+            Save
+            <Icon name="check" />
+          </button>
         </div>
       </header>
       <label className={css.name}>
@@ -35,7 +39,7 @@ export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {
       </label>
       <DogEditor value={draft} onChange={onChange} />
       {draft.id && (
-        <button type="button" className={css.remove} onClick={onRemove}>
+        <button type="button" className={`quiet danger ${css.remove}`} onClick={onRemove}>
           Remove {draft.name || 'this dog'}
         </button>
       )}

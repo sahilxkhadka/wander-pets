@@ -1,0 +1,146 @@
+/* Photos that lie on the page, each a little askew. The chosen one is straight, on top, and taped down. */
+.dogs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--photo, 76px), 1fr));
+  gap: 16px 10px;
+  min-width: 0;
+  padding: 8px 0 0;
+  border: 0;
+}
+.dogs label {
+  position: relative;
+  cursor: pointer;
+}
+.dogs input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo,
+.dogs .new {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 5px 5px 6px;
+  border-radius: 6px;
+}
+.photo {
+  position: relative;
+  background: light-dark(#fffefb, #efe9dd);
+  box-shadow:
+    0 0 0 1px rgb(40 30 20 / 0.13),
+    0 3px 7px -1px rgb(40 30 20 / 0.24);
+  color: #16231b;
+  transform: rotate(var(--askew));
+  transition:
+    transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.2s ease;
+}
+.dogs label:nth-of-type(4n + 1) {
+  --askew: -2.2deg;
+}
+.dogs label:nth-of-type(4n + 2) {
+  --askew: 1.4deg;
+}
+.dogs label:nth-of-type(4n + 3) {
+  --askew: -0.8deg;
+}
+.dogs label:nth-of-type(4n) {
+  --askew: 2.3deg;
+}
+.photo img,
+.photo i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--accent);
+  font: 800 1.9em/1 var(--sans);
+}
+.photo b {
+  overflow: hidden;
+  font-size: 0.95em;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: 50%;
+  width: 40px;
+  height: 15px;
+  background: color-mix(in srgb, var(--accent) 88%, transparent);
+  opacity: 0;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    97% 25%,
+    100% 50%,
+    97% 75%,
+    100% 100%,
+    0 100%,
+    3% 75%,
+    0 50%,
+    3% 25%
+  );
+  transform: translate(-50%, -7px) rotate(-3deg);
+  transition:
+    transform 0.2s ease,
+    opacity 0.15s ease;
+}
+.dogs label:hover .photo {
+  transform: rotate(0deg) translateY(-3px);
+}
+.dogs input:checked + .photo {
+  box-shadow:
+    0 0 0 2.5px var(--deep),
+    0 6px 12px -2px rgb(40 30 20 / 0.34);
+  transform: translateY(-2px);
+}
+.dogs input:checked + .photo::before {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(-3deg);
+}
+.dogs input:focus-visible + .photo {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+/* an empty place in the album */
+.dogs .new {
+  border: 2px dashed color-mix(in srgb, var(--soft) 60%, var(--paper));
+  background: none;
+  box-shadow: none;
+  color: var(--soft);
+  font-size: 0.95em;
+  font-weight: 650;
+}
+.dogs .new i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.08;
+  font: 400 2.4em/1 var(--sans);
+}
+.dogs .new:hover {
+  border-color: var(--deep);
+  background: var(--card);
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  .dogs input:checked + .photo {
+    outline: 3px solid Highlight;
+  }
+}

@@ -1,46 +1,64 @@
-.intro {
+.head,
+.lead {
   display: grid;
-  gap: 18px;
-  padding-block: clamp(14px, 4vw, 40px) clamp(24px, 4vw, 40px);
+  gap: 14px;
 }
-.intro > div {
-  display: grid;
-  gap: 16px;
-  color: var(--soft);
-  font-size: 1.1rem;
-}
-.install {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-  padding: 5px 5px 5px 18px;
-  border-radius: 14px;
-  background: var(--raise);
-  color: var(--ink);
-}
-.install code {
-  overflow-x: auto;
-  padding-block: 8px;
-  font-size: 0.88rem;
+.head span {
   white-space: nowrap;
-  scrollbar-width: none;
 }
-.install button {
-  flex: none;
-  width: 40px;
-  padding: 0;
-  border-radius: 10px;
-  background: var(--edge);
+/* a word under a marker */
+.word,
+.word:enabled:hover,
+.word:enabled:active {
+  --mark: #f3c667;
+  display: inline;
+  min-height: 0;
+  margin: 0 -0.06em;
+  padding: 0.02em 0.1em 0.04em;
+  border: 0;
+  border-radius: 0.14em 0.3em 0.18em 0.34em;
+  background: linear-gradient(
+      transparent 14%,
+      color-mix(in srgb, var(--mark) var(--much, 78%), transparent) 0 94%,
+      transparent 0
+    )
+    no-repeat;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  transform: none;
 }
-@media (min-width: 900px) {
-  .intro {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 48px;
+.word:enabled:hover {
+  --much: 100%;
+}
+.word:enabled:active {
+  --much: 55%;
+}
+.word[data-trick='spin'],
+.word[data-trick='spin']:enabled:hover,
+.word[data-trick='spin']:enabled:active {
+  --mark: #86c4dc;
+}
+.word[data-trick='roll'],
+.word[data-trick='roll']:enabled:hover,
+.word[data-trick='roll']:enabled:active {
+  --mark: #bfa8e6;
+}
+@media (prefers-color-scheme: dark) {
+  .word,
+  .word:enabled:hover,
+  .word:enabled:active {
+    color: #16231b;
   }
-  .intro h1 {
-    max-width: 12ch;
-  }
+}
+.lead p {
+  max-width: 46ch;
+}
+.lead div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 12px;
+  padding-block: 4px 8px;
 }

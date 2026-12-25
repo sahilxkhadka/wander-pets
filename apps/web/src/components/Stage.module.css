@@ -1,60 +1,104 @@
-.stage {
+/* A photo on white paper, also at night. */
+.photo {
+  color-scheme: light;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
-  background: var(--raise);
+  padding: 10px 10px 0;
+  border-radius: 10px;
+  background: #fffefb;
+  box-shadow:
+    0 0 0 1px rgb(40 30 20 / 0.1),
+    0 14px 30px -12px rgb(40 30 20 / 0.42);
+  color: var(--ink);
 }
+.stage {
+  border-radius: 5px;
+  background: var(--edge);
+}
+.photo figcaption {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 8px 2px 13px 6px;
+}
+.photo h2 {
+  overflow: hidden;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo figcaption span {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo button {
+  flex: none;
+  width: 44px;
+  min-height: 38px;
+  padding: 0;
+}
+
+/* What the trainer calls out: thick letters, cut out of paper */
 .cue {
   position: absolute;
-  inset: auto 0 14%;
+  inset: auto 0 9%;
   padding-inline: 16px;
-  font-size: clamp(2.2rem, 6vw, 3.6rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  color: #fffdf5;
+  font: 850 clamp(2.4rem, 5.4vw, 4rem) / 1 var(--sans);
+  letter-spacing: -0.035em;
   text-align: center;
-  text-shadow:
-    0 2px 3px rgb(0 0 0 / 0.35),
-    0 4px 22px rgb(0 0 0 / 0.5);
+  -webkit-text-stroke: 0.2em #16231b;
+  paint-order: stroke fill;
   pointer-events: none;
   animation: call 1.5s both;
 }
 @keyframes call {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.94);
+    transform: translateY(14px) rotate(-5deg) scale(0.8);
     animation-timing-function: cubic-bezier(0.2, 1.7, 0.5, 1);
   }
   15%,
-  80% {
+  82% {
     opacity: 1;
-    transform: none;
+    transform: rotate(-3deg);
   }
   100% {
     opacity: 0;
-    transform: translateY(8px) scale(0.94);
+    transform: rotate(-3deg) scale(0.94);
   }
 }
 .busy,
 .note {
   position: absolute;
   left: 50%;
-  bottom: 18px;
+  bottom: 16px;
   display: flex;
   align-items: center;
   gap: 10px;
   width: max-content;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - 28px);
   padding: 9px 16px;
-  border-radius: 22px;
-  background: rgb(20 18 16 / 0.8);
-  font-weight: 650;
+  border-radius: 14px;
+  background: #16231b;
+  color: #fffdf7;
+  font: 600 1rem/1.25 var(--sans);
   transform: translateX(-50%);
   pointer-events: none;
 }
 .busy i {
+  flex: none;
   width: 18px;
   height: 18px;
   border: 3px solid rgb(255 250 240 / 0.3);
-  border-top-color: var(--sun);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: turn 0.9s linear infinite;
 }
@@ -63,19 +107,15 @@
     transform: rotate(1turn);
   }
 }
-.camera {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 42px;
-  min-height: 42px;
-  padding: 0;
-  border-radius: 50%;
-  background: rgb(24 21 18 / 0.7);
-}
-@media (min-width: 900px) {
-  .stage {
-    border-radius: 26px;
+@media (min-width: 940px) {
+  .photo {
+    padding: 14px 14px 0;
+  }
+  .photo figcaption {
+    padding: 12px 2px 18px 6px;
+  }
+  .photo h2 {
+    font-size: 2.1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

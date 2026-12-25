@@ -9,16 +9,30 @@
   inset: 0;
 }
 
+/* A trick on a button. It is as wide as you make it. */
+.wander-trick {
+  display: block;
+  width: 76px;
+  aspect-ratio: 38 / 31;
+  background: var(--wander-sheet) var(--wander-at) / 400% 400% no-repeat;
+}
+.wander-shape {
+  background: var(--wander-fur);
+  mask: var(--wander-sheet) var(--wander-at) / 400% 400% no-repeat;
+}
+
 /* The editor for home-made dogs. It is dark on light, or light on dark where the page says `color-scheme: dark`. Its
    colours can also be set from outside, one by one or with places.css. */
 .wander-editor {
   --ink: var(--wander-ink, CanvasText);
-  --chosen: var(--wander-chosen, Canvas);
-  --raise: var(--wander-raise, color-mix(in srgb, CanvasText 9%, Canvas));
-  --soft: var(--wander-soft, color-mix(in srgb, CanvasText 65%, Canvas));
-  --accent: var(--wander-accent, auto);
+  --raise: var(--wander-raise, Canvas);
+  --edge: var(--wander-edge, color-mix(in srgb, CanvasText 22%, Canvas));
+  --soft: var(--wander-soft, color-mix(in srgb, CanvasText 68%, Canvas));
+  --accent: var(--wander-accent, #98c873);
+  --on-accent: var(--wander-on-accent, #16231b);
+  --deep: var(--wander-deep, light-dark(#3a6d2d, #abd888));
   display: grid;
-  gap: 16px;
+  gap: 22px;
   color: var(--ink);
 }
 .wander-editor * {
@@ -31,14 +45,14 @@
   border: 0;
 }
 .wander-choice > legend {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   padding: 0;
   font-weight: 700;
 }
 .wander-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 9px 7px;
 }
 .wander-chips label {
   position: relative;
@@ -53,44 +67,55 @@
   opacity: 0;
   cursor: pointer;
 }
+/* A key: it stands a little above the page, and stays down when it is chosen. */
 .wander-chips label > span {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 18px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 13px;
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
   background: var(--raise);
+  box-shadow: 0 3px 0 var(--edge);
   font-weight: 600;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.15s ease;
 }
 .wander-chips label:hover > span {
-  filter: brightness(1.18);
+  border-color: var(--deep);
 }
 .wander-chips input:checked + span {
-  background: var(--ink);
-  color: var(--chosen);
-  filter: none;
+  border-color: var(--deep);
+  background: var(--accent);
+  box-shadow: 0 0 0 var(--deep);
+  color: var(--on-accent);
+  transform: translateY(3px);
 }
 .wander-chips input:focus-visible + span {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 .wander-chips span i {
-  width: 15px;
-  height: 15px;
-  margin-left: -3px;
+  width: 18px;
+  height: 18px;
+  margin-left: -4px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.25),
+    0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent);
 }
 .wander-chips span img {
   width: 34px;
   height: 34px;
-  margin: -4px 0 -4px -9px;
-  border-radius: 50%;
+  margin: 0 0 0 -7px;
+  border-radius: 8px;
 }
 .wander-sliders {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 .wander-slider {
   display: grid;
@@ -102,10 +127,48 @@
   display: block;
   width: 100%;
   min-width: 0;
-  height: 28px;
+  height: 30px;
   margin: 0;
-  accent-color: var(--accent);
+  background: none;
   cursor: pointer;
+  appearance: none;
+}
+.wander-slider input::-webkit-slider-runnable-track {
+  height: 10px;
+  border: 1.5px solid var(--edge);
+  border-radius: 5px;
+  background:
+    linear-gradient(var(--deep), var(--deep)) center / 2px 100% no-repeat,
+    var(--raise);
+}
+.wander-slider input::-moz-range-track {
+  height: 7px;
+  border: 1.5px solid var(--edge);
+  border-radius: 5px;
+  background: var(--raise);
+}
+.wander-slider input::-webkit-slider-thumb {
+  width: 26px;
+  height: 24px;
+  margin-top: -10px;
+  border: 1.5px solid var(--deep);
+  border-radius: 9px;
+  background: var(--accent);
+  box-shadow: 0 3px 0 var(--deep);
+  appearance: none;
+}
+.wander-slider input::-moz-range-thumb {
+  width: 24px;
+  height: 22px;
+  border: 1.5px solid var(--deep);
+  border-radius: 9px;
+  background: var(--accent);
+  box-shadow: 0 3px 0 var(--deep);
+}
+.wander-slider input:focus-visible {
+  border-radius: 10px;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 .wander-slider small {
   display: flex;

@@ -28,7 +28,7 @@ export function PaintCard({ name, painting: { state, share, minutes }, onPaint }
     <section className={css.card}>
       <h3>{title}</h3>
       <progress max={1} value={share} aria-label={`${name}, painted so far`} />
-      <p>{note}</p>
+      <p className="aside">{note}</p>
       <button type="button" onClick={() => onPaint(state === 'paused')}>
         {state === 'paused' ? 'Go on painting' : 'Stop for now'}
       </button>

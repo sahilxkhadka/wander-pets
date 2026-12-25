@@ -1,5 +1,6 @@
 export { WanderPet } from './WanderPet.jsx';
 export { DogEditor } from './DogEditor.jsx';
+export { TrickPicture } from './TrickPicture.jsx';
 export { useVisitor } from './useVisitor.js';
 export {
   CUES,

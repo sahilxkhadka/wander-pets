@@ -27,6 +27,8 @@ it('gives only what a choice needs', () => {
   expect(files).toContain('img/snow-pixel.webp');
   expect(files.join()).not.toMatch(/film|sky|pixel.tiger/);
   expect(files).toContain('img/tiger-face.webp'); // for the editor
+  expect(files).toContain('img/rusty-tricks.webp');
+  expect(files).not.toContain('img/tiger-tricks.webp');
   expect(filesFor({ dogs: ['rusty'], looks: ['film'] })).toContain('film/see-through.webm');
   expect(() => filesFor({ dogs: ['garfield'] })).toThrow('garfield');
   expect(() => filesFor({ looks: ['vhs'] })).toThrow('vhs');

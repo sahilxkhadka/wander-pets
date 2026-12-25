@@ -29,6 +29,7 @@ export function filesFor({ dogs = DOGS, looks = LOOKS } = {}) {
   const ends = looks.flatMap((look) => PLACES[look]);
   const pictures = readdirSync(join(folder, 'img')).filter((file) => {
     const [name, end] = file.replace('.webp', '').split('-');
+    if (end === 'tricks') return dogs.includes(name);
     return DOGS.includes(name) || ends.includes(end); // the editor for home-made dogs shows all five faces
   });
   const clips = looks

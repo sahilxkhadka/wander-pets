@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { startFrom } from '@wander-pets/react';
+import { DOGS, startFrom } from '@wander-pets/react';
 import { EditorPanel } from './EditorPanel.jsx';
+import { Intro } from './Intro.jsx';
 import { PlayPanel } from './PlayPanel.jsx';
 import { Stage } from './Stage.jsx';
 import { useStored } from '../hooks/useStored.js';
@@ -15,38 +16,39 @@ export function Yard({ kennel, look, setLook, draft, setDraft }) {
   const [paint, setPaint] = useStored('wander-pets-paint', (stored) =>
     stored === 'later' ? 'later' : 'auto',
   );
+  const { dog } = kennel;
+  const isEditing = !!draft;
 
   // The editor and the tricks are not equally long: begin at the top of either.
-  const isEditing = !!draft;
   useEffect(() => {
     if (yard.current.getBoundingClientRect().top < 0) yard.current.scrollIntoView();
   }, [isEditing]);
 
-  const makeOne = () => {
-    const { dog } = kennel;
+  const play = (name) => stage.current.play(name);
+  const makeOne = () =>
     setDraft({ ...startFrom(typeof dog === 'string' ? dog : dog.base), name: '' });
-  };
 
   // A dog that has just been made has its portrait taken.
-  const isHere = async (dog) => {
-    if (draft || !dog.id || kennel.faces[dog.id]) return;
-    kennel.keepFace(dog.id, await stage.current.portrait());
+  const isHere = async (who) => {
+    if (draft || !who.id || kennel.faces[who.id]) return;
+    kennel.keepFace(who.id, await stage.current.portrait());
   };
 
   return (
-    <section ref={yard} className={css.yard} id="yard" aria-label="Play with the dogs">
+    <section ref={yard} className={css.yard} aria-label="Play with the dogs">
+      {!isEditing && <Intro name={DOGS[dog] ?? dog.name} onTrick={play} />}
       <div className={css.stage}>
         <Stage
           ref={stage}
-          dog={draft ?? kennel.dog}
+          dog={draft ?? dog}
           {...{ look, paint }}
-          draft={!!draft}
+          draft={isEditing}
           onTrick={setTrick}
           onPainting={setPainting}
           onReady={isHere}
         />
       </div>
-      {draft ? (
+      {isEditing ? (
         <EditorPanel
           draft={draft}
           onChange={setDraft}
@@ -63,9 +65,9 @@ export function Yard({ kennel, look, setLook, draft, setDraft }) {
         <PlayPanel
           {...{ kennel, look, setLook, painting, trick }}
           onPaint={(goesOn) => setPaint(goesOn ? 'auto' : 'later')}
-          onTrick={(name) => stage.current.play(name)}
+          onTrick={play}
           onMake={makeOne}
-          onChange={() => setDraft({ ...kennel.dog })}
+          onChange={() => setDraft({ ...dog })}
         />
       )}
     </section>

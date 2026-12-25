@@ -3,7 +3,6 @@ import { HOMES, LOOKS } from '@wander-pets/react';
 import { Extensions } from './components/Extensions.jsx';
 import { Footer } from './components/Footer.jsx';
 import { Header } from './components/Header.jsx';
-import { Intro } from './components/Intro.jsx';
 import { UseIt } from './components/UseIt.jsx';
 import { Yard } from './components/Yard.jsx';
 import { useKennel } from './hooks/useKennel.js';
@@ -28,7 +27,6 @@ export function App() {
     <>
       <Header />
       <main>
-        <Intro />
         <Yard {...{ kennel, look, setLook, draft, setDraft }} />
         <UseIt dog={kennel.dog} look={look} />
         <Extensions />

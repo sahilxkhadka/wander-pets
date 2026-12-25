@@ -1,0 +1,41 @@
+/* The dog stands on a strip of ground in the colour of its place. */
+.trick {
+  --face: light-dark(var(--card), color-mix(in srgb, var(--card), #fff 9%));
+  --ground: color-mix(in srgb, var(--accent) 34%, var(--card));
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 5px 2px 8px;
+  border-radius: 15px;
+  background: linear-gradient(
+    var(--face) calc(100% - 41px),
+    var(--ground) 0 calc(100% - 28px),
+    var(--face) 0
+  );
+  font-size: 0.95em;
+  font-weight: 600;
+}
+.trick span {
+  width: min(92px, 100%);
+  margin-bottom: 6px;
+  transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.trick:enabled:hover span {
+  transform: translateY(-3px);
+}
+.trick:enabled:active span,
+.trick.on span {
+  transform: none;
+}
+.trick.on:enabled {
+  --face: var(--accent);
+  --rim: var(--deep);
+  --ground: color-mix(in srgb, var(--accent) 72%, var(--deep));
+  box-shadow: 0 0 0 var(--rim);
+  color: var(--on-accent);
+  transform: translateY(var(--lip));
+}
+.trick:disabled span {
+  filter: grayscale(1);
+  opacity: 0.38;
+}

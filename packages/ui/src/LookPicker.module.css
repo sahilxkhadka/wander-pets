@@ -1,0 +1,74 @@
+.looks {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.looks legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 700;
+}
+.looks > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.looks label {
+  position: relative;
+  cursor: pointer;
+}
+.looks input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.looks span {
+  display: grid;
+  gap: 7px;
+  padding: 3px 3px 7px;
+  border: 1.5px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 var(--lip) 0 var(--edge);
+  font-size: max(13px, 0.9em);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.15s ease;
+}
+.looks i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: var(--sheet) 0 0 / 500% 100% no-repeat;
+}
+.looks label:hover span {
+  border-color: var(--deep);
+}
+.looks input:checked + span {
+  border-color: var(--deep);
+  background: var(--accent);
+  box-shadow: 0 0 0 var(--deep);
+  color: var(--on-accent);
+  transform: translateY(var(--lip));
+}
+.looks input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.looks p {
+  margin-top: 14px;
+}
+@media (forced-colors: active) {
+  .looks input:checked + span {
+    outline: 3px solid Highlight;
+  }
+}

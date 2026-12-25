@@ -1,152 +1,73 @@
-/* The place where the dog is sets the colours of the whole page, see places.css of the React package. */
+/* The page as a whole. Colours, type, buttons and fields come from packages/ui. */
+@font-face {
+  font-family: 'Literata Variable';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('@fontsource-variable/literata/files/literata-latin-wght-normal.woff2') format('woff2');
+}
 :root {
-  --ink: var(--wander-ink);
-  --dark: var(--wander-chosen);
-  --bg: var(--wander-bg);
-  --raise: var(--wander-raise);
-  --edge: var(--wander-edge);
-  --soft: var(--wander-soft);
-  --sun: var(--wander-accent);
-
-  color-scheme: dark;
+  --side: clamp(16px, 4vw, 44px);
   scroll-behavior: smooth;
   scroll-padding-top: 20px;
-  background: var(--bg);
+  background: var(--paper);
   transition: background-color 0.5s ease;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
 }
 body {
   min-width: 300px;
   overflow-x: clip;
-  color: var(--ink);
-  font:
-    500 1rem/1.5 'Nunito Variable',
-    ui-rounded,
-    system-ui,
-    sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 main,
-body > #root > header,
-body > #root > footer {
-  max-width: 1240px;
+body > #root > header {
+  max-width: 1280px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 40px);
+  padding-inline: var(--side);
+}
+main p {
+  font:
+    450 1em/1.55 'Literata Variable',
+    Georgia,
+    serif;
+  text-wrap: pretty;
 }
 h1,
 h2,
 h3 {
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.5rem, 6.4vw, 4.25rem);
-  font-weight: 850;
+  font-size: clamp(2.55rem, 1.6rem + 3.6vw, 4.4rem);
+  font-weight: 780;
 }
 h2 {
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-  font-weight: 800;
+  font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.2rem);
+  font-weight: 750;
 }
 h3 {
-  font-size: 1.15rem;
-  font-weight: 750;
-  letter-spacing: -0.005em;
-}
-p {
-  text-wrap: pretty;
-}
-a {
-  color: var(--sun);
+  font-size: 1.12rem;
   font-weight: 700;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  letter-spacing: -0.01em;
 }
-a:hover {
+main a:not(.button) {
+  color: var(--deep);
+  font-family: var(--sans);
+  font-weight: 650;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+main a:hover {
   text-decoration-color: currentColor;
 }
 code {
   font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 }
-
-button,
-input {
-  color: inherit;
-  font: inherit;
-}
-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 7px 16px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--raise);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    filter 0.15s ease,
-    transform 0.12s ease;
-}
-button:enabled:hover {
-  filter: brightness(1.18);
-}
-button:enabled:active {
-  transform: scale(0.97);
-}
-button:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-button.main {
-  background: var(--sun);
-  color: var(--dark);
-  font-weight: 800;
-}
-:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.icon {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.icon.filled {
-  fill: currentColor;
-  stroke: none;
-}
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
   }
 }

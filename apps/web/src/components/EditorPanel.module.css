@@ -1,50 +1,39 @@
 .panel {
   display: grid;
-  gap: 18px;
+  gap: 24px;
+  padding-bottom: 8px;
 }
 .panel header {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   top: var(--below-stage);
-  margin-block: -10px;
-  padding-block: 10px;
-  background: var(--bg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+  margin-block: -12px;
+  padding-block: 12px 14px;
+  background: var(--paper);
 }
 .panel header h2 {
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
   overflow-wrap: anywhere;
 }
 .panel header div {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 .name {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-weight: 700;
 }
 .name input {
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--edge);
-  border-radius: 13px;
-  background: var(--raise);
-  font-weight: 550;
-}
-.name input::placeholder {
-  color: var(--soft);
-  opacity: 1;
+  min-height: 50px;
+  font-size: 1.15rem;
 }
 .remove {
   justify-self: start;
-  background: none;
-  color: #ffb3a1;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }

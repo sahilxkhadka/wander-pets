@@ -1,23 +1,37 @@
-import { CopyButton } from './CopyButton.jsx';
+import { Icon } from '@wander-pets/ui';
 import css from './Intro.module.css';
 
-const INSTALL = 'npm install @wander-pets/react @wander-pets/assets';
-
-export function Intro() {
+/** The headline, and what this is. The marked words can be tapped, and the dog does what they say. */
+export function Intro({ name, onTrick }) {
+  const word = (trick, text) => (
+    <button type="button" className={css.word} data-trick={trick} onClick={() => onTrick(trick)}>
+      {text}
+    </button>
+  );
   return (
-    <section className={css.intro} id="top">
-      <h1>A good dog for your React app</h1>
-      <div>
+    <>
+      <header className={css.head} id="top">
+        <h1>
+          Five dogs that <span>{word('sit', 'sit')},</span> {word('spin', 'spin')} and{' '}
+          {word('roll', 'roll over')} on your page
+        </h1>
+        <p className="aside">Tap a marked word, and {name} does it.</p>
+      </header>
+      <div className={css.lead}>
         <p>
-          Five lifelike dogs that wag, sit, spin and nap on your page. They hold still when nobody
-          is there, so they cost next to nothing. Open source, and at home in Chrome and VS Code
-          too.
+          They live in a React component, in Chrome and in VS Code. When nobody is there they hold
+          still, so they cost your computer next to nothing.
         </p>
-        <p className={css.install}>
-          <code>{INSTALL}</code>
-          <CopyButton text={INSTALL} label="Copy the command" />
-        </p>
+        <div>
+          <a className="button main" href="#use">
+            Put one on your page
+            <Icon name="down" />
+          </a>
+          <a className="button" href="#extensions">
+            Chrome and VS Code
+          </a>
+        </div>
       </div>
-    </section>
+    </>
   );
 }

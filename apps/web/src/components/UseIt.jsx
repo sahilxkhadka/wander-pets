@@ -2,6 +2,8 @@ import { HOW_THEY_ARE_MADE, REACT_DOCS } from '../links.js';
 import { CopyButton } from './CopyButton.jsx';
 import css from './UseIt.module.css';
 
+const INSTALL = 'npm install @wander-pets/react @wander-pets/assets';
+
 const sample = (dog, look) => {
   const props = [`dog="${dog}"`];
   if (look !== 'auto') props.push(`look="${look}"`);
@@ -60,11 +62,14 @@ export function UseIt({ dog, look }) {
   return (
     <section className={css.use} id="use">
       <div className={css.words}>
-        <h2>One component</h2>
+        <h2>One component, and the dog moves in</h2>
         <p>
-          Give it a size, pick a dog and a look, and ask for tricks. The example follows what you
-          choose above. Every look loads only its own code, and a dog fetches a film when it needs
-          it.
+          Give it a size, a dog and a look, and ask for tricks. The example is always the dog you
+          chose above. A look loads only its own code, and a dog fetches a film when it needs it.
+        </p>
+        <p className={css.install}>
+          <code>{INSTALL}</code>
+          <CopyButton text={INSTALL} label="Copy the command" />
         </p>
         <table>
           <caption>
@@ -88,14 +93,16 @@ export function UseIt({ dog, look }) {
             ))}
           </tbody>
         </table>
-        <p>
-          <a href={REACT_DOCS}>Everything the component can do</a>
-          <br />
+        <p className={css.links}>
+          <a href={REACT_DOCS}>Everything it can do</a>
           <a href={HOW_THEY_ARE_MADE}>How the dogs are made</a>
         </p>
       </div>
       <div className={css.code}>
-        <CopyButton text={code} label="Copy the example" />
+        <header>
+          Buddy.jsx
+          <CopyButton text={code}>Copy</CopyButton>
+        </header>
         <Code text={code} />
       </div>
     </section>
