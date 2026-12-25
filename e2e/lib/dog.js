@@ -1,5 +1,21 @@
 import { expect } from '@playwright/test';
 
+/**
+ * A dog that may choose its look is pixel art on a weak computer. The tests want the same one everywhere, also on the
+ * two cores that GitHub lends.
+ */
+export const pretendStrong = (page) =>
+  page.addInitScript(() => {
+    const is = (value) => ({ get: () => value });
+    Object.defineProperties(Navigator.prototype, {
+      hardwareConcurrency: is(4),
+      deviceMemory: is(8),
+    });
+  });
+
+/** How long a live dog may take to come: a computer without a graphics card draws one picture a second, or less. */
+export const LIVE = 100_000;
+
 /** Wait until the dog is there, in this look if one is given, and no older picture lies over it. */
 export async function dogIsHere(page, look, timeout = 20_000) {
   const stage = page.locator('.gd-stage');

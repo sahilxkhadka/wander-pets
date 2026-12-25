@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { dogIsHere, movement } from './lib/dog.js';
+import { LIVE, dogIsHere, movement, pretendStrong } from './lib/dog.js';
 import { expectNoFlaws } from './lib/flaws.js';
 
 const errors = [];
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
+  await pretendStrong(page);
   errors.length = 0;
   page.on('pageerror', (error) => errors.push(error.stack));
   page.on('console', (message) => {
@@ -17,15 +18,16 @@ const LOOKS = { Filmed: 'film', 'Pixel art': 'pixel', Drawn: 'drawn', 'Live 3D':
 for (const [title, look] of Object.entries(LOOKS)) {
   test(`${title}: the dog comes and does a trick`, async ({ page }) => {
     if (look === 'live') {
-      test.slow(); // a computer without a graphics card draws one or two pictures a second
+      test.slow();
       await page.setViewportSize({ width: 380, height: 640 });
     }
     await page.goto('./');
     await page.getByRole('radio', { name: title }).check({ force: true });
-    await dogIsHere(page, look);
+    const timeout = look === 'live' ? LIVE : undefined;
+    await dogIsHere(page, look, timeout);
     await page.getByRole('button', { name: 'Spin' }).dispatchEvent('click');
     await page.waitForTimeout(600);
-    expect(await movement(page)).toBeGreaterThan(0.02);
+    await expect.poll(() => movement(page), { timeout }).toBeGreaterThan(0.02);
   });
 }
 

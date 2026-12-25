@@ -9,7 +9,8 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
   fullyParallel: true,
-  workers: isCI ? 2 : '50%', // without a graphics card every dog keeps a core busy
+  workers: '50%', // without a graphics card every dog keeps a core busy
+  expect: { timeout: isCI ? 20_000 : 5_000 }, // GitHub's computers are small
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',

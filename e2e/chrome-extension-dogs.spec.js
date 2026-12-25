@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startFrom, toCode } from '../packages/engine/src/dogs/own.js';
 import { reelKey } from '../packages/engine/src/shelf.js';
-import { dogIsHere } from './lib/dog.js';
+import { LIVE, dogIsHere } from './lib/dog.js';
 import { expect, test } from './lib/extension.js';
 
 const tab = (page, name) => page.getByRole('tab', { name });
@@ -62,7 +62,7 @@ for (const [look, kind] of [
 }
 
 test('the dog can be shown in every look', async ({ open }) => {
-  test.slow(); // live 3D without a graphics card
+  test.slow();
   const page = await open('panel.html', { quiet: true, hair: 12_000 });
   await page.setViewportSize({ width: 320, height: 560 });
   await tab(page, 'Dogs').click();
@@ -73,7 +73,7 @@ test('the dog can be shown in every look', async ({ open }) => {
     ['Filmed', 'film'],
   ]) {
     await page.getByRole('radio', { name: title }).click({ force: true });
-    await dogIsHere(page, look);
+    await dogIsHere(page, look, look === 'live' ? LIVE : undefined);
   }
 });
 

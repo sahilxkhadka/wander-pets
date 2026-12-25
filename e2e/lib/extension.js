@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { test as base, chromium, expect } from '@playwright/test';
+import { pretendStrong } from './dog.js';
 
 const dist = join(import.meta.dirname, '../../extensions/chrome/dist');
 
@@ -52,6 +53,7 @@ export const test = base.extend({
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
       });
+      await pretendStrong(page);
       await page.addInitScript((value) => {
         window.goodDogTest = value;
       }, test);
