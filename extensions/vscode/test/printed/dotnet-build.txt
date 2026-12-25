@@ -1,0 +1,13 @@
+[?1h=  Determining projects to restore...
+  Restored /home/me/shop/Broken.csproj (in 351 ms).
+[39;49m[91m/home/me/shop/Program.cs(5,17): error CS0029: Cannot implicitly convert type 'string' to 'int' [/home/me/shop/Broken.csproj]
+[39;49m[39;49m[91m/home/me/shop/Program.cs(6,34): error CS0103: The name 'm' does not exist in the current context [/home/me/shop/Broken.csproj]
+[39;49m
+Build FAILED.
+[39;49m
+[39;49m[91m/home/me/shop/Program.cs(5,17): error CS0029: Cannot implicitly convert type 'string' to 'int' [/home/me/shop/Broken.csproj]
+/home/me/shop/Program.cs(6,34): error CS0103: The name 'm' does not exist in the current context [/home/me/shop/Broken.csproj]
+[39;49m    0 Warning(s)
+[39;49m[39;49m[91m    2 Error(s)
+[39;49m
+Time Elapsed 00:00:04.44

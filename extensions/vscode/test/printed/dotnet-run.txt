@@ -1,0 +1,4 @@
+[?1h=Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
+   at Program.Name(String s) in /home/me/shop/Program.cs:line 3
+   at Program.Main() in /home/me/shop/Program.cs:line 7
+[?1h=

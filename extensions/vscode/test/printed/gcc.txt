@@ -1,0 +1,12 @@
+[01m[Kmain.c:[m[K In function ‘[01m[Kmain[m[K’:
+[01m[Kmain.c:4:3:[m[K [01;35m[Kwarning: [m[Kimplicit declaration of function ‘[01m[Kprinf[m[K’; did you mean ‘[01m[Kprintf[m[K’? [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wimplicit-function-declaration-Wimplicit-function-declaration]8;;[m[K]
+    4 |   [01;35m[Kprinf[m[K("a");
+      |   [01;35m[K^~~~~[m[K
+      |   [32m[Kprintf[m[K
+[01m[Kmain.c:5:10:[m[K [01;31m[Kerror: [m[K‘[01m[Ky[m[K’ undeclared (first use in this function)
+    5 |   return [01;31m[Ky[m[K;
+      |          [01;31m[K^[m[K
+[01m[Kmain.c:5:10:[m[K [01;36m[Knote: [m[Keach undeclared identifier is reported only once for each function it appears in
+[01m[Kmain.c:3:7:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kunused[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+    3 |   int [01;35m[Kunused[m[K;
+      |       [01;35m[K^~~~~~[m[K

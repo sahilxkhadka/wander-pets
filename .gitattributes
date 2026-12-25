@@ -1,0 +1,18 @@
+* text=auto eol=lf
+*.webm binary
+*.webp binary
+*.bin binary
+*.png binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+
+# what programs printed in a terminal, to the letter
+extensions/vscode/test/heard/** -text linguist-generated
+extensions/vscode/test/printed/** -text linguist-generated
+
+# made by tools, not worth reading in a change
+package-lock.json -diff
+packages/assets/film/** linguist-generated
+packages/assets/pixel/** linguist-generated
+extensions/vscode/pictures/** linguist-generated

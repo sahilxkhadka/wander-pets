@@ -1,0 +1,7 @@
+BasedOnStyle: Google
+ColumnLimit: 110
+AllowShortFunctionsOnASingleLine: All
+AllowShortLoopsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: WithoutElse
+CommentPragmas: '^ '
+ReflowComments: Never

@@ -1,0 +1,30 @@
+[31m✖ counts the quantity [90m(2.819291ms)[39m[39m
+[34mℹ tests 1[39m
+[34mℹ suites 0[39m
+[34mℹ pass 0[39m
+[34mℹ fail 1[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 71.602343[39m
+
+[31m✖ failing tests:[39m
+
+test at test/v2.test.js:3:1
+[31m✖ counts the quantity [90m(2.819291ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 6
+  
+      at TestContext.<anonymous> [90m(/home/me/shop/[39mtest/v2.test.js:4:10[90m)[39m
+  [90m    at Test.runInAsyncScope (node:async_hooks:214:14)[39m
+  [90m    at Test.run (node:internal/test_runner/test:1047:25)[39m
+  [90m    at Test.start (node:internal/test_runner/test:944:17)[39m
+  [90m    at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)[39m {
+    generatedMessage: [33mtrue[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m2[39m,
+    expected: [33m6[39m,
+    operator: [32m'strictEqual'[39m,
+    diff: [32m'simple'[39m
+  }

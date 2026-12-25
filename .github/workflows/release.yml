@@ -1,0 +1,29 @@
+# Makes a release with both extensions when a tag like v1.5.0 is pushed, see docs/publishing.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Is it the version that the tag says?
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run lint
+      - run: npm test
+      - run: npm run package
+      - run: node tools/news.js > news.md
+      - run: gh release create "$GITHUB_REF_NAME" --title "Good Dog ${GITHUB_REF_NAME#v}" --notes-file news.md extensions/chrome/*.zip extensions/vscode/*.vsix
+        env:
+          GH_TOKEN: ${{ github.token }}

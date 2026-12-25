@@ -1,0 +1,48 @@
+.list {
+  display: grid;
+  gap: 6px;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 7px 8px 7px 14px;
+  border-radius: 14px;
+  background: var(--raise);
+}
+.list p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.list b {
+  display: block;
+  font-weight: 700;
+}
+.list small {
+  color: var(--soft);
+  font-size: 0.93rem;
+}
+.list button {
+  background: var(--edge);
+}
+.list select {
+  min-height: 36px;
+  padding: 5px 6px 5px 10px;
+  background: var(--bg);
+}
+.sounds button {
+  min-height: 36px;
+  padding: 6px 13px;
+}
+.sounds button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--dark);
+}
+.volume {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  align-items: center;
+  gap: 10px;
+}

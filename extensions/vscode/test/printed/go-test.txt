@@ -1,0 +1,26 @@
+# example.com/shop/broken
+broken/main.go:4:2: declared and not used: x
+broken/main.go:5:2: undefined: fmt
+FAIL	example.com/shop/broken [build failed]
+--- FAIL: TestTotal (0.00s)
+    cart_test.go:7: Total() = 3, want 4
+--- FAIL: TestFirst (0.00s)
+panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+
+goroutine 7 [running]:
+testing.tRunner.func1.2({0x6cb590, 0x16c9ce858318})
+	/usr/local/go1.27.5/src/testing/testing.go:2125 +0x232
+testing.tRunner.func1()
+	/usr/local/go1.27.5/src/testing/testing.go:2128 +0x329
+panic({0x6cb590?, 0x16c9ce858318?})
+	/usr/local/go1.27.5/src/runtime/panic.go:859 +0x125
+example.com/shop/shop.First(...)
+	/home/me/shop/shop/cart.go:11
+example.com/shop/shop.TestFirst(0x16c9ce8f8488?)
+	/home/me/shop/shop/cart_test.go:12 +0xa
+testing.tRunner(0x16c9ce8f8488, 0x6d6dd0)
+	/usr/local/go1.27.5/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go1.27.5/src/testing/testing.go:2260 +0x4d4
+FAIL	example.com/shop/shop	0.005s
+FAIL

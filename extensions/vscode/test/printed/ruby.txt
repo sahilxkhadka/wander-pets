@@ -1,0 +1,5 @@
+/home/me/shop/cart.rb:2:in `first': [1mundefined method `upcase' for nil ([1;4mNoMethodError[m[1m)[m
+
+[1m  a[0].upcase[m
+[1m      ^^^^^^^[m
+	from main.rb:2:in `<main>'

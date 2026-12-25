@@ -1,0 +1,40 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fields {
+  display: grid;
+  gap: 14px;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.setting > span:first-child {
+  min-width: 0;
+  line-height: 1.25;
+}
+.setting small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.93rem;
+}
+.setting input[type='number'] {
+  width: 74px;
+  text-align: right;
+}
+.key {
+  margin-bottom: 4px;
+}
+.key kbd {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--raise);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}

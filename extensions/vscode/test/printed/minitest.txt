@@ -1,0 +1,14 @@
+Run options: --seed 11977
+
+# Running:
+
+F
+
+Finished in 0.005576s, 179.3496 runs/s, 179.3496 assertions/s.
+
+  1) Failure:
+T#test_first [cart_test.rb:5]:
+Expected: "A"
+  Actual: "B"
+
+1 runs, 1 assertions, 1 failures, 0 errors, 0 skips

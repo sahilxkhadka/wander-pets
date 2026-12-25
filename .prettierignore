@@ -1,0 +1,7 @@
+dist
+package-lock.json
+packages/assets/film
+packages/assets/pixel
+extensions/vscode/test/heard
+extensions/vscode/test/printed
+extensions/vscode/pictures

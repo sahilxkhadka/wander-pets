@@ -1,0 +1,35 @@
+{
+  "name": "@good-dog/engine",
+  "version": "1.4.0",
+  "description": "Lifelike dogs for a web page: filmed, in pixels, drawn or live in 3D. Without a framework.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./src/live/places.js"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./own": {
+      "types": "./types/own.d.ts",
+      "default": "./src/dogs/own.js"
+    },
+    "./moves": "./src/moves/index.js",
+    "./painter": "./src/painter/index.js",
+    "./painter/fur.wasm": "./src/painter/fur.wasm",
+    "./painter/model": "./model/dog_skin.skn",
+    "./style.css": "./style.css"
+  },
+  "files": [
+    "src",
+    "model",
+    "types",
+    "style.css"
+  ],
+  "scripts": {
+    "build:wasm": "node tools/build-wasm.js"
+  },
+  "dependencies": {
+    "three": "0.185.1"
+  }
+}

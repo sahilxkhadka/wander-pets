@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test';
+import { dogIsHere, movement } from './lib/dog.js';
+import { expectNoFlaws } from './lib/flaws.js';
+
+const errors = [];
+
+test.beforeEach(({ page }) => {
+  errors.length = 0;
+  page.on('pageerror', (error) => errors.push(error.stack));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+const LOOKS = { Filmed: 'film', 'Pixel art': 'pixel', Drawn: 'drawn', 'Live 3D': 'live' };
+for (const [title, look] of Object.entries(LOOKS)) {
+  test(`${title}: the dog comes and does a trick`, async ({ page }) => {
+    if (look === 'live') {
+      test.slow(); // a computer without a graphics card draws one or two pictures a second
+      await page.setViewportSize({ width: 380, height: 640 });
+    }
+    await page.goto('./');
+    await page.getByRole('radio', { name: title }).check({ force: true });
+    await dogIsHere(page, look);
+    await page.getByRole('button', { name: 'Spin' }).dispatchEvent('click');
+    await page.waitForTimeout(600);
+    expect(await movement(page)).toBeGreaterThan(0.02);
+  });
+}
+
+test('nothing of the 3D part is loaded for a filmed dog', async ({ page }) => {
+  const scripts = [];
+  page.on('response', async (response) => {
+    if (response.url().endsWith('.js')) scripts.push(await response.text());
+  });
+  await page.goto('./');
+  await page.getByRole('radio', { name: 'Filmed' }).check({ force: true });
+  await dogIsHere(page, 'film');
+  expect(scripts.join().includes('WebGLRenderer')).toBe(false);
+});
+
+test('a home-made dog is painted, comes alive, and can be passed on', async ({ page, browser }) => {
+  test.slow(); // painting takes its time
+  await page.goto('./');
+  await page.getByRole('button', { name: 'New dog' }).click();
+  await dogIsHere(page, 'still');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Pepper');
+  await page.getByRole('radio', { name: 'White', exact: true }).check({ force: true });
+  await expectNoFlaws(page, 'the editor');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^Painting Pepper: \d+%$/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Pepper. Click to pet.' })).toBeVisible();
+  await expect(page.locator('label', { hasText: 'Pepper' }).locator('img')).toBeVisible();
+  const wag = page.getByRole('button', { name: 'Wag', exact: true });
+  await expect(wag).toBeDisabled();
+
+  // it comes alive with the first clip, and learns this trick with the second one
+  await dogIsHere(page, 'film', 80_000);
+  await expect(wag).toBeEnabled({ timeout: 80_000 });
+  await expectNoFlaws(page, 'while it is painted');
+
+  await page.reload();
+  await dogIsHere(page, 'film');
+  await expect(wag).toBeEnabled();
+  await page.getByRole('button', { name: 'Stop for now' }).click();
+  await expect(page.getByRole('heading', { name: /^Pepper is \d+% painted$/ })).toBeVisible();
+  const { own } = await page.evaluate(() => JSON.parse(localStorage.getItem('good-dog')));
+  const { id: _, ...pepper } = own[0];
+  expect(pepper).toMatchObject({ name: 'Pepper', base: 'shadow', coat: 'white' });
+
+  // somebody else opens the link
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (text) => {
+      window.copied = text;
+    };
+  });
+  await page.getByRole('button', { name: 'Copy a link to Pepper' }).click();
+  const link = await page.evaluate(() => window.copied);
+  const friend = await browser.newPage();
+  await friend.goto(link);
+  await expect(friend.getByRole('heading', { name: 'Pepper' })).toBeVisible();
+  await friend.close();
+});
+
+test('everything fits and can be read, with every dog', async ({ page }) => {
+  await page.goto('./');
+  for (const dog of ['Shadow', 'Bodhi', 'Rusty', 'Tiger', 'Toffee']) {
+    await page.getByRole('radio', { name: dog }).check({ force: true });
+    await expect(page.getByRole('heading', { name: dog, exact: true })).toBeVisible();
+    await page.waitForTimeout(500); // the colours change softly
+    await expectNoFlaws(page, dog);
+  }
+});
+
+test('who prefers less motion sees a dog that waits', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.getByRole('radio', { name: 'Filmed' }).check({ force: true });
+  await dogIsHere(page, 'film');
+  await page.waitForTimeout(500);
+  expect(await movement(page)).toBeLessThan(0.002);
+});

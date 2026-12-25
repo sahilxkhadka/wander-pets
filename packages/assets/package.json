@@ -1,0 +1,22 @@
+{
+  "name": "@good-dog/assets",
+  "version": "1.4.0",
+  "description": "The films, pixel pictures and places of the five good dogs, and what is needed to get them onto a server.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./vite": "./vite.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "good-dog-assets": "./copy.js"
+  },
+  "files": [
+    "film",
+    "pixel",
+    "img",
+    "*.js",
+    "THIRD-PARTY.md"
+  ]
+}

@@ -1,0 +1,17 @@
+[1m[91minvalid-syntax:[0m[1m Expected a parameter or the end of the parameter list[0m
+ [1m[94m--> [0mbad.py:1:7
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m def f(:
+  [1m[94m|[0m       [1m[91m^[0m
+[1m[94m2[0m [1m[94m|[0m   pass
+  [1m[94m|[0m
+
+[1m[91minvalid-syntax:[0m[1m Expected `)`, found newline[0m
+ [1m[94m--> [0mbad.py:1:8
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m def f(:
+  [1m[94m|[0m        [1m[91m^[0m
+[1m[94m2[0m [1m[94m|[0m   pass
+  [1m[94m|[0m
+
+Found 2 errors.

@@ -1,0 +1,51 @@
+# Changelog
+
+## 1.4.0
+
+Make your own dog.
+
+- A new page, _Make Your Own Dog_: size, legs, build, muzzle and fur, markings and colours, ears, tail, eyes, nose and collar. The dog on it is painted with the same realistic fur as the five and follows every change.
+- Your dog moves into the side bar with all tricks, all looks, and puppies that look like it. It is painted once, in the background, at the lowest priority.
+- Share codes: a dog can come from Good Dog for Chrome or from the web page, and go there.
+- The code is open source now, together with the Chrome extension and the dogs for React.
+- In light themes the names of agents that need you, or that are stuck, are easier to read.
+- In themes with high contrast a message with three buttons fits into the view again.
+
+## 1.3.0
+
+The dogs look much more like real dogs.
+
+- All five dogs and their puppies are drawn anew: bodies with the bones and the proportions of a real dog, faces with eyelids, brows, lips and nostrils, a coat of up to 120,000 single hairs, soft daylight, and pixels half as large as before.
+- They move like dogs. They sit down where they stand, walk their front paws forward to lie down, sleep curled up on one hip, and look at you over their noses. Walking, wagging, jumping, spinning and sitting down have twice as many pictures a second.
+- A soft shadow where their paws touch the ground.
+- What they wear and carry fits them better: glasses that you can see their eyes through, headphones on their ears, and the ball in the mouth instead of beside it.
+- A new icon: Rusty, as a painting.
+- The larger pixels are still there, as the new look _Large pixels_.
+- The package is larger, because of the finer pictures. As before, only the dog that you see is loaded, and only when its view is open.
+
+## 1.2.0
+
+The dog follows Claude Code and other coding agents.
+
+- It acts out the words that Claude Code shows while it works, _Simmering_ or _Moonwalking_, and what Claude does: reading, searching, writing, running tests. 50 small pixel scenes, with hats, tools and weather.
+- When an agent needs you, the status bar turns yellow and says what it asks. One click goes to its terminal. When it is done, you see how it went: tests, changed files, time. When it is stuck, you see why.
+- Another dog for every further agent, and a puppy for every helper.
+- Tests that Claude Code runs count: when they pass, the dog remembers the code, and when one still fails at the end, it has the line that broke.
+- Codex and Gemini are followed by what they show in the terminal.
+- Click beside the dog to throw a ball. Before, it came to where you clicked.
+- A hat at Christmas and New Year.
+- New settings: `goodDog.motion` (calm, lively or still) and `goodDog.followAgents`.
+
+## 1.1.0
+
+The dogs are pixel art now, in place of the films of 1.0.0.
+
+- They stand in front of your own theme, light, dark or high contrast. Where a dog would get lost against it, it gets an outline.
+- Even in the low view that VS Code opens at first, there is the whole dog, the place that broke as a link, and the button to track it down. Pull the view higher and the dog grows.
+- The dog walks through the view: it trots in, sniffs from side to side while it tracks, and comes to where you click.
+- Small signs beside it: a red exclamation mark while something is broken, a heart when you pet it, _z z_ when it sleeps.
+- Two buttons above the dog bring another dog, or another look: pixels, dots, or letters in your editor font.
+
+## 1.0.0
+
+The first version: fetch the line that broke, remember when it last worked, track down the change that broke it, take files back, and find your place again after a break. With five dogs.

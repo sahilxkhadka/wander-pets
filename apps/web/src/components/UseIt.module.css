@@ -1,0 +1,77 @@
+.use {
+  display: grid;
+  gap: 28px;
+  padding-top: clamp(64px, 10vw, 120px);
+}
+.words {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.words p {
+  max-width: 56ch;
+  color: var(--soft);
+  font-size: 1.05rem;
+}
+.words table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.words caption {
+  caption-side: bottom;
+  padding-top: 10px;
+  color: var(--soft);
+  font-size: 0.93rem;
+  text-align: left;
+}
+.words th,
+.words td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edge);
+  font-weight: 600;
+  text-align: right;
+}
+.words tbody th {
+  text-align: left;
+}
+.words thead th {
+  color: var(--soft);
+}
+.code {
+  position: relative;
+  min-width: 0;
+}
+.code pre {
+  overflow-x: auto;
+  padding: 26px 24px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 55%, black);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.code > button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  padding: 0;
+  border-radius: 12px;
+}
+.word {
+  color: var(--soft);
+}
+.text {
+  color: var(--sun);
+}
+.tag {
+  color: color-mix(in srgb, var(--sun) 45%, var(--ink));
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .use {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+  }
+}

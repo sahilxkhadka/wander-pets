@@ -1,0 +1,39 @@
+import { useEffect, useState } from 'react';
+import { HOMES, LOOKS } from '@good-dog/react';
+import { Extensions } from './components/Extensions.jsx';
+import { Footer } from './components/Footer.jsx';
+import { Header } from './components/Header.jsx';
+import { Intro } from './components/Intro.jsx';
+import { UseIt } from './components/UseIt.jsx';
+import { Yard } from './components/Yard.jsx';
+import { useKennel } from './hooks/useKennel.js';
+import { useStored } from './hooks/useStored.js';
+
+const placeOf = (dog) => (typeof dog === 'string' ? HOMES[dog] : dog.place);
+
+export function App() {
+  const kennel = useKennel();
+  const [look, setLook] = useStored('good-dog-look', (stored) =>
+    LOOKS.includes(stored) ? stored : 'auto',
+  );
+  const [draft, setDraft] = useState(null); // the dog in the editor
+  const place = placeOf(draft ?? kennel.dog);
+
+  // The place where the dog is sets the colours of the whole page.
+  useEffect(() => {
+    document.documentElement.dataset.place = place;
+  }, [place]);
+
+  return (
+    <>
+      <Header />
+      <main>
+        <Intro />
+        <Yard {...{ kennel, look, setLook, draft, setDraft }} />
+        <UseIt dog={kennel.dog} look={look} />
+        <Extensions />
+      </main>
+      <Footer />
+    </>
+  );
+}

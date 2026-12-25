@@ -1,0 +1,38 @@
+.yard {
+  --stage: clamp(260px, 46svh, 430px);
+  --below-stage: 0px; /* where something can stick to under the stage */
+  display: grid;
+  gap: 22px;
+}
+.yard :is(input, button) {
+  scroll-margin-block: calc(var(--below-stage) + 72px) 20px;
+}
+.stage {
+  height: var(--stage);
+  margin-inline: calc(-1 * clamp(16px, 4vw, 40px));
+}
+/* The dog stays in sight while you scroll through the tricks, unless it would hide them. */
+@media (min-height: 560px) {
+  .yard {
+    --below-stage: var(--stage);
+  }
+  .stage {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+}
+@media (min-width: 900px) {
+  .yard {
+    --stage: clamp(420px, 66svh, 620px);
+    --below-stage: 0px;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    align-items: start;
+    gap: 36px;
+  }
+  .stage {
+    position: sticky;
+    top: 20px;
+    margin-inline: 0;
+  }
+}

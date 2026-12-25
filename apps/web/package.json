@@ -1,0 +1,23 @@
+{
+  "name": "@good-dog/web",
+  "version": "1.4.0",
+  "private": true,
+  "description": "The page to play with the dogs, make your own and see how to use them.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.2.0",
+    "@good-dog/engine": "1.4.0",
+    "@good-dog/react": "1.4.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@good-dog/assets": "1.4.0"
+  }
+}

@@ -1,0 +1,231 @@
+@import '@good-dog/react/style.css';
+
+/* The colours of the editor come from the theme. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+body {
+  --gd-ink: var(--vscode-foreground);
+  --gd-chosen: var(--vscode-editor-background);
+  --gd-raise: color-mix(in srgb, var(--vscode-foreground) 10%, transparent);
+  --gd-soft: var(--vscode-descriptionForeground);
+  --gd-accent: var(--vscode-focusBorder);
+  margin: 0;
+  padding: 0;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  font: var(--vscode-font-size) / 1.45 var(--vscode-font-family);
+}
+#maker {
+  display: grid;
+  grid-template-columns: minmax(300px, 460px) minmax(260px, 560px);
+  align-items: start;
+  gap: 32px;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.show {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 14px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+h2 {
+  width: 100%;
+  font-size: 1em;
+}
+p {
+  margin: 0;
+}
+
+.picture {
+  --raise: var(--gd-raise);
+  --ink: var(--gd-ink);
+  --chosen: var(--gd-chosen);
+  position: relative;
+  margin: 0;
+}
+.picture canvas {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  aspect-ratio: 66 / 45;
+  object-fit: contain;
+  /* a light wall and a floor: dogs of every colour can be seen on it, in every theme */
+  background: linear-gradient(#d9dcd8, #e9e8e2 56%, #cfcac0 58%, #dedad1);
+}
+.picture[data-view='Face'] canvas {
+  background: linear-gradient(#cfd4d1, #e9e8e2);
+}
+.picture > p {
+  position: absolute;
+  inset: 40% 0 auto;
+  color: #3a3a36;
+  text-align: center;
+}
+.picture .gd-chips {
+  margin-top: 8px;
+}
+.gd-chips label > span {
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 400;
+}
+.gd-chips span i {
+  width: 13px;
+  height: 13px;
+  margin-left: -2px;
+}
+.gd-chips span img {
+  width: 24px;
+  height: 24px;
+  margin: -2px 0 -2px -6px;
+}
+.gd-choice > legend,
+.gd-slider b {
+  font-weight: 600;
+}
+
+button,
+input[type='text'] {
+  min-height: 28px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 4px;
+  font: inherit;
+}
+button {
+  padding: 4px 12px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  cursor: pointer;
+}
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.quiet,
+.dogs button {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+button.quiet:hover,
+.dogs button:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+input[type='text'] {
+  width: 100%;
+  padding: 4px 8px;
+  border-color: var(--vscode-input-border, transparent);
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+}
+input[type='text']:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+input[type='text']::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+body.vscode-high-contrast button,
+body.vscode-high-contrast-light button,
+body.vscode-high-contrast .gd-chips label > span,
+body.vscode-high-contrast-light .gd-chips label > span {
+  border: 1px solid var(--vscode-contrastBorder);
+}
+
+.name {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.name label {
+  flex: 1;
+}
+.name label span {
+  display: block;
+  margin-bottom: 4px;
+}
+.name button {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.news:not(:has(p:not(:empty))) {
+  display: none;
+}
+.news progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--vscode-progressBar-background);
+}
+.share,
+.share form,
+.dogs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.share form {
+  width: 100%;
+}
+.share form input {
+  flex: 1;
+}
+.share form p,
+.hint {
+  width: 100%;
+  color: var(--vscode-descriptionForeground);
+}
+.share form p {
+  color: var(--vscode-errorForeground);
+}
+.dogs button:not(.quiet) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+}
+.dogs button[aria-pressed='true'] {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+.dogs img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.dogs small {
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.93em;
+}
+.show > button.quiet {
+  justify-self: start;
+}
+@media (max-width: 680px) {
+  #maker {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 16px;
+  }
+  .show {
+    position: static;
+  }
+}
