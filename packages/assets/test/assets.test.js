@@ -1,10 +1,12 @@
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { expect, it } from 'vitest';
 import { CLIPS } from '../../engine/src/clips.js';
 import { DOGS, LOOKS, copyTo, filesFor, folder } from '../index.js';
 
+/** With the slashes that a web address has, also on Windows. */
+const plain = (path) => path.replaceAll(sep, '/');
 const list = async (look, dog) =>
   JSON.parse(await readFile(join(folder, look, `${dog}.json`), 'utf8'));
 
@@ -13,7 +15,7 @@ it('knows every file it holds', async () => {
     ['film', 'pixel', 'img'].map(async (part) =>
       (await readdir(join(folder, part), { recursive: true, withFileTypes: true }))
         .filter((entry) => entry.isFile())
-        .map((entry) => join(entry.parentPath, entry.name).slice(folder.length + 1)),
+        .map((entry) => plain(join(entry.parentPath, entry.name).slice(folder.length + 1))),
     ),
   );
   expect(filesFor().toSorted()).toEqual(kept.flat().toSorted());
@@ -48,7 +50,7 @@ it('copies them to a server', async () => {
   const target = await mkdtemp(join(tmpdir(), 'good-dog-'));
   try {
     const files = await copyTo(target, { dogs: ['toffee'], looks: ['pixel'] });
-    const copied = await readdir(target, { recursive: true });
+    const copied = (await readdir(target, { recursive: true })).map(plain);
     for (const file of files) expect(copied).toContain(file);
   } finally {
     await rm(target, { recursive: true });

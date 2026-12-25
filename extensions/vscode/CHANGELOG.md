@@ -8,6 +8,7 @@ Make your own dog.
 - Your dog moves into the side bar with all tricks, all looks, and puppies that look like it. It is painted once, in the background, at the lowest priority.
 - Share codes: a dog can come from Good Dog for Chrome or from the web page, and go there.
 - The code is open source now, together with the Chrome extension and the dogs for React.
+- With new versions of git the dog could not remember the code of a project before its first commit. Now it can.
 - In light themes the names of agents that need you, or that are stuck, are easier to read.
 - In themes with high contrast a message with three buttons fits into the view again.
 

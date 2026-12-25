@@ -11,6 +11,9 @@ updates:
     ignore:
       # the live dogs reach deep into three.js, so a new version needs somebody who looks at them
       - dependency-name: three
+      # typescript-eslint has to know a version first
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       # the types say which VS Code is the oldest that works
       - dependency-name: '@types/vscode'
       - dependency-name: '@types/node'

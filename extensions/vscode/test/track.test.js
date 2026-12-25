@@ -11,7 +11,13 @@ import { commit, playground, repository, write } from './lib.js';
 const HERE = playground();
 const COPIES = join(HERE, 'copies');
 mkdirSync(COPIES);
-vi.stubEnv('TMPDIR', COPIES); // where the dog makes its copies
+for (const name of ['TMPDIR', 'TEMP', 'TMP']) vi.stubEnv(name, COPIES); // where the dog makes its copies
+
+// Every shell of a terminal is told in its own way to run a command.
+const SHELLS =
+  process.platform === 'win32'
+    ? ['powershell.exe', 'cmd.exe', String.raw`C:\Program Files\Git\bin\bash.exe`]
+    : ['/bin/sh'];
 
 /** Runs a command in the real folder, where it has to fail. */
 function fail(command, cwd) {
@@ -24,7 +30,7 @@ function fail(command, cwd) {
 }
 
 /** Lets the dog find out which of these changes breaks the command. */
-async function find(shop, command, breakIt, sub = '') {
+async function find(shop, command, breakIt, { sub = '', shell = SHELLS[0] } = {}) {
   const repo = await repoOf(shop, join(HERE, 'store'));
   const good = await remember(repo);
   breakIt();
@@ -41,7 +47,7 @@ async function find(shop, command, breakIt, sub = '') {
     bad,
     command,
     cwd,
-    shell: '/bin/sh',
+    shell,
     finds,
     said() {},
     stopped: () => false,
@@ -91,13 +97,14 @@ describe('tracking', { timeout: 60_000 }, () => {
     expect(trail.runs).toBeLessThanOrEqual(9);
   });
 
-  it('works through npm test, in a folder with a space', async () => {
-    const shop = project('with a space');
-    const trail = await find(shop, 'npm test', () => {
+  it.each(SHELLS)('works through npm test in %s, in a folder with a space', async (shell) => {
+    const shop = project(`with a space ${SHELLS.indexOf(shell)}`);
+    const breakIt = () => {
       edit(shop, 'src/m1.js', ['x + 1', '1 + x']);
       edit(shop, 'src/m2.js', ['x + 2', 'x + 5']);
       edit(shop, 'src/m3.js', ['x + 3', '3 + x']);
-    });
+    };
+    const trail = await find(shop, 'npm test', breakIt, { shell });
     expect(trail.places).toEqual(['src/m2.js:7']);
   });
 
@@ -128,7 +135,7 @@ describe('tracking', { timeout: 60_000 }, () => {
   it('follows the links of a monorepo into the copy', async () => {
     const shop = repository(join(HERE, 'mono'));
     mkdirSync(join(shop, 'node_modules/@me'), { recursive: true });
-    symlinkSync('../../packages/lib', join(shop, 'node_modules/@me/lib'));
+    symlinkSync(join(shop, 'packages/lib'), join(shop, 'node_modules/@me/lib'), 'junction');
     commit(shop, {
       '.gitignore': 'node_modules\n',
       'package.json': '{"workspaces":["packages/*"]}',
@@ -139,7 +146,7 @@ describe('tracking', { timeout: 60_000 }, () => {
     });
     const breakIt = () =>
       write(shop, { 'packages/lib/i.js': 'module.exports = 8;\n', 'packages/app/readme.md': 'x' });
-    const trail = await find(shop, 'npm test', breakIt, 'packages/app');
+    const trail = await find(shop, 'npm test', breakIt, { sub: 'packages/app' });
     expect(trail.places).toEqual(['packages/lib/i.js:1']);
   });
 
@@ -147,7 +154,7 @@ describe('tracking', { timeout: 60_000 }, () => {
     const outside = join(HERE, 'outside');
     const shop = repository(join(HERE, 'innocent'), {
       'src.js': '// 1\n',
-      'test.mjs': `import { existsSync } from 'node:fs';\nif (existsSync('${outside}')) throw new Error('it is there');\n`,
+      'test.mjs': `import { existsSync } from 'node:fs';\nif (existsSync(${JSON.stringify(outside)})) throw new Error('it is there');\n`,
     });
     const trail = await find(shop, TEST, () => {
       write(HERE, { outside: '' });

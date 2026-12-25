@@ -25,6 +25,7 @@ The first open-source version. Everything is in one repository now, written anew
 
 - New: _Make Your Own Dog_.
 - Names of agents that need you are easier to read in light themes.
+- With new versions of git the dog could not remember the code of a project before its first commit. Now it can.
 
 **For people who make dogs**
 

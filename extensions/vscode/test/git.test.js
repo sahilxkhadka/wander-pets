@@ -20,6 +20,9 @@ const HERE = playground();
 const STORE = join(HERE, 'store');
 const folder = (name) => join(HERE, name);
 const open = (path) => memory.repoOf(path, STORE);
+const isWindows = process.platform === 'win32';
+// an awkward name, as far as Windows lets a file have one
+const ODD = isWindows ? "ü ber/näh 'q' .js" : 'ü ber/näh "q" .js';
 const list = (changes) => changes.map((c) => `${c.kind} ${c.path} +${c.plus} -${c.minus}`).sort();
 
 /** Everything about the files of a folder in one short text. */
@@ -33,7 +36,7 @@ function fingerprint(path) {
     if (!stat.isFile()) continue;
     hash.update(readFileSync(file));
     // git may renew the date of an object that it finds again
-    if (!/(?:^|\/)(?:objects\/|sharedindex)/.test(name)) hash.update(String(stat.mtimeMs));
+    if (!/(?:^|[\\/])(?:objects[\\/]|sharedindex)/.test(name)) hash.update(String(stat.mtimeMs));
   }
   return hash.digest('hex');
 }
@@ -41,11 +44,11 @@ function fingerprint(path) {
 describe('remembering', () => {
   it('sees what is changed, new, deleted, linked and binary, and touches nothing', async () => {
     const shop = repository(folder('all kinds'));
-    symlinkSync('a.txt', join(shop, 'link'));
+    if (!isWindows) symlinkSync('a.txt', join(shop, 'link'));
     commit(shop, {
       'a.txt': 'one\ntwo\nthree\n',
       'gone.txt': 'x\n',
-      'ü ber/näh "q" .js': 'let a\n',
+      [ODD]: 'let a\n',
       'run.sh': 'echo\n',
       '.gitignore': 'node_modules\n*.log\n',
     });
@@ -55,12 +58,14 @@ describe('remembering', () => {
     const before = await memory.remember(repo);
 
     rmSync(join(shop, 'gone.txt'));
-    rmSync(join(shop, 'link'));
-    symlinkSync('run.sh', join(shop, 'link'));
-    chmodSync(join(shop, 'run.sh'), 0o755);
+    if (!isWindows) {
+      rmSync(join(shop, 'link'));
+      symlinkSync('run.sh', join(shop, 'link'));
+      chmodSync(join(shop, 'run.sh'), 0o755);
+    }
     write(shop, {
       'a.txt': 'one\n2\nthree\nfour\n',
-      'ü ber/näh "q" .js': 'let b\n',
+      [ODD]: 'let b\n',
       'new file.js': 'n\n',
       'debug.log': 'no',
       'bin.dat': Buffer.from([0, 1, 2, 3]),
@@ -74,9 +79,8 @@ describe('remembering', () => {
       'A new file.js +1 -0',
       'D gone.txt +0 -1',
       'M a.txt +2 -1',
-      'M link +1 -1',
-      'M run.sh +0 -0',
-      'M ü ber/näh "q" .js +1 -1',
+      ...(isWindows ? [] : ['M link +1 -1', 'M run.sh +0 -0']),
+      `M ${ODD} +1 -1`,
     ]);
     expect(fingerprint(join(shop, '.git'))).toBe(own);
     expect(await memory.remember(repo), 'nothing changed: the same id').toBe(after);
@@ -92,7 +96,7 @@ describe('remembering', () => {
     mkdirSync(elsewhere);
     await memory.unpack(repo, before, elsewhere);
     expect(readFileSync(join(elsewhere, 'a.txt'), 'utf8')).toBe('one\ntwo\nthree\n');
-    expect(readlinkSync(join(elsewhere, 'link'))).toBe('a.txt');
+    if (!isWindows) expect(readlinkSync(join(elsewhere, 'link'))).toBe('a.txt');
     expect(existsSync(join(elsewhere, 'new file.js'))).toBe(false);
   });
 

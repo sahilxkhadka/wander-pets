@@ -7,7 +7,8 @@ import { afterAll } from 'vitest';
 
 /** An empty folder for one file of tests. */
 export function playground() {
-  const folder = realpathSync(mkdtempSync(join(tmpdir(), 'good-dog-test-')));
+  // in its long form, because Windows likes to shorten names: C:\Users\SOMEBO~1
+  const folder = realpathSync.native(mkdtempSync(join(tmpdir(), 'good-dog-test-')));
   afterAll(() => rmSync(folder, { recursive: true, force: true }));
   return folder;
 }

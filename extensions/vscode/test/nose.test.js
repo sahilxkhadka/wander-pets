@@ -88,7 +88,10 @@ const FINDS = {
   vitest: ['test/v.test.mjs:4 expected 2 to be 6'],
 };
 
-describe('the nose finds the line that broke in what is printed by', () => {
+// These recordings were made on Linux and have its paths. How the nose does on Windows is in windows.test.js.
+const describeHere = describe.skipIf(process.platform === 'win32');
+
+describeHere('the nose finds the line that broke in what is printed by', () => {
   const tools = readdirSync(PRINTED).map((file) => file.replace('.txt', ''));
 
   it.each(tools)('%s', async (tool) => {
@@ -98,7 +101,7 @@ describe('the nose finds the line that broke in what is printed by', () => {
   });
 });
 
-describe('the nose', () => {
+describeHere('the nose', () => {
   it("leaves somebody else's code alone", async () => {
     expect(await smell('/usr/lib/x.js:3:1: error\nnode_modules/y/index.js:3:1: error')).toEqual([]);
   });

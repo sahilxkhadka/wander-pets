@@ -172,7 +172,7 @@ export function remember(r: Repo): Promise<string> {
     } catch {
       await fs.rm(index, { force: true });
     }
-    await run([...NO_LFS, 'add', '-u', '--', '.'], r.root, { env });
+    await run([...NO_LFS, 'add', '-u'], r.root, { env });
     const fresh = parts(await run(['ls-files', '-o', '--exclude-standard', '-z'], r.root, { env }));
     if (fresh.length && fresh.length <= MANY_NEW) {
       const small = (

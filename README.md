@@ -15,25 +15,30 @@ import '@good-dog/react/style.css';
 
 ## What is in here
 
-|                                                 |                                                                                                                                                             |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[React package](packages/react)**             | `<GoodDog />`, a dog as a component, and `<DogEditor />` for people who want to make their own                                                              |
-| **[Web app](apps/web)**                         | A page to play with the dogs, make one and share it by link. Built with React and the package                                                               |
-| **[Chrome extension](extensions/chrome)**       | A dog in the side panel that rests while you focus and gets you up for breaks. Timer, to-do list, reminders, guided stretches                               |
-| **[VS Code extension](extensions/vscode)**      | A pixel dog that acts out what Claude Code and other agents are doing, calls you when they need you, and finds the change that broke your tests             |
-| **[Engine](packages/engine)**                   | The dogs themselves, without a framework: bodies, tricks, four ways to show them, and the painter that lays every hair                                      |
-| **[Films and pictures](packages/assets)**       | The five dogs, painted: 145 short films with see-through backgrounds, the same in pixels, and the five places. With a plugin for Vite and a command for all |
-| **[Commands that paint the dogs](tools/paint)** | For everybody who wants to change a dog, teach it a trick or add a new one. They need no graphics card                                                      |
+|                                                 |                                                                                                                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **[React package](packages/react)**             | `<GoodDog />`, a dog as a component, and `<DogEditor />` for people who want to make their own                                                                           |
+| **[Web app](apps/web)**                         | A page to play with the dogs, make one and share it by link. Built with React and the package                                                                            |
+| **[Chrome extension](extensions/chrome)**       | A dog in the side panel that rests while you focus and gets you up for breaks. Timer, to-do list, reminders, guided stretches                                            |
+| **[VS Code extension](extensions/vscode)**      | A pixel dog that acts out what Claude Code and other agents are doing, calls you when they need you, and finds the change that broke your tests                          |
+| **[Engine](packages/engine)**                   | The dogs themselves, without a framework: bodies, tricks, four ways to show them, and the painter that lays every hair                                                   |
+| **[Films and pictures](packages/assets)**       | The five dogs, painted: 145 short films with see-through backgrounds, the same in pixels, and the five places. With a plugin for Vite, and a command for everything else |
+| **[Commands that paint the dogs](tools/paint)** | For everybody who wants to change a dog, teach it a trick or add a new one. They need no graphics card                                                                   |
+
+<p>
+  <img src="apps/web/src/images/chrome.webp" width="49%" alt="Good Dog in Chrome: Bodhi bows above a to-do list, and Shadow as pixel art with a Santa hat above the list of dogs">
+  <img src="apps/web/src/images/vscode.webp" width="49%" alt="Good Dog in VS Code: Bodhi cooks, Shadow moonwalks, Rusty floats among planets and Toffee herds sheep">
+</p>
 
 ## Four looks, one dog
 
-| Look    |                                                                                        | Costs                 |
-| ------- | -------------------------------------------------------------------------------------- | --------------------- |
-| `film`  | Up to 120,000 painted hairs, as short films over a still place                         | Little                |
-| `pixel` | The same dog in small pixels, with hats on holidays                                    | Hardly anything       |
-| `drawn` | Drawn while it moves, in an earlier style                                              | Little                |
-| `live`  | Real 3D with three.js: drag to look around it                                          | Wants a graphics card |
-| `auto`  | `film`, or `pixel` when the computer is weak or busy. This is what you get by yourself |                       |
+| Look    |                                                                           | Costs                 |
+| ------- | ------------------------------------------------------------------------- | --------------------- |
+| `film`  | Up to 120,000 painted hairs, as short films over a still place            | Little                |
+| `pixel` | The same dog in small pixels, with hats on holidays                       | Hardly anything       |
+| `drawn` | Drawn while it moves, in an earlier style                                 | Little                |
+| `live`  | Real 3D with three.js: drag to look around it                             | Wants a graphics card |
+| `auto`  | `film`, or `pixel` when the computer is weak or busy. This is the default |                       |
 
 A dog plays a short clip, and then holds still. When nobody has touched the page for a while it lies down and sleeps, and when it is scrolled out of sight it stops altogether. [How it stays light](docs/staying-light.md) has the numbers.
 
