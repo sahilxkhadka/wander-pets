@@ -1,128 +1,123 @@
-/* A photo on white paper, also at night. */
-.photo {
-  color-scheme: light;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 100%;
-  padding: 10px 10px 0;
-  border-radius: 10px;
-  background: #fffefb;
-  box-shadow:
-    0 0 0 1px rgb(40 30 20 / 0.1),
-    0 14px 30px -12px rgb(40 30 20 / 0.42);
-  color: var(--ink);
-}
+/* A roll of paper that hangs from the ceiling and runs out over the floor. */
 .stage {
-  border-radius: 5px;
-  background: var(--edge);
+  /* How long the engine makes a unit in here, and how large the dogs are that wait. */
+  --pet-top: 12%;
+  --unit: min(190cqh, 227cqw);
+  --wander-foot: 10px;
+  position: relative;
+  height: clamp(340px, min(49vw, 78svh), 900px);
+  padding: 24px var(--side);
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(
+    var(--paper) 45%,
+    color-mix(in srgb, var(--paper) 84%, white) 72%,
+    color-mix(in srgb, var(--paper) 94%, white)
+  );
+  color: #111;
+  color-scheme: light;
+  --ink: #111;
 }
-.photo figcaption {
+.pet {
+  position: absolute;
+  z-index: 1;
+  inset: var(--pet-top) var(--pet-side, 0) 0;
+}
+.stage > header,
+.stage > h1,
+.caption {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+.stage a,
+.stage button {
+  pointer-events: auto;
+}
+.stage:has(input:focus-visible) .pet {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+.caption {
+  position: absolute;
+  inset: auto var(--side) 20px;
   display: flex;
-  align-items: center;
-  gap: 4px 12px;
-  min-width: 0;
-  padding: 8px 2px 13px 6px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
-.photo h2 {
-  overflow: hidden;
-  font-size: 1.6rem;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.caption h2 {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+  line-height: 1.35;
 }
-.photo figcaption span {
-  flex: 1;
-  min-width: 0;
-  padding-top: 0.2em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.caption p {
+  font-size: 1.0625rem;
+  line-height: 1.35;
 }
-.photo button {
+.caption button {
   flex: none;
-  width: 44px;
-  min-height: 38px;
-  padding: 0;
+  min-height: 34px;
+  padding: 11px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.caption .note {
+  position: absolute;
+  inset: auto 0 100%;
+  max-width: none;
+  padding-bottom: 14px;
+  text-align: center;
 }
 
-/* What the trainer calls out: thick letters, cut out of paper */
-.cue {
-  position: absolute;
-  inset: auto 0 9%;
-  padding-inline: 16px;
-  color: #fffdf5;
-  font: 850 clamp(2.4rem, 5.4vw, 4rem) / 1 var(--sans);
-  letter-spacing: -0.035em;
-  text-align: center;
-  -webkit-text-stroke: 0.2em #16231b;
-  paint-order: stroke fill;
-  pointer-events: none;
-  animation: call 1.5s both;
-}
-@keyframes call {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) rotate(-5deg) scale(0.8);
-    animation-timing-function: cubic-bezier(0.2, 1.7, 0.5, 1);
-  }
-  15%,
-  82% {
-    opacity: 1;
-    transform: rotate(-3deg);
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(-3deg) scale(0.94);
+/* On a tall screen the others wait behind the dog, not beside it. */
+@media (width < 900px) and (aspect-ratio < 1) {
+  .stage {
+    --waiting: min(72vw, 430px); /* how large they are, and how far down their paws */
+    --row: calc(var(--waiting) * 0.385 + 124px);
+    --pet-top: calc(var(--row) + 10px);
+    --wander-foot: 48px;
+    /* the dog in front stays in sight while one scrolls down to the tricks */
+    position: sticky;
+    z-index: 2;
+    top: calc(-16px - var(--row));
+    height: clamp(580px, 160vw, 720px);
+    padding-top: 18px;
   }
 }
-.busy,
-.note {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  max-width: calc(100% - 28px);
-  padding: 9px 16px;
-  border-radius: 14px;
-  background: #16231b;
-  color: #fffdf7;
-  font: 600 1rem/1.25 var(--sans);
-  transform: translateX(-50%);
-  pointer-events: none;
+
+/* At home the place fills the stage, and every text sticks on it like a label. */
+.home {
+  --pet-top: 0;
+  background: #333;
 }
-.busy i {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border: 3px solid rgb(255 250 240 / 0.3);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: turn 0.9s linear infinite;
-}
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
+@media (width < 900px) and (aspect-ratio < 1) {
+  .home {
+    position: relative; /* there it stands in the middle, and a whole picture would leave no room for the tricks */
+    top: 0;
   }
 }
-@media (min-width: 940px) {
-  .photo {
-    padding: 14px 14px 0;
-  }
-  .photo figcaption {
-    padding: 12px 2px 18px 6px;
-  }
-  .photo h2 {
-    font-size: 2.1rem;
-  }
+.home > header :is(svg, a),
+.home > h1 span,
+.home .caption :is(h2, p:not(:empty), button) {
+  background: #fff;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
-@media (prefers-reduced-motion: reduce) {
-  .cue {
-    animation: none;
-  }
-  .busy i {
-    animation-duration: 3s;
-  }
+.home > header :is(svg, a),
+.home .caption :is(h2, p, button) {
+  padding: 3px 8px;
+}
+.home > header svg {
+  box-sizing: content-box;
+}
+.home > h1 {
+  line-height: 1.34;
+}
+.home > h1 span {
+  padding: 1px 8px;
+}
+.home .caption div {
+  display: grid;
+  justify-items: start;
 }

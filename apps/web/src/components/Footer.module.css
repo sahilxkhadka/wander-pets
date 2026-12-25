@@ -1,74 +1,17 @@
 .footer {
-  margin-top: clamp(72px, 10vw, 132px);
-}
-.footer figure {
-  position: relative;
-  z-index: 1;
-  width: min(980px, 100% - 2 * var(--side));
-  margin: 0 auto -90px;
-  padding: 12px 12px 0;
-  border-radius: 10px;
-  background: #fffefb;
-  box-shadow:
-    0 0 0 1px rgb(40 30 20 / 0.1),
-    0 16px 34px -14px rgb(20 16 10 / 0.55);
-  transform: rotate(-1deg);
-}
-.footer img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: 5px;
-  object-fit: cover;
-  object-position: 50% 50%;
-}
-.footer figcaption {
-  padding: 12px 8px 15px;
-  color: #56604f;
-  text-align: center;
-}
-.ground {
-  --logo-ear: var(--accent);
-  color: #f6f1e6;
-}
-.ground > svg {
-  display: block;
-  width: 100%;
-  height: 80px;
-  margin-bottom: -1px;
-  fill: #16231b;
-}
-.ground > div {
   display: grid;
-  gap: 18px;
-  padding: 64px max(var(--side), 50% - 640px + var(--side)) 44px;
-  background: #16231b;
+  gap: 16px 40px;
+  margin-top: clamp(72px, 10vw, 140px);
+  padding: 24px var(--side) 40px;
+  border-top: 1px solid var(--line);
 }
-.ground div svg {
-  width: auto;
-}
-.ground > div > svg {
-  height: 58px;
-}
-.ground p {
-  max-width: 52ch;
-  color: #c4d0c5;
-}
-.ground p:last-child {
+.footer p:last-child {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 24px;
-  max-width: none;
+  gap: 6px 26px;
 }
-.ground a:not(:first-child) {
-  color: #f6f1e6;
-  font-weight: 600;
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 2px;
-  text-decoration-color: #5d7564;
-}
-.ground a:hover {
-  text-decoration-color: currentColor;
+@media (width >= 900px) {
+  .footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }

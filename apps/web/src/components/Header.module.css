@@ -1,48 +1,26 @@
 .header {
-  --logo-ear: var(--accent);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding-block: 16px 10px;
+  gap: 24px;
 }
-.name {
-  color: var(--ink);
-}
-.name svg {
-  display: block;
-  width: auto;
-  height: 40px;
+.logo {
+  width: clamp(124px, 12vw, 168px);
 }
 .header nav {
   display: flex;
-  align-items: center;
   gap: 26px;
-  font-weight: 600;
 }
-.wide {
-  color: var(--ink);
+.header a {
+  font-size: 1.0625rem;
+  font-weight: 500;
   text-decoration: none;
-  text-underline-offset: 0.35em;
-  text-decoration-thickness: 3px;
-  text-decoration-color: var(--accent);
 }
-.wide:hover {
-  text-decoration-line: underline;
+.header a:hover {
+  text-decoration: underline;
 }
-@media (max-width: 560px) {
-  .wide {
+@media (width < 700px) {
+  .header .wide {
     display: none;
-  }
-  .name svg {
-    height: 34px;
-  }
-}
-@media (min-width: 900px) {
-  .header {
-    padding-block: 22px 18px;
-  }
-  .name svg {
-    height: 48px;
   }
 }

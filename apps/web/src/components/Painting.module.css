@@ -1,0 +1,22 @@
+.painting {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  max-width: 36em;
+}
+.painting progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  background: var(--line);
+  appearance: none;
+}
+.painting progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.painting progress::-webkit-progress-value {
+  background: var(--ink);
+}
+.painting progress::-moz-progress-bar {
+  background: var(--ink);
+}

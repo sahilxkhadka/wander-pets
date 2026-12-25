@@ -1,0 +1,156 @@
+/* Every dog has a spot on the floor: where its paws are, as parts of the stage. The pictures lie behind the dog in front,
+   and what can be clicked lies over it. */
+.waiting {
+  display: contents;
+  --size: calc(var(--unit) * 0.5);
+}
+.waiting [data-spot] {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.waiting [data-spot='0'] {
+  --x: 11cqw;
+  --y: 70cqh;
+}
+.waiting [data-spot='1'] {
+  --x: 25.5cqw;
+  --y: 61cqh;
+}
+.waiting [data-spot='2'] {
+  --x: 75cqw;
+  --y: 61cqh;
+}
+.waiting [data-spot='3'] {
+  --x: 89cqw;
+  --y: 70cqh;
+}
+.waiting [data-spot='4'] {
+  --x: 50cqw;
+  --y: 61cqh;
+}
+/* what the pictures show is written in tools/paint/paper.js */
+.waiting img {
+  width: calc(var(--size) * 0.96);
+  max-width: none;
+  margin: calc(var(--size) * -0.359) 0 0 calc(var(--size) * -0.34);
+  animation: comes 0.5s ease;
+}
+@keyframes comes {
+  from {
+    opacity: 0;
+  }
+}
+.waiting label {
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(var(--size) * 0.32);
+  height: calc(var(--size) * 0.385 + 1.2em);
+  margin: calc(var(--size) * -0.34) 0 0 calc(var(--size) * -0.16);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.waiting label:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.waiting input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.waiting .front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* a dog of one's own is in front */
+.five {
+  --size: calc(var(--unit) * 0.44);
+}
+.five [data-spot='0'] {
+  --x: 7.5cqw;
+  --y: 71cqh;
+}
+.five [data-spot='1'] {
+  --x: 17cqw;
+  --y: 61cqh;
+}
+.five [data-spot='4'] {
+  --x: 29cqw;
+  --y: 70cqh;
+}
+
+@media (width < 900px) and (aspect-ratio < 1) {
+  .waiting {
+    --size: var(--waiting);
+  }
+  .waiting [data-spot] {
+    --y: var(--row);
+  }
+  .waiting [data-spot='0'] {
+    --x: 13cqw;
+  }
+  .waiting [data-spot='1'] {
+    --x: 37cqw;
+  }
+  .waiting [data-spot='2'] {
+    --x: 62cqw;
+  }
+  .waiting [data-spot='3'] {
+    --x: 87cqw;
+  }
+  .waiting label {
+    font-size: 1rem;
+  }
+  .five {
+    --size: calc(var(--waiting) * 0.84);
+  }
+  .five [data-spot='0'] {
+    --x: 11.5cqw;
+  }
+  .five [data-spot='1'] {
+    --x: 29cqw;
+  }
+  .five [data-spot='4'] {
+    --x: 48cqw;
+  }
+  .five [data-spot='2'] {
+    --x: 69cqw;
+  }
+  .five [data-spot='3'] {
+    --x: 90cqw;
+  }
+}
+
+/* At home there is no room for the others, so only their names are there. */
+.names fieldset {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.waiting.names [data-spot] {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 6px 10px;
+  background: #fff;
+}
+.waiting.names .front {
+  opacity: 1;
+  background: #111;
+  color: #fff;
+}

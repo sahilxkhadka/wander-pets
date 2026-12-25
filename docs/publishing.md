@@ -31,7 +31,7 @@ git tag v1.5.0
 git push origin main v1.5.0
 ```
 
-GitHub tests it, builds both extensions, and makes a release with them and the part of the changelog. The links "Download" on the web page lead to the newest release.
+GitHub tests it, builds both extensions, and makes a release with them and the part of the changelog. Once something is in a store or on npm, say so in `apps/web/src/links.js` under `OUT`: until then the web page tells people how to install it by hand.
 
 ## The web page
 

@@ -21,7 +21,8 @@ export async function dogIsHere(page, look, timeout = 20_000) {
   const stage = page.locator('.wander-stage');
   const soon = { timeout };
   await expect(stage).toHaveAttribute('data-look', look ?? /./, soon);
-  await expect(page.locator('.wander-pets [role=status]')).toHaveCount(0, soon);
+  const busy = page.locator('.wander-pets [role=status], .wander-pets[aria-busy=true]');
+  await expect(busy).toHaveCount(0, soon);
   await expect(page.locator('.wander-curtain')).toHaveCount(0, soon);
 }
 

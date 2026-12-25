@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 /** Runs in the page: what is cut off, too small to hit, or too faint to read. */
 function findFlaws(least) {
   const flaws = [];
+  const LEFT_OUT = 'svg, .wander-stage, #scene, [aria-hidden="true"]';
 
   // half way from one colour to the next nothing can be read, but that is soon over
   for (const change of document.getAnimations()) {
@@ -66,12 +67,25 @@ function findFlaws(least) {
     return (light + 0.05) / (dark + 0.05);
   };
 
+  const hasText = (element) =>
+    [...element.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+  /** Is there something to read or to click that goes over the edge? A picture may run out of its frame. */
+  const cutsOff = (frame) => {
+    const { left, right } = frame.getBoundingClientRect();
+    const isOver = (element) => {
+      const box = element.getBoundingClientRect();
+      return box.left < left - 1 || box.right > right + 1;
+    };
+    const inside = [...frame.querySelectorAll('*')].filter(
+      (e) => (hasText(e) || e.matches('a, button, input, select')) && !e.closest(LEFT_OUT),
+    );
+    return hasText(frame) || inside.some((e) => isSeen(e) && isOver(e));
+  };
+
   if (document.documentElement.scrollWidth > innerWidth) flaws.push('wider than the window');
 
   for (const element of document.querySelectorAll('body *')) {
-    if (element.closest('svg, .wander-stage, #scene, [aria-hidden="true"]') || !isSeen(element)) {
-      continue;
-    }
+    if (element.closest(LEFT_OUT) || !isSeen(element)) continue;
     const { left, right, width, height } = element.getBoundingClientRect();
     const style = getComputedStyle(element);
     const name = nameOf(element);
@@ -84,12 +98,10 @@ function findFlaws(least) {
     }
 
     const isCut = element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0;
-    if (isCut && style.overflowX === 'hidden' && style.textOverflow !== 'ellipsis') {
-      flaws.push(`cut off: ${name}`);
-    }
+    const isHidden = style.overflowX === 'hidden' && style.textOverflow !== 'ellipsis';
+    if (isCut && isHidden && cutsOff(element)) flaws.push(`cut off: ${name}`);
 
-    const hasText = [...element.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
-    if (!hasText) continue;
+    if (!hasText(element)) continue;
     if (parseFloat(style.fontSize) < least.text) flaws.push(`tiny: ${name}`);
     const back = behind(element);
     if (!back || element.closest(':disabled')) continue;
