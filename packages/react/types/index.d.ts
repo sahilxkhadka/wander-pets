@@ -126,6 +126,17 @@ export interface DogEditorProps {
 /** Everything that can be chosen for a home-made dog. */
 export function DogEditor(props: DogEditorProps): ReactNode;
 
+export interface TrickPictureProps extends HTMLAttributes<HTMLSpanElement> {
+  dog?: DogName | DogWish;
+  trick: Trick;
+}
+
+/**
+ * The dog in the middle of one of the sixteen tricks of `TRICKS`, as a small picture for a button. A home-made dog with a
+ * coat of its own is shown as a shape in that colour.
+ */
+export function TrickPicture(props: TrickPictureProps): ReactNode;
+
 /** Calls back, at most once a second, when somebody moves the pointer or presses a key. */
 export function useVisitor(callback: () => void): void;
 

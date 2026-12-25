@@ -27,7 +27,7 @@ export function Footer() {
           <path d={RIDGE} />
         </svg>
         <div>
-          <Logo gap="#16231b" />
+          <Logo />
           <p>
             Open source under the MIT License. No account, no cookies, no tracking: what you make
             stays in your browser.

@@ -1,4 +1,4 @@
-"""Draws the three icons of the status bar and packs them into media/wander-pets.woff, and the dog as media/dog.svg.
+"""Draws the three icons of the status bar and packs them into media/wander-pets.woff.
 
 VS Code only takes icons of its own from a font. They hardly ever change, so this is not part of the build:
 
@@ -12,7 +12,6 @@ from pathlib import Path as File
 import pathops
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.cu2quPen import Cu2QuPen
-from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
@@ -119,15 +118,5 @@ def font(icons):
     return out
 
 
-def svg(path):
-    pen = SVGPathPen(None, lambda value: f"{value:.2f}".rstrip("0").rstrip("."))
-    path.draw(pen)
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16">'
-        f'<path fill="currentColor" d="{pen.getCommands()}"/></svg>\n'
-    )
-
-
 if __name__ == "__main__":
     font(ICONS).save(MEDIA / "wander-pets.woff")
-    (MEDIA / "dog.svg").write_text(svg(ICONS["wander-pets"]))

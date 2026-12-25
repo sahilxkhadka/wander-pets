@@ -28,7 +28,7 @@ it('says what is new in this version', () => {
 });
 
 const pages = globSync(
-  ['*.md', '{docs,.github}/**/*.md', '{apps,extensions,packages,tools}/*/*.md'],
+  ['*.md', '{docs,brand,.github}/**/*.md', '{apps,extensions,packages,tools}/*/*.md'],
   {
     cwd: root,
     exclude: ['**/node_modules/**'],

@@ -41,7 +41,7 @@ describe('the command', () => {
   it('says what it can do', () => {
     const { status, text } = run();
     expect(status).toBe(0);
-    for (const word of ['look', 'films', 'strips', 'faces', 'places', 'group', 'icon']) {
+    for (const word of ['look', 'films', 'strips', 'faces', 'places', 'group']) {
       expect(text).toContain(`npm run paint ${word}`);
     }
   });

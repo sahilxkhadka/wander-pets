@@ -23,6 +23,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "eslint --fix . && prettier --write .",
     "paint": "node tools/paint",
+    "brand": "node tools/brand",
     "measure": "node tools/measure.js",
     "bump": "node tools/bump.js"
   },

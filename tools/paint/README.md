@@ -26,7 +26,6 @@ On four processor cores one dog takes about five minutes as films and pixels, an
 | `faces`  | The portraits in `packages/assets/img` and `extensions/chrome/icons`                           |
 | `places` | The five places in pixels (`packages/assets/img/*-pixel.webp`), from their still pictures      |
 | `group`  | All five dogs on the beach, for the web page and Chrome                                        |
-| `icon`   | The icon of the VS Code extension                                                              |
 
 ## How a dog is painted
 
