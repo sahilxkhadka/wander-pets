@@ -1,106 +1,137 @@
 :root {
-  color-scheme: light;
   font-size: 18px;
 }
-* {
-  box-sizing: border-box;
-  margin: 0;
-}
 body {
-  display: grid;
-  align-items: center;
   min-height: 100vh;
-  padding: 32px clamp(24px, 7vw, 120px);
-  background:
-    linear-gradient(
-      90deg,
-      rgb(250 240 224 / 0.93),
-      rgb(250 240 224 / 0.8) 34%,
-      rgb(250 240 224 / 0) 62%
-    ),
-    url('./welcome.webp') 74% 50% / cover #e6d2b4;
-  color: #2a1f14;
-  font:
-    500 1rem/1.5 ui-rounded,
-    'SF Pro Rounded',
-    'Hiragino Maru Gothic ProN',
-    Quicksand,
-    Nunito,
-    'Segoe UI',
-    system-ui,
-    sans-serif;
+  background: var(--paper);
+  line-height: 1.4;
 }
 main {
-  width: min(480px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(30px, 5vh, 56px) clamp(36px, 5vw, 84px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vh, 52px) clamp(22px, 5vw, 60px) 48px;
+}
+main > svg {
+  --logo-ear: var(--deep);
+  grid-column: 1 / -1;
+  width: 218px;
 }
 h1 {
-  margin: 16px 0 12px;
-  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-size: clamp(2.7rem, 5.1vw, 4.3rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
   text-wrap: balance;
 }
-p {
-  max-width: 38ch;
+h1 + p {
+  max-width: 34ch;
+  margin: 20px 0 26px;
+  font-size: 1.12rem;
   text-wrap: pretty;
 }
-button {
-  min-height: 54px;
-  margin: 24px 0 30px;
-  padding: 12px 30px;
-  border: 0;
-  border-radius: 27px;
-  background: #2a1f14;
-  color: #fff6e6;
-  font: inherit;
-  font-size: 1.15rem;
-  font-weight: 750;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+.main {
+  min-height: 58px;
+  padding-inline: 28px;
+  border-radius: 29px;
+  font-size: 1.2rem;
 }
-button:hover {
-  background: #4a3826;
-}
-:focus-visible {
-  outline: 3px solid #2a1f14;
-  outline-offset: 3px;
+.main > .icon {
+  width: 40px;
+  height: 40px;
+  margin-right: -20px;
+  padding: 8px;
 }
 [role='status'] {
-  margin: -12px 0 24px;
+  max-width: 34ch;
+  margin-top: 20px;
   font-weight: 650;
 }
+
+/* a photo of all five, taped to the page */
+figure {
+  position: relative;
+  order: 1;
+  padding: 12px 12px 0;
+  border-radius: 9px;
+  background: #fffefb;
+  box-shadow:
+    0 0 0 1px rgb(40 30 20 / 0.1),
+    0 18px 36px -16px rgb(30 22 12 / 0.55);
+  transform: rotate(1.2deg);
+}
+figure::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -15px;
+  left: calc(50% - 56px);
+  width: 112px;
+  height: 31px;
+  background: rgb(243 198 103 / 0.82);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 20%,
+    100% 42%,
+    98% 64%,
+    100% 100%,
+    0 100%,
+    2% 76%,
+    0 52%,
+    2% 28%
+  );
+  transform: rotate(-2deg);
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+figcaption {
+  padding: 12px 8px 15px;
+  color: #5d5344;
+  text-align: center;
+}
+
 ul {
   display: grid;
-  gap: 11px;
-  max-width: 40ch;
-  padding: 0;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px 36px;
+  order: 2;
+  padding: 26px 0 0;
+  border-top: 1.5px solid var(--edge);
+  color: var(--soft);
   list-style: none;
 }
-li b {
-  display: block;
-  font-weight: 750;
+h2 {
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 1.16rem;
+  font-weight: 720;
+  letter-spacing: -0.01em;
 }
-@media (min-width: 721px) and (max-width: 1080px) {
-  body {
-    background-position:
-      0 0,
-      84% 50%;
-  }
-  ul,
-  p {
-    max-width: 28ch;
-  }
+kbd {
+  padding: 4px 9px 2px;
+  border: 1.5px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--edge);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
 }
-@media (max-width: 720px) {
-  body {
-    align-items: end;
-    padding-top: 58vw;
-    background:
-      linear-gradient(rgb(250 240 224 / 0) 26vw, rgb(250 240 224 / 0.95) 56vw),
-      url('./welcome.webp') 78% 0 / auto 78vw no-repeat #f6ead7;
+@media (max-width: 820px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
   }
-  img {
-    display: none;
+  figure {
+    order: 0;
   }
 }

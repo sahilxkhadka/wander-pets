@@ -1,6 +1,13 @@
+.dogs {
+  --photo: 60px;
+  gap: 18px;
+}
+.dogs fieldset:first-child {
+  gap: 14px 7px;
+}
 .code {
   display: flex;
-  gap: 8px;
+  gap: 9px;
 }
 .code input {
   flex: 1;

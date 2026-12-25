@@ -1,9 +1,9 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
-  padding: 20px 16px 18px;
+  padding: 16px 16px 22px;
   overflow-y: auto;
   scrollbar-color: var(--edge) transparent;
   scrollbar-width: thin;
@@ -12,5 +12,5 @@
   flex: none;
 }
 .page > h2:not(:first-child) {
-  margin-top: 10px;
+  margin-top: 12px;
 }

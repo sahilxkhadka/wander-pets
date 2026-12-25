@@ -1,63 +1,78 @@
 .focus {
   align-items: center;
   justify-content: safe center;
-  gap: 10px;
+  gap: 11px;
   text-align: center;
 }
 .phase {
-  font-size: 1.07rem;
+  font-size: 1.2rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .dial {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
 }
 .dial time {
-  font-size: clamp(3.9rem, 22vw, 5.4rem);
+  padding-top: 0.09em;
+  font-size: clamp(4.3rem, 25vw, 6.2rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
+  letter-spacing: -0.055em;
+  line-height: 0.82;
 }
 .dial .long {
-  font-size: clamp(3rem, 17vw, 4.4rem);
+  font-size: clamp(3.2rem, 18vw, 4.6rem);
 }
+/* a treat for every round */
 .rounds {
   display: flex;
-  gap: 7px;
-  min-height: 10px;
+  gap: 4px;
+  color: color-mix(in srgb, var(--edge), var(--soft) 35%);
 }
-.rounds i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--edge);
+.rounds span {
+  display: grid;
+}
+.rounds :global(.icon) {
+  width: 29px;
+  height: 29px;
+  stroke-width: 1.6;
 }
 .rounds .full {
-  background: var(--sun);
+  color: var(--deep);
+}
+.rounds .full :global(.icon) {
+  fill: var(--accent);
 }
 .rounds .now {
-  background: none;
-  box-shadow: inset 0 0 0 2.5px var(--sun);
+  color: var(--deep);
 }
 .controls {
+  align-items: center;
   justify-content: center;
-  margin-top: 2px;
+  margin: 4px 0 6px;
 }
 .controls button {
-  min-height: 46px;
-  border-radius: 23px;
+  min-height: 44px;
 }
 .controls button:global(.main) {
-  padding: 10px 26px;
-  font-size: 1.1rem;
+  min-height: 52px;
+  padding-inline: 26px;
+  border-radius: 26px;
+  font-size: 1.2rem;
+}
+.controls button:global(.main) :global(.icon) {
+  width: 34px;
+  height: 34px;
+  margin-right: -17px;
+  padding: 8px;
 }
 .task {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   max-width: 100%;
   color: var(--soft);
 }
@@ -66,20 +81,16 @@
 }
 .task select {
   max-width: 100%;
+  min-height: 40px;
   color: var(--ink);
-  text-overflow: ellipsis;
-}
-.today {
-  color: var(--soft);
-  text-wrap: balance;
 }
 @media (min-width: 780px) {
   .dial time {
-    font-size: 5.4rem;
+    font-size: 6.2rem;
   }
 }
 @media (forced-colors: active) {
-  .rounds .full {
-    background: CanvasText;
+  .rounds .full :global(.icon) {
+    fill: CanvasText;
   }
 }

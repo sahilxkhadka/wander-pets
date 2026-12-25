@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { clean, fromCode, toCode } from '@wander-pets/react';
+import { DogPicker, Icon } from '@wander-pets/ui';
 import { MOST_DOGS } from '../../rules.js';
-import { Kennel } from '../parts/Kennel.jsx';
-import { LookPicker } from '../parts/LookPicker.jsx';
+import { Look } from '../parts/Look.jsx';
 import { PaintCard } from '../parts/PaintCard.jsx';
 import { Page } from '../parts/Page.jsx';
 import { newDogId } from '../new-dog-id.js';
@@ -54,8 +54,8 @@ export function DogsPage({ state, faces, painting, onEdit }) {
   const paste = useRef(null);
   const mine = own.find((dog) => dog.id === state.dog);
   return (
-    <Page tab="dogs">
-      <Kennel
+    <Page tab="dogs" className={css.dogs}>
+      <DogPicker
         own={own}
         faces={faces}
         chosen={state.dog}
@@ -64,9 +64,11 @@ export function DogsPage({ state, faces, painting, onEdit }) {
       {mine && (
         <div className="row">
           <button type="button" onClick={() => onEdit(mine)}>
+            <Icon name="brush" />
             Change {mine.name}
           </button>
           <button type="button" onClick={() => share(mine)}>
+            <Icon name="copy" />
             Copy dog code
           </button>
         </div>
@@ -75,6 +77,7 @@ export function DogsPage({ state, faces, painting, onEdit }) {
       <div className="row">
         <button type="button" className="main" onClick={() => onEdit(null)}>
           Make your own dog
+          <Icon name="plus" />
         </button>
         <button ref={paste} type="button" aria-expanded={hasForm} onClick={() => setForm(!hasForm)}>
           Add from a code
@@ -89,7 +92,7 @@ export function DogsPage({ state, faces, painting, onEdit }) {
           }}
         />
       )}
-      <LookPicker settings={settings} />
+      <Look settings={settings} />
     </Page>
   );
 }

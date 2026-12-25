@@ -1,3 +1,5 @@
+import { Icon, Logo } from '@wander-pets/ui';
+import group from '@wander-pets/ui/group.webp';
 import { useEffect, useState } from 'react';
 
 /** The page that opens once after installing. Chrome only lets an extension open its side panel after a click. */
@@ -21,32 +23,50 @@ export function Welcome() {
 
   return (
     <>
-      <img src="icons/128.png" alt="" width="64" height="64" />
-      <h1>Your dog is in the side panel</h1>
-      <p>It lies down while you focus, gets you up for breaks, and does tricks when you ask.</p>
-      <button type="button" onClick={open}>
-        Open the panel
-      </button>
-      {hasFailed && (
-        <p role="status">
-          Chrome did not open it. Click the Wander Pets icon next to the address bar instead.
-        </p>
-      )}
+      <Logo />
+      <figure>
+        <img
+          src={group}
+          alt="Rusty, Bodhi, Tiger, Toffee and Shadow together on a beach"
+          width="1600"
+          height="900"
+        />
+        <figcaption className="aside">
+          Rusty, Bodhi, Tiger, Toffee and Shadow. One of them comes with you.
+        </figcaption>
+      </figure>
+      <div>
+        <h1>Your dog waits in the side panel</h1>
+        <p>It lies down while you focus, gets you up for breaks, and does tricks when you ask.</p>
+        <button type="button" className="main" onClick={open}>
+          Open the panel
+          <Icon name="dogs" />
+        </button>
+        {hasFailed && (
+          <p role="status">
+            Chrome did not open it. Click the Wander Pets icon next to the address bar instead.
+          </p>
+        )}
+      </div>
       <ul>
         <li>
-          <b>Keep it close.</b> Click the puzzle piece next to the address bar, then the pin beside
-          Wander Pets.
+          <h2>Keep it close</h2>
+          Click the puzzle piece next to the address bar, then the pin beside Wander Pets.
         </li>
         <li>
-          <b>By keyboard.</b>{' '}
-          {shortcut
-            ? `${shortcut} opens the panel.`
-            : 'You can set a key under chrome://extensions/shortcuts.'}
+          <h2>Call it by keyboard</h2>
+          {shortcut ? (
+            <>
+              <kbd>{shortcut}</kbd> opens the panel.
+            </>
+          ) : (
+            'You can set a key under chrome://extensions/shortcuts.'
+          )}
         </li>
         <li>
-          <b>Any computer.</b> Your dog plays short films and holds still in between, so it asks
-          little of your computer. Under Dogs you can also have it as pixel art, drawn, or live in
-          3D.
+          <h2>Any computer will do</h2>
+          Your dog plays short films and holds still in between. Under Dogs you can also have it as
+          pixel art, drawn, or live in 3D.
         </li>
       </ul>
     </>

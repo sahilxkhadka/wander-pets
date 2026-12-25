@@ -28,7 +28,7 @@ export default defineConfig({
   // the packages of this repository are used as they are written, not as they are built for npm
   resolve: { conditions: ['source', ...defaultClientConditions] },
   build: {
-    target: 'chrome116',
+    target: 'chrome123',
     modulePreload: { polyfill: false },
     chunkSizeWarningLimit: 900,
     rollupOptions: {

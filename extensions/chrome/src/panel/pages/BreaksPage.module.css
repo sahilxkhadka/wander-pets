@@ -1,48 +1,63 @@
+/* One sheet of card, with a line between two things. */
 .list {
-  display: grid;
-  gap: 6px;
+  border: 1.5px solid var(--edge);
+  border-radius: 17px;
+  background: var(--card);
 }
 .list li {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 7px 8px 7px 14px;
-  border-radius: 14px;
-  background: var(--raise);
+  min-height: 62px;
+  padding: 7px 10px 9px 9px;
+}
+.list li + li {
+  border-top: 1.5px solid var(--edge);
+}
+.list li > p:first-child {
+  padding-left: 6px;
+}
+.picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 38%, var(--card));
+  color: var(--deep);
+}
+.picture > span {
+  width: 54px;
+}
+.picture :global(.icon) {
+  width: 30px;
+  height: 30px;
+  fill: color-mix(in srgb, var(--accent) 60%, var(--card));
 }
 .list p {
   flex: 1;
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .list b {
   display: block;
-  font-weight: 700;
+  font-size: 1.04rem;
+  font-weight: 680;
 }
 .list small {
   color: var(--soft);
-  font-size: 0.93rem;
-}
-.list button {
-  background: var(--edge);
+  font-size: 0.94rem;
 }
 .list select {
-  min-height: 36px;
-  padding: 5px 6px 5px 10px;
-  background: var(--bg);
-}
-.sounds button {
-  min-height: 36px;
-  padding: 6px 13px;
-}
-.sounds button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--dark);
+  min-height: 38px;
+  padding: 5px 28px 4px 11px;
 }
 .volume {
   display: grid;
-  grid-template-columns: 5.2em 1fr;
+  grid-template-columns: 4.6em 1fr;
   align-items: center;
   gap: 10px;
+  font-weight: 600;
 }

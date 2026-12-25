@@ -26,5 +26,9 @@ export default defineConfig({
   plugins: [react(), wanderPets(), credits],
   // the packages of this repository are used as they are written, not as they are built for npm
   resolve: { conditions: ['source', ...defaultClientConditions] },
-  build: { target: 'baseline-widely-available', chunkSizeWarningLimit: 900 },
+  build: {
+    // the first ones that know light-dark(): the photos keep their white paper at night
+    target: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    chunkSizeWarningLimit: 900,
+  },
 });

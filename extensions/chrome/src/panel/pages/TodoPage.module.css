@@ -1,68 +1,114 @@
 .add {
   display: flex;
-  gap: 8px;
+  gap: 9px;
 }
 .add input {
   flex: 1;
 }
+/* a page out of a notebook */
 .tasks {
-  display: grid;
-  gap: 6px;
+  border: 1.5px solid var(--edge);
+  border-radius: 17px;
+  background: var(--card);
 }
 .tasks li {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 3px 5px 3px 4px;
-  border-radius: 13px;
-  background: var(--raise);
+  gap: 5px;
+  min-height: 50px;
+  padding: 4px 8px 5px 5px;
+}
+.tasks li + li {
+  border-top: 1.5px solid var(--edge);
 }
 .tasks label {
-  flex: none;
   display: grid;
+  flex: none;
   place-items: center;
   width: 40px;
   height: 40px;
   cursor: pointer;
 }
 .tasks input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1.5px solid color-mix(in srgb, var(--soft) 75%, var(--card));
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--edge) 55%, transparent);
+  cursor: pointer;
+  appearance: none;
+}
+.tasks input[type='checkbox']:hover {
+  border-color: var(--deep);
+}
+.tasks input[type='checkbox']::before {
+  content: '';
+  width: 13px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid var(--on-accent);
+  border-width: 0 0 2.6px 2.6px;
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.5);
+  transition: transform 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.tasks input[type='checkbox']:checked {
+  border-color: var(--deep);
+  background: var(--accent);
+  box-shadow: none;
+}
+.tasks input[type='checkbox']:checked::before {
+  opacity: 1;
+  transform: rotate(-45deg);
 }
 .tasks input[type='text'] {
   flex: 1;
-  min-height: 36px;
-  background: var(--bg);
-}
-.tasks button {
-  min-height: 34px;
-  background: none;
-  color: var(--soft);
+  min-height: 38px;
+  background: var(--paper);
 }
 .tasks button:global(.round) {
   width: 34px;
+  min-height: 34px;
 }
-.tasks button:global(.round):hover {
-  background: var(--edge);
-  color: var(--ink);
-  filter: none;
+.tasks button:global(.round) :global(.icon) {
+  width: 17px;
+  height: 17px;
 }
-.tasks .words {
+/* these words can be changed, but they are no button to look at */
+.tasks .words,
+.tasks .words:hover,
+.tasks .words:active {
   flex: 1;
   justify-content: flex-start;
   min-width: 0;
-  min-height: 36px;
-  padding: 6px 2px;
+  min-height: 38px;
+  padding: 7px 4px 5px;
+  border: 0;
   border-radius: 8px;
-  color: var(--ink);
+  background: none;
+  box-shadow: none;
   font-weight: 550;
+  line-height: 1.25;
   overflow-wrap: anywhere;
   text-align: left;
   white-space: normal;
   transform: none;
 }
-.done .words {
+.tasks button:last-child {
+  --lip: 0px;
+  border-color: transparent;
+  background: none;
+  color: var(--soft);
+}
+.tasks button:last-child:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.done .words,
+.done .words:hover {
   color: var(--soft);
   text-decoration: line-through;
 }

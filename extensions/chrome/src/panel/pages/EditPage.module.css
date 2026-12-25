@@ -1,13 +1,13 @@
 .head {
   position: sticky;
   z-index: 1;
-  top: -20px;
+  top: -16px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: -20px -16px 0;
-  padding: 14px 16px 10px;
-  background: var(--bg);
+  gap: 11px;
+  margin: -16px -16px 0;
+  padding: 13px 16px 13px;
+  background: var(--paper);
 }
 .head h2 {
   flex: 1;
@@ -16,7 +16,7 @@
 }
 .name {
   display: grid;
-  gap: 5px;
+  gap: 6px;
   font-weight: 700;
 }
 .remove {

@@ -27,7 +27,7 @@ const HELP = `Paints the dogs. No graphics card is needed.
   npm run paint faces <dogs>          portraits, for the lists of dogs and the notifications
   npm run paint tricks <dogs>         the dog in each of its tricks, small, for the buttons
   npm run paint places <places>       the places in pixels, out of their still pictures
-  npm run paint group                 all five dogs in one picture, for the web page
+  npm run paint group                 all five dogs in one picture, for the web page and Chrome
   npm run paint icon                  the icon of the VS Code extension
 
   --to <file or folder>               writes somewhere else
@@ -85,7 +85,7 @@ const COMMANDS = {
     const folder = resolve(to);
     await Promise.all(each.map(async (name) => say(await crew.do(place, { name, folder }))));
   },
-  group: (_, { to = join(ROOT, 'apps/web/src/images/group.webp') }) => group(resolve(to)),
+  group: (_, { to = join(ROOT, 'packages/ui/src/images/group.webp') }) => group(resolve(to)),
   icon: (_, { to = join(VSCODE, 'images/icon.png') }) => icon(resolve(to)),
 };
 

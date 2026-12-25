@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { forget } from '@wander-pets/react';
 import { LIMITS } from '../../rules.js';
 import { useSure } from '../hooks/useSure.js';
-import { RoundButton } from '../parts/Icon.jsx';
-import { LookPicker } from '../parts/LookPicker.jsx';
+import { RoundButton } from '../parts/RoundButton.jsx';
+import { Look } from '../parts/Look.jsx';
 import { Page } from '../parts/Page.jsx';
 import { Switch } from '../parts/Switch.jsx';
 import { send } from '../store.js';
@@ -65,7 +65,7 @@ function Keys() {
     void chrome.commands.getAll().then(setCommands);
   }, []);
   return (
-    <ul className="note">
+    <ul className={css.keys}>
       {KEYS.map(([id, what]) => {
         const key = commands.find((command) => command.name === id)?.shortcut;
         return (
@@ -131,19 +131,21 @@ export function SettingsPage({ state, onBack }) {
           checked={settings.chime}
           onChange={(on) => set('chime', on)}
         />
-        <LookPicker settings={settings} />
-        <div className="row">
-          <button type="button" onClick={() => chrome.runtime.sendMessage({ do: 'test' })}>
-            Show a test notification
-          </button>
-        </div>
       </div>
+      <div className="row">
+        <button type="button" onClick={() => chrome.runtime.sendMessage({ do: 'test' })}>
+          Show a test notification
+        </button>
+      </div>
+
+      <h2>Your dog</h2>
+      <Look settings={settings} />
 
       <h2>Keyboard</h2>
       <Keys />
 
       <h2>Your data</h2>
-      <p className="note">Everything stays in this browser. Nothing is sent anywhere.</p>
+      <p className="aside">Everything stays in this browser. Nothing is sent anywhere.</p>
       <div className="row">
         <button type="button" className="quiet danger" onClick={erase}>
           {isAsking ? 'Press again to delete everything' : 'Delete all my data'}

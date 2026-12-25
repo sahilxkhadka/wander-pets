@@ -2,40 +2,81 @@
   position: absolute;
   inset: auto 0 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 0 14px 12px;
+  align-items: stretch;
+  gap: 7px;
+  padding: 0 0 25px 11px;
 }
-.bar .treat {
+.bar button {
+  font-size: 0.87rem;
+}
+.treat {
+  position: relative;
   flex: none;
-  padding: 7px 8px 7px 12px;
-  background: var(--sun);
+  flex-direction: column;
+  gap: 1px;
+  width: 62px;
+  padding: 6px 4px 8px;
+  border-radius: 15px;
 }
-.bar .treat:hover {
-  background: var(--sun);
-  filter: brightness(1.08);
+.bar .treat:enabled {
+  --face: var(--accent);
+  --rim: light-dark(var(--deep), color-mix(in srgb, var(--accent) 45%, #000));
+  color: var(--on-accent);
+}
+.treat :global(.icon) {
+  width: 34px;
+  height: 34px;
+  margin-block: auto;
+  stroke-width: 1.6;
 }
 .treat b {
+  position: absolute;
+  top: -7px;
+  right: -7px;
   min-width: 24px;
-  padding: 1px 7px;
+  padding: 5px 6px 3px;
   border-radius: 12px;
-  background: rgb(31 24 16 / 0.16);
+  background: #16231b;
+  color: #fffdf5;
+  font-size: 0.87rem;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 .tricks {
   display: flex;
-  gap: 6px;
-  padding: 3px 14px 3px 2px;
+  gap: 7px;
+  padding: 9px 14px 5px 4px;
+  margin-block: -9px -5px;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.tricks .now,
-.tricks .now:hover {
-  background: var(--ink);
-  color: var(--dark);
+.tricks button {
+  flex: none;
+  width: 76px;
+}
+.tricks button span {
+  width: 64px;
+  margin-block: -3px 4px;
 }
 @media (min-width: 780px) {
-  .tricks {
-    flex-wrap: wrap;
+  .bar {
+    padding: 0 0 20px 20px;
+  }
+}
+/* in a low window the picture of the dog itself counts more */
+@media (max-height: 620px) {
+  .tricks button span {
+    display: none;
+  }
+  .tricks button,
+  .treat {
+    padding: 8px 14px 6px;
+  }
+  .tricks button {
+    width: auto;
+    background: var(--face);
+  }
+  .treat :global(.icon) {
+    display: none;
   }
 }

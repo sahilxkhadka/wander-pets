@@ -1,5 +1,8 @@
 /* Colours that go with each place, by day and by night. Set data-place="snow" on an element, and use them there and inside
-   of it. A page shows them by day unless it says `color-scheme: dark`, or `light dark` to follow the system. */
+   of it. A page shows them by day unless its styles say `color-scheme: dark`, or `light dark` to follow the system. */
+:where(:root) {
+  color-scheme: light; /* tools that rewrite light-dark() for older browsers need to find it said somewhere */
+}
 [data-place] {
   --wander-ink: light-dark(#16231b, #f6f1e6);
   --wander-chosen: light-dark(#fffdf7, #16231b); /* words on ink */

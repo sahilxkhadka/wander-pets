@@ -1,5 +1,5 @@
 import { Icon, Logo } from '@wander-pets/ui';
-import group from '../images/group.webp';
+import group from '@wander-pets/ui/group.webp';
 import { REPO } from '../links.js';
 import css from './Footer.module.css';
 
@@ -13,13 +13,13 @@ export function Footer() {
       <figure>
         <img
           src={group}
-          alt="Rusty, Bodhi, Tiger, Shadow and Toffee together on a beach"
+          alt="Rusty, Bodhi, Tiger, Toffee and Shadow together on a beach"
           width="1600"
-          height="1000"
+          height="900"
           loading="lazy"
         />
         <figcaption className="aside">
-          Rusty, Bodhi, Tiger, Shadow and Toffee on their day off
+          Rusty, Bodhi, Tiger, Toffee and Shadow on their day off
         </figcaption>
       </figure>
       <div className={css.ground}>

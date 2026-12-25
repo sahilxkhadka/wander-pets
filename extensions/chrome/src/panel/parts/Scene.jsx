@@ -3,7 +3,7 @@ import { CUES, DOGS, WanderPet, HOMES, PLACES, assetUrl } from '@wander-pets/rea
 import { dogOf } from '../../words.js';
 import { keepFace } from '../store.js';
 import { toast } from '../toast.js';
-import { RoundButton } from './Icon.jsx';
+import { RoundButton } from './RoundButton.jsx';
 import { Tricks } from './Tricks.jsx';
 import css from './Scene.module.css';
 
@@ -141,7 +141,6 @@ export function Scene({ ref, state, faces, draft, painting, onPainting, onSettin
       }}
     >
       {!look && face && <img className={css.portrait} src={face} alt="" />}
-      <div className={css.shade} />
       <header className={css.header}>
         <div>
           <h1>{name}</h1>
@@ -175,7 +174,13 @@ export function Scene({ ref, state, faces, draft, painting, onPainting, onSettin
         </p>
       )}
       {works && !draft && (
-        <Tricks treats={state.treats} now={trick} knows={painting?.knows} onTrick={play} />
+        <Tricks
+          dog={dog}
+          treats={state.treats}
+          now={trick}
+          knows={painting?.knows}
+          onTrick={play}
+        />
       )}
     </WanderPet>
   );

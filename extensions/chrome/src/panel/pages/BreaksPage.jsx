@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { TrickPicture } from '@wander-pets/react';
+import { Icon } from '@wander-pets/ui';
 import { GUIDES } from '../../guides.js';
 import { REMINDERS, dayKey, dayOf } from '../../rules.js';
 import { SOUNDS } from '../../sounds.js';
-import { nameOf, plural } from '../../words.js';
+import { dogOf, nameOf, plural } from '../../words.js';
 import { useToday } from '../hooks/useToday.js';
-import { RoundButton } from '../parts/Icon.jsx';
+import { RoundButton } from '../parts/RoundButton.jsx';
 import { Page } from '../parts/Page.jsx';
 import { Switch } from '../parts/Switch.jsx';
 import { send } from '../store.js';
@@ -12,9 +14,13 @@ import css from './BreaksPage.module.css';
 
 const inMinutes = (minutes) => (minutes % 60 ? `${minutes} min` : `${minutes / 60} h`);
 
-function Row({ title, sub, children }) {
+// what the dog does while you rest
+const POSES = { stretch: 'bow', breathe: 'down', eyes: 'sit' };
+
+function Row({ title, sub, picture, children }) {
   return (
     <li>
+      {picture && <span className={css.picture}>{picture}</span>}
       <p>
         <b>{title}</b>
         <small>{sub}</small>
@@ -97,6 +103,7 @@ export function BreaksPage({ state, scene, sounds, onGuide }) {
               key={kind}
               title={kind === 'stretch' ? `Stretch with ${nameOf(state)}` : title}
               sub={times ? sub + often : sub}
+              picture={<TrickPicture dog={dogOf(state)} trick={POSES[kind]} />}
             >
               <button type="button" aria-label={`Start: ${title}`} onClick={() => onGuide(kind)}>
                 Start
@@ -107,6 +114,7 @@ export function BreaksPage({ state, scene, sounds, onGuide }) {
         <Row
           title="Drink some water"
           sub={today.water ? `${plural(today.water, 'glass', 'glasses')} today` : 'None yet today'}
+          picture={<Icon name="drop" />}
         >
           {today.water > 0 && (
             <RoundButton label="One glass less" onClick={() => send({ do: 'undo.water' })}>
@@ -132,7 +140,7 @@ export function BreaksPage({ state, scene, sounds, onGuide }) {
       </ul>
 
       <h2>Background sound</h2>
-      <div className={`chips ${css.sounds}`} role="group" aria-label="Background sound">
+      <div className="chips" role="group" aria-label="Background sound">
         {SOUNDS.map(([id, name]) => (
           <button
             key={id}

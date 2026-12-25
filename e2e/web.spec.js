@@ -32,7 +32,8 @@ for (const [title, look] of Object.entries(LOOKS)) {
       await page.goto('./');
       await page.getByRole('radio', { name: title }).check({ force: true });
       await dogIsHere(page, look, timeout);
-      await page.getByRole('button', { name: 'Spin' }).dispatchEvent('click');
+      const tricks = page.getByRole('group', { name: 'Tricks' });
+      await tricks.getByRole('button', { name: 'Spin' }).dispatchEvent('click');
       await page.waitForTimeout(600);
       await expect.poll(() => movement(page, { isLive }), { timeout }).toBeGreaterThan(0.02);
     });
@@ -93,15 +94,19 @@ test('a home-made dog is painted, comes alive, and can be passed on', async ({ p
   await friend.close();
 });
 
-test('everything fits and can be read, with every dog', async ({ page }) => {
-  await page.goto('./');
-  for (const dog of ['Shadow', 'Bodhi', 'Rusty', 'Tiger', 'Toffee']) {
-    await page.getByRole('radio', { name: dog }).check({ force: true });
-    await expect(page.getByRole('heading', { name: dog, exact: true })).toBeVisible();
-    await page.waitForTimeout(500); // the colours change softly
-    await expectNoFlaws(page, dog);
-  }
-});
+for (const colorScheme of ['light', 'dark']) {
+  const when = colorScheme === 'dark' ? 'by night' : 'by day';
+  test(`everything fits and can be read, with every dog, ${when}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('./');
+    for (const dog of ['Shadow', 'Bodhi', 'Rusty', 'Tiger', 'Toffee']) {
+      await page.getByRole('radio', { name: dog }).check({ force: true });
+      await expect(page.getByRole('heading', { name: dog, exact: true })).toBeVisible();
+      await page.waitForTimeout(500); // the colours change softly
+      await expectNoFlaws(page, `${dog}, ${when}`);
+    }
+  });
+}
 
 test('who prefers less motion sees a dog that waits', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

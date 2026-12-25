@@ -1,21 +1,21 @@
-// All five dogs in one picture, on the beach: for the web page.
+// All five dogs in one picture, on the beach: for the web page, and for the first page of the Chrome extension.
 import { placeAt, image, lay } from './canvas.js';
 import { filmsOf } from './dogs.js';
 import { SPAN } from '@wander-pets/engine';
 
 const PLACE = 'beach';
-const [WIDTH, HEIGHT] = [1600, 1000];
-const POINTS = 1150; // to the unit
+const [WIDTH, HEIGHT] = [1600, 900];
+const POINTS = 1500; // to the unit
 const FINER = 2; // so much finer than the picture it is painted
-const MIDDLE = [0.2, -0.01]; // what is in the middle of the picture, in units from the middle of the place
+const MIDDLE = [0.0, 0.0]; // what is in the middle of the picture, in units from the middle of the place
 // Which clip, which picture of it, how far to the right in the picture (in units), and how far behind the middle of the
 // place (in centimetres). Those that are furthest away come first.
 const DOGS = {
-  bodhi: ['wave', 0, 0.385, 74],
-  tiger: ['tilt', 34, 0.515, 60],
-  shadow: ['sit', 30, 0.73, 34],
-  rusty: ['sit', 0, 0.235, 30],
-  toffee: ['down', 0, 0.49, -14],
+  bodhi: ['sit', 20, -0.15, 66],
+  tiger: ['sit', 34, 0.015, 40],
+  shadow: ['sit', 30, 0.33, 36],
+  rusty: ['sit', 0, -0.33, 26],
+  toffee: ['down', 0, 0.03, -20],
 };
 
 export async function group(to) {

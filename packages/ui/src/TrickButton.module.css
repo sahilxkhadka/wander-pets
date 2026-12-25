@@ -7,11 +7,8 @@
   min-width: 0;
   padding: 5px 2px 8px;
   border-radius: 15px;
-  background: linear-gradient(
-    var(--face) calc(100% - 41px),
-    var(--ground) 0 calc(100% - 28px),
-    var(--face) 0
-  );
+  background: var(--face)
+    linear-gradient(transparent calc(100% - 41px), var(--ground) 0 calc(100% - 28px), transparent 0);
   font-size: 0.95em;
   font-weight: 600;
 }

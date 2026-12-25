@@ -50,12 +50,14 @@ function findFlaws(least) {
     const image = element.parentElement?.querySelector(':scope > img');
     return !!image && [image, element].some((e) => getComputedStyle(e).position === 'absolute');
   };
-  /** The plain colour behind a text, or null when that is a picture. */
+  /** The plain colour behind a text, or null when that is a picture or a pattern. */
   const behind = (element) => {
     for (let e = element; e; e = e.parentElement) {
       if (isOnPicture(e)) return null;
-      const { rgb, a } = parse(getComputedStyle(e).backgroundColor);
+      const { backgroundColor, backgroundImage } = getComputedStyle(e);
+      const { rgb, a } = parse(backgroundColor);
       if (a > 0.95) return rgb;
+      if (backgroundImage !== 'none') return null;
     }
     return [255, 255, 255];
   };

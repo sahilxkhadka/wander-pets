@@ -1,43 +1,46 @@
 .guide {
   align-items: center;
   justify-content: safe center;
-  gap: 8px;
+  gap: 9px;
   text-align: center;
 }
 .guide h2 {
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-size: 1.95rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
   text-wrap: balance;
 }
-.guide p {
-  max-width: 34ch;
+.guide h2 + p {
+  max-width: 32ch;
   text-wrap: balance;
 }
 .guide .count {
   color: var(--soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .guide button {
   margin-top: 8px;
 }
 .ring {
   position: relative;
-  width: 96px;
-  height: 96px;
-  margin: 6px 0;
+  width: 104px;
+  height: 104px;
+  margin: 4px 0 8px;
 }
 .ring::before {
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px solid var(--edge);
+  border: 2px dashed color-mix(in srgb, var(--soft) 60%, var(--paper));
   border-radius: 50%;
 }
 .ring i {
   display: block;
   width: 100%;
   height: 100%;
+  border: 2px solid var(--deep);
   border-radius: 50%;
-  background: var(--sun);
+  background: var(--accent);
 }

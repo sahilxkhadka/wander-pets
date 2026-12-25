@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Icon } from './Icon.jsx';
+import { Icon } from '@wander-pets/ui';
 import { TABS } from './tabs.js';
 import css from './Tabs.module.css';
 

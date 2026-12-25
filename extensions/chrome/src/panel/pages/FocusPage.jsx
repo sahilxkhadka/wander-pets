@@ -1,9 +1,10 @@
+import { Icon } from '@wander-pets/ui';
 import { LIMITS, dayKey, dayOf, lengthOf, streak } from '../../rules.js';
 import { clock, plural, spell } from '../../words.js';
 import { useTimeLeft } from '../hooks/useTimeLeft.js';
 import { useToday } from '../hooks/useToday.js';
 import { Page } from '../parts/Page.jsx';
-import { RoundButton } from '../parts/Icon.jsx';
+import { RoundButton } from '../parts/RoundButton.jsx';
 import { send } from '../store.js';
 import css from './FocusPage.module.css';
 
@@ -65,13 +66,13 @@ function Dial({ state }) {
   );
 }
 
-/** One dot for each round until the long break. */
+/** One treat for each round until the long break. */
 function Rounds({ state }) {
   const { phase, next, round } = state.timer;
   const { every } = state.settings;
   const isBreak = phase === 'rest' || next === 'rest';
   const full = round % every || (round && isBreak ? every : 0);
-  const dot = (i) => {
+  const look = (i) => {
     if (i < full) return css.full;
     return i === full && phase === 'focus' ? css.now : undefined;
   };
@@ -82,7 +83,9 @@ function Rounds({ state }) {
       aria-label={`${full} of ${every} rounds until the long break`}
     >
       {Array.from({ length: every }, (_, i) => (
-        <i key={i} className={dot(i)} />
+        <span key={i} className={look(i)}>
+          <Icon name="bone" />
+        </span>
       ))}
     </p>
   );
@@ -91,27 +94,28 @@ function Rounds({ state }) {
 function Controls({ state }) {
   const { phase, next, running, task, long } = state.timer;
   const more = ['+5 min', { do: 'more', min: 5 }];
-  const goOn = running ? ['Pause', { do: 'pause' }] : ['Go on', { do: 'resume' }];
+  const goOn = running ? ['Pause', { do: 'pause' }, 'pause'] : ['Go on', { do: 'resume' }, 'play'];
   let main = goOn;
   let others = [more, [phase === 'focus' ? 'End' : 'Skip the break', { do: 'stop' }]];
   if (phase === 'idle' && next === 'rest') {
-    main = [`Break for ${lengthOf(state, 'rest', long)} min`, { do: 'start', phase: 'rest' }];
+    main = [
+      `Break for ${lengthOf(state, 'rest', long)} min`,
+      { do: 'start', phase: 'rest' },
+      'play',
+    ];
     others = [
       ['5 more minutes', { do: 'again', phase: 'focus' }],
       ['Skip', { do: 'stop' }],
     ];
   } else if (phase === 'idle') {
-    main = ['Start focus', { do: 'start', phase: 'focus', task }];
+    main = ['Start focus', { do: 'start', phase: 'focus', task }, 'play'];
     others = [];
   }
   return (
     <div className={`row ${css.controls}`}>
-      <button
-        type="button"
-        className={phase === 'rest' ? undefined : 'main'}
-        onClick={() => send(main[1])}
-      >
+      <button type="button" className="main" onClick={() => send(main[1])}>
         {main[0]}
+        <Icon name={main[2]} />
       </button>
       {others.map(([text, action]) => (
         <button key={text} type="button" onClick={() => send(action)}>
@@ -148,7 +152,7 @@ export function FocusPage({ state }) {
           </select>
         </label>
       )}
-      <p className={css.today}>{sumOfToday(state, useToday())}</p>
+      <p className="aside">{sumOfToday(state, useToday())}</p>
     </Page>
   );
 }

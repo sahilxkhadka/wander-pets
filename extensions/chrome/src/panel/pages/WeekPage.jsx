@@ -112,7 +112,7 @@ export function WeekPage({ state }) {
       {sum('focus') > 0 ? (
         <Chart days={days} />
       ) : (
-        <p className="note">Finish a focus round and it shows up here.</p>
+        <p className="aside">Finish a focus round and it shows up here.</p>
       )}
       <dl className={css.counts}>
         <Count n={sum('done')} one="focus round" many="focus rounds" />

@@ -1,82 +1,80 @@
 .scene {
-  --wander-foot: 56px; /* so much of the scene is behind the buttons */
-  background: var(--raise);
+  --wander-foot: 94px; /* so much of the scene is behind the buttons */
+  background: var(--edge);
 }
-.scene button {
-  background: rgb(24 21 18 / 0.74);
-}
-.scene button:hover {
-  background: rgb(24 21 18 / 0.92);
-  filter: none;
-}
-
 /* Until the dog is there, and on computers that cannot show it moving. */
 .portrait {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(168px, 44%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 3px var(--edge);
-  transform: translate(-50%, -58%);
-}
-
-/* Darker behind the words and the buttons, and nothing over the dog. */
-.shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(rgb(14 14 16 / 0.46), transparent) top / 100% 28% no-repeat,
-    linear-gradient(transparent, rgb(14 14 16 / 0.5)) bottom / 100% 30% no-repeat;
+  width: min(150px, 42%);
+  padding: 7px 7px 20px;
+  border-radius: 6px;
+  background: #fffefb;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+  transform: translate(-50%, -62%) rotate(-2deg);
 }
 .header {
   position: absolute;
   inset: 0 0 auto;
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  padding: 12px 12px 0 16px;
+  gap: 7px;
+  padding: 10px 11px 0 14px;
   pointer-events: none;
 }
+/* the name on a strip of paper */
 .header > div {
   flex: 1;
   min-width: 0;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
 }
-.header h1 {
+.header h1,
+.header p {
+  width: fit-content;
+  max-width: 100%;
   overflow: hidden;
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.header h1 {
+  padding: 0 0.16em 0.06em 0.12em;
+  color: #fffdf5;
+  font-size: 1.95rem;
+  font-weight: 820;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  -webkit-text-stroke: 0.2em #16231b;
+  paint-order: stroke fill;
+}
 .header p {
-  min-height: 1.25em;
-  line-height: 1.25;
+  margin-top: 1px;
+  padding: 3px 9px 1px;
+  border-radius: 8px;
+  background: #16231b;
+  color: #fffdf5;
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 .header button {
   pointer-events: auto;
 }
 
+/* What the trainer calls out: thick letters, cut out of paper */
 .cue {
   position: absolute;
-  top: 60%;
+  top: 50%;
   right: 0;
   left: 0;
   padding: 0 14px;
-  font-size: 2.3rem;
+  color: #fffdf5;
+  font-size: 2.5rem;
   font-weight: 850;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
   line-height: 1;
   text-align: center;
-  text-shadow:
-    0 2px 3px rgb(0 0 0 / 0.35),
-    0 4px 22px rgb(0 0 0 / 0.5);
+  -webkit-text-stroke: 0.2em #16231b;
+  paint-order: stroke fill;
   pointer-events: none;
 }
 .cue span {
@@ -86,29 +84,31 @@
 @keyframes call {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.94);
+    transform: translateY(12px) rotate(-5deg) scale(0.8);
     animation-timing-function: cubic-bezier(0.2, 1.7, 0.5, 1);
   }
   14%,
   82% {
     opacity: 1;
-    transform: none;
+    transform: rotate(-3deg);
   }
   100% {
     opacity: 0;
-    transform: translateY(8px) scale(0.94);
+    transform: rotate(-3deg) scale(0.94);
   }
 }
 .busy {
   position: absolute;
-  top: 73%;
+  top: 58%;
   left: 50%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 16px 9px 11px;
-  border-radius: 24px;
-  background: rgb(20 18 16 / 0.8);
+  padding: 9px 15px 7px 11px;
+  border-radius: 13px;
+  background: #16231b;
+  color: #fffdf5;
+  font-weight: 600;
   white-space: nowrap;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -117,7 +117,7 @@
   width: 18px;
   height: 18px;
   border: 3px solid rgb(255 250 240 / 0.3);
-  border-top-color: var(--sun);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: turn 0.9s linear infinite;
 }
@@ -128,19 +128,26 @@
 }
 @media (min-width: 780px) {
   .scene {
-    --wander-foot: 102px;
+    --wander-foot: 112px;
     grid-row: 1 / -1;
   }
+  .header {
+    padding: 18px 18px 0 22px;
+  }
   .header h1 {
-    font-size: 2.6rem;
+    font-size: 3rem;
   }
   .cue {
-    font-size: 4rem;
+    font-size: 4.4rem;
   }
 }
-@media (max-height: 520px) {
+@media (max-height: 620px) {
+  .scene {
+    --wander-foot: 62px;
+  }
   .cue {
-    font-size: 1.7rem;
+    top: 36%;
+    font-size: 1.8rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

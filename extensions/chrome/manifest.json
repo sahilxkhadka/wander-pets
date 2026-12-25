@@ -4,7 +4,7 @@
   "short_name": "Wander Pets",
   "version": "taken from package.json",
   "description": "A lifelike dog in your side panel. It rests while you focus, gets you up for breaks, and does tricks when you ask.",
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "123",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",

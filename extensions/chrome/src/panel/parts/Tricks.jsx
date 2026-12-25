@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { TRICKS } from '@wander-pets/react';
+import { Icon, TrickButton } from '@wander-pets/ui';
 import { send } from '../store.js';
-import { Icon } from './Icon.jsx';
 import css from './Tricks.module.css';
 
 /** The buttons on the picture: a treat, and the tricks. knows: those that the dog can do already, or null for all. */
-export function Tricks({ treats, now, knows, onTrick }) {
+export function Tricks({ dog, treats, now, knows, onTrick }) {
   const list = useRef(null);
   const can = (trick) => !knows || knows.includes(trick);
   const about =
@@ -33,7 +33,7 @@ export function Tricks({ treats, now, knows, onTrick }) {
     <div className={css.bar}>
       <button
         type="button"
-        className={`main ${css.treat}`}
+        className={css.treat}
         disabled={treats < 1 || !can('treat')}
         title={about}
         onClick={giveTreat}
@@ -44,15 +44,15 @@ export function Tricks({ treats, now, knows, onTrick }) {
       </button>
       <div ref={list} className={css.tricks} role="group" aria-label="Tricks">
         {TRICKS.map(([name, title]) => (
-          <button
+          <TrickButton
             key={name}
-            type="button"
-            className={name === now ? css.now : undefined}
+            dog={dog}
+            trick={name}
+            title={title}
+            isOn={name === now}
             disabled={!can(name)}
             onClick={() => onTrick(name)}
-          >
-            {title}
-          </button>
+          />
         ))}
       </div>
     </div>

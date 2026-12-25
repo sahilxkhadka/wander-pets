@@ -42,15 +42,21 @@ test('a welcome page opens after installing', async ({ context, worker }) => {
   await expectNoFlaws(welcome, 'the welcome page');
 });
 
-for (const [width, height] of [
+for (const [width, height, colorScheme] of [
   [320, 640],
   [380, 820],
+  [380, 820, 'dark'],
   [420, 560],
   [1280, 800],
 ]) {
-  test(`everything fits and can be read at ${width} x ${height}`, async ({ open, saved }) => {
+  const when = colorScheme ? ' by night' : '';
+  test(`everything fits and can be read at ${width} x ${height}${when}`, async ({
+    open,
+    saved,
+  }) => {
     await saved.change({ ...wellUsed(), settings: { kind: 'pixel' } });
     const page = await open();
+    await page.emulateMedia({ colorScheme });
     await page.setViewportSize({ width, height });
     await dogIsHere(page, 'pixel');
     for (const name of ['Focus', 'To do', 'Breaks', 'Dogs', 'Week']) {

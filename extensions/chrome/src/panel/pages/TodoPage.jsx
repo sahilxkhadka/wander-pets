@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
+import { Icon } from '@wander-pets/ui';
 import { nameOf } from '../../words.js';
-import { RoundButton } from '../parts/Icon.jsx';
+import { RoundButton } from '../parts/RoundButton.jsx';
 import { Page } from '../parts/Page.jsx';
 import { send } from '../store.js';
 import { toast } from '../toast.js';
@@ -116,7 +117,10 @@ export function TodoPage({ state, scene, onFocus }) {
           autoComplete="off"
           onChange={(event) => setText(event.target.value)}
         />
-        <button className="main">Add</button>
+        <button className="main">
+          Add
+          <Icon name="plus" />
+        </button>
       </form>
       {tasks.length > 0 ? (
         <ul className={css.tasks}>
@@ -131,7 +135,7 @@ export function TodoPage({ state, scene, onFocus }) {
           ))}
         </ul>
       ) : (
-        <p className="note">
+        <p className="aside">
           Nothing on the list. Every task you finish earns {nameOf(state)} a treat.
         </p>
       )}

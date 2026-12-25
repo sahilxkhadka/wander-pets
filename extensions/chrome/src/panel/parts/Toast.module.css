@@ -1,16 +1,16 @@
 .toast {
   position: fixed;
   z-index: 5;
-  bottom: 74px;
+  bottom: 78px;
   left: 50%;
   width: max-content;
   max-width: calc(100% - 28px);
-  padding: 10px 16px;
-  border-radius: 14px;
+  padding: 11px 16px 9px;
+  border-radius: 13px;
   background: var(--ink);
-  color: var(--dark);
-  font-weight: 650;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+  color: var(--on-ink);
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
   transform: translateX(-50%);
 }
 .toast:empty {
