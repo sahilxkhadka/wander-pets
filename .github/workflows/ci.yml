@@ -49,7 +49,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build -w @good-dog/react -w @good-dog/web
+      - run: npm run build -w @wander-pets/react -w @wander-pets/web
       - run: npm run package
       # so that anybody can try a pull request: see "Try it" in the readme of each extension
       - uses: actions/upload-artifact@v7
@@ -72,7 +72,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build -w good-dog-chrome -w good-dog # it builds the web app by itself
+      - run: npm run build -w wander-pets-chrome -w wander-pets # it builds the web app by itself
       - run: npm run test:browser
       - uses: actions/upload-artifact@v7
         if: failure()

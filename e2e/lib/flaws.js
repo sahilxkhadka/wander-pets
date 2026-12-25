@@ -46,7 +46,7 @@ function findFlaws(least) {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const isOnPicture = (element) => {
-    if (element.classList.contains('good-dog')) return true;
+    if (element.classList.contains('wander-pets')) return true;
     const image = element.parentElement?.querySelector(':scope > img');
     return !!image && [image, element].some((e) => getComputedStyle(e).position === 'absolute');
   };
@@ -67,7 +67,7 @@ function findFlaws(least) {
   if (document.documentElement.scrollWidth > innerWidth) flaws.push('wider than the window');
 
   for (const element of document.querySelectorAll('body *')) {
-    if (element.closest('svg, .gd-stage, #scene, [aria-hidden="true"]') || !isSeen(element)) {
+    if (element.closest('svg, .wander-stage, #scene, [aria-hidden="true"]') || !isSeen(element)) {
       continue;
     }
     const { left, right, width, height } = element.getBoundingClientRect();

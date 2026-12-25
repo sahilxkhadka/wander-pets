@@ -18,7 +18,7 @@ export class FilmedView extends Routine {
     this.kind = 'film';
     this.set = new Scenery(scene, 'still');
     this.cast = document.createElement('div');
-    this.cast.className = 'gd-reels';
+    this.cast.className = 'wander-reels';
     this.set.world.append(this.cast);
     this.reels = [0, 1].map(() => {
       const v = document.createElement('video');
@@ -65,7 +65,7 @@ export class FilmedView extends Routine {
       const come = async () => ({ film: await filmOf(dog), info });
       if (await this.change(`${lookKey(dog)}|${info.set}`, come)) this.on.ready(this.dog);
     } catch (e) {
-      console.error('Good Dog:', e);
+      console.error('Wander Pets:', e);
       this.on.fail(this.now ? 'dog' : 'start');
     } finally {
       clearTimeout(slow);
@@ -154,7 +154,7 @@ export class FilmedView extends Routine {
     this.place(r);
     if (fade) {
       v.style.opacity = 0;
-      this.cast.classList.add('gd-mix');
+      this.cast.classList.add('wander-mix');
     }
     v.style.visibility = 'visible';
     const began = new Promise((ok) => {
@@ -183,7 +183,7 @@ export class FilmedView extends Routine {
         v.style.opacity = 1;
         old.v.style.visibility = 'hidden';
         both.forEach((a) => a.cancel());
-        this.cast.classList.remove('gd-mix');
+        this.cast.classList.remove('wander-mix');
       }
       this.card.hidden = true;
       if (r !== old) this.empty(old);

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { DOGS, assetUrl } from '@good-dog/engine';
+import { DOGS, assetUrl } from '@wander-pets/engine';
 import {
   BODY,
   COAT,
@@ -13,7 +13,7 @@ import {
   earsOf,
   startFrom,
   tailOf,
-} from '@good-dog/engine/own';
+} from '@wander-pets/engine/own';
 
 /** What a list of choices holds: a name, or a name with a colour, or a name with several colours and a sample. */
 const toOption = ([id, value]) => {
@@ -25,9 +25,9 @@ const toOption = ([id, value]) => {
 function Choice({ title, name, list, value, onChange, face }) {
   const group = useId();
   return (
-    <fieldset className="gd-choice" data-choice={name}>
+    <fieldset className="wander-choice" data-choice={name}>
       <legend>{title}</legend>
-      <div className="gd-chips">
+      <div className="wander-chips">
         {Object.entries(list)
           .map(toOption)
           .map(({ id, text, colour }) => (
@@ -53,7 +53,7 @@ function Choice({ title, name, list, value, onChange, face }) {
 
 function Slider({ title, low, high, value, onChange }) {
   return (
-    <label className="gd-slider">
+    <label className="wander-slider">
       <b>{title}</b>
       <span>
         <input
@@ -75,7 +75,7 @@ function Slider({ title, low, high, value, onChange }) {
 }
 
 /**
- * Everything that can be chosen for a home-made dog. Show the same dog with `<GoodDog draft dog={value} />` beside it.
+ * Everything that can be chosen for a home-made dog. Show the same dog with `<WanderPet draft dog={value} />` beside it.
  *
  *     const [dog, setDog] = useState(() => startFrom('bodhi'));
  *     <DogEditor value={dog} onChange={setDog} />
@@ -104,7 +104,7 @@ export function DogEditor({ value: dog, onChange, places = true, className = '' 
   ];
 
   return (
-    <div className={`gd-editor ${className}`.trim()}>
+    <div className={`wander-editor ${className}`.trim()}>
       <Choice
         title="Start from"
         name="base"
@@ -113,7 +113,7 @@ export function DogEditor({ value: dog, onChange, places = true, className = '' 
         onChange={startAgain}
         face
       />
-      <div className="gd-sliders">
+      <div className="wander-sliders">
         {BODY.map(([part, title, low, high]) => (
           <Slider
             key={part}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { forget } from '@good-dog/react';
+import { forget } from '@wander-pets/react';
 import { LIMITS } from '../../rules.js';
 import { useSure } from '../hooks/useSure.js';
 import { RoundButton } from '../parts/Icon.jsx';

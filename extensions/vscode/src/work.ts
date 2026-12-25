@@ -33,7 +33,7 @@ interface Trouble extends Run {
 const { window, workspace, commands } = vscode;
 /** Stands where the command does in a mark the person made themselves. */
 const BY_HAND = 'by hand';
-const SCHEME = 'good-dog';
+const SCHEME = 'wander-pets';
 const name = (f: string) => path.basename(f);
 const some = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const short = (s: string, n = 40) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -117,7 +117,7 @@ export class Work {
     if (
       !dir ||
       !workspace.isTrusted ||
-      !workspace.getConfiguration('goodDog').get('remember', true)
+      !workspace.getConfiguration('wanderPets').get('remember', true)
     ) {
       return undefined;
     }
@@ -330,7 +330,7 @@ export class Work {
     this.trouble = undefined;
     this.point();
     this.dog.quiet();
-    this.dog.bar.text = `$(good-dog) ${short(command, 30)} works again`;
+    this.dog.bar.text = `$(wander-pets) ${short(command, 30)} works again`;
     this.view?.tell({ is: 'fixed', title: `${short(command)} works again` });
     clearTimeout(this.calm);
     this.calm = setTimeout(() => {
@@ -344,7 +344,7 @@ export class Work {
     const call = this.dog.sign?.call;
     if (this.tracking) return;
     if (!t) {
-      if (call || (!this.calm && bar.command !== 'goodDog.back')) this.dog.quiet();
+      if (call || (!this.calm && bar.command !== 'wanderPets.back')) this.dog.quiet();
       if (!this.calm) this.view?.tell({ is: 'quiet' });
       return;
     }
@@ -370,21 +370,21 @@ export class Work {
     const f = t.finds[0];
     const c = t.changes;
     bar.text = f
-      ? `$(good-dog-alert) ${name(f.file)}:${f.line}`
-      : `$(good-dog-alert) ${short(t.command, 30)} failed`;
+      ? `$(wander-pets-alert) ${name(f.file)}:${f.line}`
+      : `$(wander-pets-alert) ${short(t.command, 30)} failed`;
     bar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
-    bar.command = f ? 'goodDog.fetch' : 'goodDog.menu';
+    bar.command = f ? 'wanderPets.fetch' : 'wanderPets.menu';
     bar.accessibilityInformation = {
-      label: `Good Dog: ${t.command} failed${f ? `, ${name(f.file)} line ${f.line}, ${f.what}` : ''}`,
+      label: `Wander Pets: ${t.command} failed${f ? `, ${name(f.file)} line ${f.line}, ${f.what}` : ''}`,
     };
     const tip = new vscode.MarkdownString(undefined, true);
     tip.isTrusted = {
       enabledCommands: [
-        'goodDog.fetch',
-        'goodDog.changed',
-        'goodDog.track',
-        'goodDog.takeBack',
-        'goodDog.neverMind',
+        'wanderPets.fetch',
+        'wanderPets.changed',
+        'wanderPets.track',
+        'wanderPets.takeBack',
+        'wanderPets.neverMind',
       ],
     };
     tip
@@ -396,10 +396,10 @@ export class Work {
     if (since) tip.appendText(since).appendMarkdown('\n\n');
     tip.appendMarkdown(
       [
-        f && `[Take me there](command:goodDog.fetch)`,
-        c?.length && `[What changed](command:goodDog.changed)`,
-        c?.length && `[Track it down](command:goodDog.track)`,
-        `[Never mind](command:goodDog.neverMind)`,
+        f && `[Take me there](command:wanderPets.fetch)`,
+        c?.length && `[What changed](command:wanderPets.changed)`,
+        c?.length && `[Track it down](command:wanderPets.track)`,
+        `[Never mind](command:wanderPets.neverMind)`,
       ]
         .filter(Boolean)
         .join('&nbsp;&nbsp;·&nbsp;&nbsp;'),
@@ -422,7 +422,7 @@ export class Work {
   }
   private paint(): void {
     const f = this.pointed;
-    const words = workspace.getConfiguration('goodDog').get('showMessageInEditor', true);
+    const words = workspace.getConfiguration('wanderPets').get('showMessageInEditor', true);
     for (const e of window.visibleTextEditors) {
       if (!f || e.document.uri.scheme !== 'file' || e.document.uri.fsPath !== f.file) {
         e.setDecorations(this.spot, []);
@@ -488,7 +488,7 @@ export class Work {
       }
     } catch (e) {
       this.log(e);
-      void window.showErrorMessage(`Good Dog: ${e instanceof Error ? e.message : e}`);
+      void window.showErrorMessage(`Wander Pets: ${e instanceof Error ? e.message : e}`);
     }
   }
 
@@ -509,7 +509,7 @@ export class Work {
     this.point({ file: f.file, line: f.line, text: f.what });
     await this.open(f.file, f.line, f.col);
     if (t.finds.length > 1) {
-      window.setStatusBarMessage(`Good Dog: ${i + 1} of ${t.finds.length}`, 4000);
+      window.setStatusBarMessage(`Wander Pets: ${i + 1} of ${t.finds.length}`, 4000);
     }
   }
 
@@ -530,14 +530,14 @@ export class Work {
       }
     }
     if (!t.repo || !t.good || !t.changes) {
-      let why = 'Good Dog has not seen anything work here yet.';
-      if (!workspace.isTrusted) why = 'Good Dog remembers code only in folders you trust.';
-      else if (!t.repo) why = 'Good Dog needs a git repository to remember how your code was.';
+      let why = 'Wander Pets has not seen anything work here yet.';
+      if (!workspace.isTrusted) why = 'Wander Pets remembers code only in folders you trust.';
+      else if (!t.repo) why = 'Wander Pets needs a git repository to remember how your code was.';
       void window.showInformationMessage(why);
       return undefined;
     }
     if (!t.changes.length) {
-      void window.showInformationMessage(`Good Dog: ${this.since(t)}`);
+      void window.showInformationMessage(`Wander Pets: ${this.since(t)}`);
       return undefined;
     }
     return t as Trouble & Required<Pick<Trouble, 'repo' | 'good' | 'tree' | 'changes'>>;
@@ -640,7 +640,7 @@ export class Work {
     const undo = 'Undo';
     void window
       .showInformationMessage(
-        `Good Dog took ${back.length === 1 ? name(back[0].path) : some(back.length, 'file')} back.`,
+        `Wander Pets took ${back.length === 1 ? name(back[0].path) : some(back.length, 'file')} back.`,
         undo,
       )
       .then((x) => {
@@ -650,7 +650,7 @@ export class Work {
   async undoTakeBack(): Promise<void> {
     const u = this.undo;
     if (!u) {
-      void window.showInformationMessage('Good Dog has taken nothing back.');
+      void window.showInformationMessage('Wander Pets has taken nothing back.');
       return;
     }
     this.undo = undefined;
@@ -666,7 +666,7 @@ export class Work {
     if (!t) return;
     if (!t.command) {
       void window.showInformationMessage(
-        'Good Dog: nothing is broken. Run your test or build in the terminal first.',
+        'Wander Pets: nothing is broken. Run your test or build in the terminal first.',
       );
       return;
     }
@@ -697,7 +697,7 @@ export class Work {
       end = await window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: 'Good Dog is tracking',
+          title: 'Wander Pets is tracking',
           cancellable: true,
         },
         (progress, token) => {
@@ -722,7 +722,7 @@ export class Work {
                 message: `run ${s.run} of about ${s.about}, ${text}`,
               });
               done = share;
-              bar.text = `$(good-dog-track) ${s.run}/${s.about}`;
+              bar.text = `$(wander-pets-track) ${s.run}/${s.about}`;
               this.view?.tell({ is: 'tracking', title: `Run ${s.run} of about ${s.about}`, text });
             },
           });
@@ -746,13 +746,13 @@ export class Work {
         text: `It fails the same way with the code from ${then}.`,
       });
       void window.showInformationMessage(
-        `Good Dog: it is not your changes. "${command}" fails the same way with the code from ${then}. Look around the code: packages, settings, the date, another service.`,
+        `Wander Pets: it is not your changes. "${command}" fails the same way with the code from ${then}. Look around the code: packages, settings, the date, another service.`,
       );
       return;
     }
     if (end.end === 'lost') {
       void window.showInformationMessage(
-        `Good Dog lost the track: in a copy of your project "${command}" does not fail in this way. It may need something that git does not keep.`,
+        `Wander Pets lost the track: in a copy of your project "${command}" does not fail in this way. It may need something that git does not keep.`,
       );
       return;
     }
@@ -855,7 +855,7 @@ export class Work {
     const repo = await this.repo(workspace.workspaceFolders?.[0]?.uri.fsPath ?? '');
     if (!repo) {
       void window.showInformationMessage(
-        'Good Dog needs a git repository in a folder you trust to remember how your code was.',
+        'Wander Pets needs a git repository in a folder you trust to remember how your code was.',
       );
       return;
     }
@@ -865,7 +865,7 @@ export class Work {
       tree: await git.remember(repo),
       at: Date.now(),
     });
-    window.setStatusBarMessage('Good Dog will remember this.', 4000);
+    window.setStatusBarMessage('Wander Pets will remember this.', 4000);
   }
 
   // ---- after a break
@@ -875,7 +875,7 @@ export class Work {
     const t = this.trouble;
     const note = this.dog.note;
     const root = workspace.workspaceFolders?.[0]?.uri.fsPath ?? '';
-    if (!t && this.dog.bar.command === 'goodDog.back') this.dog.quiet();
+    if (!t && this.dog.bar.command === 'wanderPets.back') this.dog.quiet();
     if (note) {
       rows.push({
         label: `$(note) ${note}`,
@@ -980,14 +980,14 @@ export class Work {
         description: 'when you have seen that it works',
         c: 'remember',
       },
-      { label: '$(good-dog) Show the dog', show: true },
+      { label: '$(wander-pets) Show the dog', show: true },
       { label: '$(paintcan) Make your own dog', c: 'makeDog' },
     );
     if (this.undo) rows.push({ label: '$(redo) Undo taking files back', c: 'undoTakeBack' });
     const x = await window.showQuickPick(rows, {
-      title: t ? 'Good Dog' : 'Good Dog: nothing is broken',
+      title: t ? 'Wander Pets' : 'Wander Pets: nothing is broken',
     });
-    if (x?.show) await commands.executeCommand('goodDog.view.focus');
+    if (x?.show) await commands.executeCommand('wanderPets.view.focus');
     else if (x?.go) await this.dog.agents.go(x.go);
     else if (x?.c) await this.act(x.c);
   }
@@ -1011,7 +1011,7 @@ export class Work {
 
   private out?: vscode.LogOutputChannel;
   private log(e: unknown): void {
-    (this.out ??= window.createOutputChannel('Good Dog', { log: true })).error(
+    (this.out ??= window.createOutputChannel('Wander Pets', { log: true })).error(
       e instanceof Error ? e : String(e),
     );
   }

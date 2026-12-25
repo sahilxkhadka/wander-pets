@@ -1,5 +1,5 @@
 // The painter behind this page, and how its pictures come onto it.
-import { Easel } from '@good-dog/engine/painter';
+import { Easel } from '@wander-pets/engine/painter';
 
 const { worker: code, fur, model } = document.body.dataset;
 const bytes = async (address) => (await fetch(address)).arrayBuffer();

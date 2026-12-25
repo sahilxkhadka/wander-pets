@@ -1,23 +1,23 @@
-# @good-dog/react
+# @wander-pets/react
 
 A lifelike dog for your React app. It wags, sits, spins, naps, and costs almost nothing.
 
-![Rusty waves in the autumn woods, Bodhi spins on a meadow, Shadow tilts its head in the snow, Toffee gives a high five on the beach, and Tiger bows in the living room](https://raw.githubusercontent.com/sahilxkhadka/good-dog/main/docs/images/dogs.webp)
+![Rusty waves in the autumn woods, Bodhi spins on a meadow, Shadow tilts its head in the snow, Toffee gives a high five on the beach, and Tiger bows in the living room](https://raw.githubusercontent.com/sahilxkhadka/wander-pets/main/docs/images/dogs.webp)
 
 ```sh
-npm install @good-dog/react @good-dog/assets
+npm install @wander-pets/react @wander-pets/assets
 ```
 
 ```jsx
 import { useRef } from 'react';
-import { GoodDog } from '@good-dog/react';
-import '@good-dog/react/style.css';
+import { WanderPet } from '@wander-pets/react';
+import '@wander-pets/react/style.css';
 
 export function Buddy() {
   const dog = useRef(null);
   return (
     <>
-      <GoodDog ref={dog} dog="rusty" style={{ height: 320 }} />
+      <WanderPet ref={dog} dog="rusty" style={{ height: 320 }} />
       <button onClick={() => dog.current.play('wave')}>Wave!</button>
     </>
   );
@@ -28,31 +28,31 @@ The dog fills its box, so give the box a height. React 19 or newer is needed. Ty
 
 ## Films and pictures
 
-They are too large for the code itself: a dog has 8 MB of films, and only what it plays is loaded. So they have to be on your server, in the folder `/good-dog/`.
+They are too large for the code itself: a dog has 8 MB of films, and only what it plays is loaded. So they have to be on your server, in the folder `/wander-pets/`.
 
 **With Vite**, a plugin does that:
 
 ```js
 // vite.config.js
 import react from '@vitejs/plugin-react';
-import { goodDog } from '@good-dog/assets/vite';
+import { wanderPets } from '@wander-pets/assets/vite';
 
 export default {
-  plugins: [react(), goodDog({ dogs: ['rusty', 'bodhi'], looks: ['film', 'pixel'] })],
+  plugins: [react(), wanderPets({ dogs: ['rusty', 'bodhi'], looks: ['film', 'pixel'] })],
 };
 ```
 
 **With anything else**, such as Next.js, copy them once into the folder for static files:
 
 ```sh
-npx good-dog-assets public/good-dog --dogs rusty,bodhi --looks film,pixel
+npx wander-pets-assets public/wander-pets --dogs rusty,bodhi --looks film,pixel
 ```
 
-Leave out `dogs` and `looks` and you get everything, which is 45 MB. If the files are somewhere else, say so before the first dog: `configure({ assets: 'https://cdn.example.com/good-dog/' })`.
+Leave out `dogs` and `looks` and you get everything, which is 45 MB. If the files are somewhere else, say so before the first dog: `configure({ assets: 'https://cdn.example.com/wander-pets/' })`.
 
 On a server that renders pages, the box comes empty and the dog arrives in the browser. The package says `'use client'` by itself.
 
-## `<GoodDog />`
+## `<WanderPet />`
 
 | Prop         |                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------- |
@@ -105,7 +105,7 @@ The tricks: `wag`, `sit`, `wave`, `spin`, `five`, `down`, `roll`, `dead`, `belly
 A home-made dog is a small object. What it does not say is as with the dog it was made from:
 
 ```jsx
-<GoodDog
+<WanderPet
   dog={{ base: 'bodhi', name: 'Pepper', coat: 'grey', ears: 'up' }}
   style={{ height: 320 }}
 />
@@ -115,13 +115,13 @@ A home-made dog is a small object. What it does not say is as with the dog it wa
 
 ```jsx
 import { useState } from 'react';
-import { DogEditor, GoodDog, startFrom } from '@good-dog/react';
+import { DogEditor, WanderPet, startFrom } from '@wander-pets/react';
 
 function Maker() {
   const [dog, setDog] = useState(() => startFrom('bodhi'));
   return (
     <>
-      <GoodDog draft dog={dog} style={{ height: 320 }} />
+      <WanderPet draft dog={dog} style={{ height: 320 }} />
       <DogEditor value={dog} onChange={setDog} />
     </>
   );
@@ -134,11 +134,11 @@ Take `draft` away when they are done. Then the browser paints the dog, hair by h
 - `clean(anything)` gives a proper dog or `null`. Use it for dogs from storage or from others.
 - `keepOnly(dogs)` throws away what was painted of all others, `forget()` everything.
 
-The editor is dark on light, or light on dark where your page says `color-scheme: dark`. To give it your own colours, set `--gd-ink`, `--gd-chosen`, `--gd-raise`, `--gd-soft` and `--gd-accent`.
+The editor is dark on light, or light on dark where your page says `color-scheme: dark`. To give it your own colours, set `--wander-ink`, `--wander-chosen`, `--wander-raise`, `--wander-soft` and `--wander-accent`.
 
 ## What it costs
 
-A dog plays a short clip, and then holds still. When nobody is there it sleeps, and when it is out of sight nothing runs. With a filmed dog, a computer without a graphics card spends about 8 % of one processor core while somebody is at the page, and 1 % when nobody is. In pixels it is 3 % and less than 1 %. [More numbers](https://github.com/sahilxkhadka/good-dog/blob/main/docs/staying-light.md).
+A dog plays a short clip, and then holds still. When nobody is there it sleeps, and when it is out of sight nothing runs. With a filmed dog, a computer without a graphics card spends about 8 % of one processor core while somebody is at the page, and 1 % when nobody is. In pixels it is 3 % and less than 1 %. [More numbers](https://github.com/sahilxkhadka/wander-pets/blob/main/docs/staying-light.md).
 
 If the system asks for less motion, the dog only moves when somebody asks it to.
 
@@ -152,4 +152,4 @@ script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data: bl
 
 ## Licence
 
-MIT. The bodies of the dogs are based on the dog model of [dm_control](https://github.com/google-deepmind/dm_control) by DeepMind, under the Apache License 2.0: see [THIRD-PARTY.md](https://github.com/sahilxkhadka/good-dog/blob/main/THIRD-PARTY.md).
+MIT. The bodies of the dogs are based on the dog model of [dm_control](https://github.com/google-deepmind/dm_control) by DeepMind, under the Apache License 2.0: see [THIRD-PARTY.md](https://github.com/sahilxkhadka/wander-pets/blob/main/THIRD-PARTY.md).

@@ -32,7 +32,7 @@ function ffmpeg(...args) {
 
 export class Take {
   static async begin(width, height, fps) {
-    return new Take(await mkdtemp(join(tmpdir(), 'good-dog-')), width, height, fps);
+    return new Take(await mkdtemp(join(tmpdir(), 'wander-pets-')), width, height, fps);
   }
   constructor(folder, width, height, fps) {
     this.folder = folder;

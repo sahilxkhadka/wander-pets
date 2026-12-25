@@ -1,5 +1,5 @@
 // The guided breaks: what to do, for how long, and what the dog does meanwhile.
-import { CALM } from '@good-dog/engine';
+import { CALM } from '@wander-pets/engine';
 
 export const GUIDES = {
   stretch: {

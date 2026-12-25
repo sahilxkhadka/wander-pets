@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const isCI = !!process.env.CI;
 const PORT = 4173;
 // The page is served from a folder, as it is on GitHub Pages.
-const BASE = '/good-dog/';
+const BASE = '/wander-pets/';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -31,7 +31,7 @@ export default defineConfig({
     { name: 'vscode-extension', testMatch: 'vscode-*.spec.js' },
   ],
   webServer: {
-    command: `npm run build -w @good-dog/web && npm run preview -w @good-dog/web -- --port ${PORT} --strictPort`,
+    command: `npm run build -w @wander-pets/web && npm run preview -w @wander-pets/web -- --port ${PORT} --strictPort`,
     env: { BASE },
     url: `http://localhost:${PORT}${BASE}`,
     reuseExistingServer: !isCI,

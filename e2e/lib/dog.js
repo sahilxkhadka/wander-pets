@@ -18,21 +18,21 @@ export const LIVE = 100_000;
 
 /** Wait until the dog is there, in this look if one is given, and no older picture lies over it. */
 export async function dogIsHere(page, look, timeout = 20_000) {
-  const stage = page.locator('.gd-stage');
+  const stage = page.locator('.wander-stage');
   const soon = { timeout };
   await expect(stage).toHaveAttribute('data-look', look ?? /./, soon);
-  await expect(page.locator('.good-dog [role=status]')).toHaveCount(0, soon);
-  await expect(page.locator('.gd-curtain')).toHaveCount(0, soon);
+  await expect(page.locator('.wander-pets [role=status]')).toHaveCount(0, soon);
+  await expect(page.locator('.wander-curtain')).toHaveCount(0, soon);
 }
 
 const screenshot = async (page) => {
-  const clip = await page.locator('.gd-stage').boundingBox();
+  const clip = await page.locator('.wander-stage').boundingBox();
   return (await page.screenshot({ clip })).toString('base64');
 };
 
 /** Without a graphics card a screenshot of the live dog can take minutes, so it is asked for a picture itself. */
 const livePicture = (page) =>
-  page.locator('.gd-stage').evaluate(({ stage: { view } }) => {
+  page.locator('.wander-stage').evaluate(({ stage: { view } }) => {
     view.draw();
     return view.canvas.toDataURL().split(',')[1];
   });

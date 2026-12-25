@@ -1,50 +1,50 @@
-@import '@good-dog/engine/style.css';
+@import '@wander-pets/engine/style.css';
 
-.good-dog {
+.wander-pets {
   position: relative;
   overflow: hidden;
 }
-.good-dog > .gd-stage {
+.wander-pets > .wander-stage {
   position: absolute;
   inset: 0;
 }
 
 /* The editor for home-made dogs. It is dark on light, or light on dark where the page says `color-scheme: dark`. Its
    colours can also be set from outside, one by one or with places.css. */
-.gd-editor {
-  --ink: var(--gd-ink, CanvasText);
-  --chosen: var(--gd-chosen, Canvas);
-  --raise: var(--gd-raise, color-mix(in srgb, CanvasText 9%, Canvas));
-  --soft: var(--gd-soft, color-mix(in srgb, CanvasText 65%, Canvas));
-  --accent: var(--gd-accent, auto);
+.wander-editor {
+  --ink: var(--wander-ink, CanvasText);
+  --chosen: var(--wander-chosen, Canvas);
+  --raise: var(--wander-raise, color-mix(in srgb, CanvasText 9%, Canvas));
+  --soft: var(--wander-soft, color-mix(in srgb, CanvasText 65%, Canvas));
+  --accent: var(--wander-accent, auto);
   display: grid;
   gap: 16px;
   color: var(--ink);
 }
-.gd-editor * {
+.wander-editor * {
   box-sizing: border-box;
 }
-.gd-choice {
+.wander-choice {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.gd-choice > legend {
+.wander-choice > legend {
   margin-bottom: 6px;
   padding: 0;
   font-weight: 700;
 }
-.gd-chips {
+.wander-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.gd-chips label {
+.wander-chips label {
   position: relative;
   cursor: pointer;
 }
-.gd-chips input {
+.wander-chips input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -53,7 +53,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.gd-chips label > span {
+.wander-chips label > span {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -63,42 +63,42 @@
   background: var(--raise);
   font-weight: 600;
 }
-.gd-chips label:hover > span {
+.wander-chips label:hover > span {
   filter: brightness(1.18);
 }
-.gd-chips input:checked + span {
+.wander-chips input:checked + span {
   background: var(--ink);
   color: var(--chosen);
   filter: none;
 }
-.gd-chips input:focus-visible + span {
+.wander-chips input:focus-visible + span {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-.gd-chips span i {
+.wander-chips span i {
   width: 15px;
   height: 15px;
   margin-left: -3px;
   border-radius: 50%;
   box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
 }
-.gd-chips span img {
+.wander-chips span img {
   width: 34px;
   height: 34px;
   margin: -4px 0 -4px -9px;
   border-radius: 50%;
 }
-.gd-sliders {
+.wander-sliders {
   display: grid;
   gap: 12px;
 }
-.gd-slider {
+.wander-slider {
   display: grid;
   grid-template-columns: 5.2em 1fr;
   align-items: center;
   gap: 10px;
 }
-.gd-slider input {
+.wander-slider input {
   display: block;
   width: 100%;
   min-width: 0;
@@ -107,7 +107,7 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
-.gd-slider small {
+.wander-slider small {
   display: flex;
   justify-content: space-between;
   color: var(--soft);

@@ -200,7 +200,7 @@ export function known(dog) {
   return DOGS.some((d) => d.id === dog) ? dog : null;
 }
 
-const SHARE = 'gooddog1:';
+const SHARE = 'wanderpets1:';
 /** A short text that carries a dog to somebody else. */
 export const toCode = (dog) => {
   const { id: _, ...rest } = clean(dog); // the id only means something where the dog was made
@@ -211,7 +211,7 @@ export const fromCode = (text) => {
   try {
     const all = String(text).slice(0, 4000);
     const plain = all.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(`0x${hex}`));
-    const code = plain.match(/gooddog1:([A-Za-z0-9+/]+=*)/)?.[1];
+    const code = plain.match(/(?:wanderpets|gooddog)1:([A-Za-z0-9+/]+=*)/)?.[1]; // the project had another name first
     if (!code) return null;
     const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
     return clean(JSON.parse(new TextDecoder().decode(bytes)));

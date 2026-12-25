@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { clean, fromCode, toCode } from '@good-dog/react';
+import { clean, fromCode, toCode } from '@wander-pets/react';
 import { MOST_DOGS } from '../../rules.js';
 import { Kennel } from '../parts/Kennel.jsx';
 import { LookPicker } from '../parts/LookPicker.jsx';

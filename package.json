@@ -1,5 +1,5 @@
 {
-  "name": "good-dog-monorepo",
+  "name": "wander-pets-monorepo",
   "version": "1.4.0",
   "private": true,
   "description": "Five lifelike dogs for React, Chrome and VS Code.",
@@ -14,7 +14,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "npm run dev -w @good-dog/web",
+    "dev": "npm run dev -w @wander-pets/web",
     "build": "npm run build --workspaces --if-present",
     "package": "npm run package --workspaces --if-present",
     "test": "vitest run",

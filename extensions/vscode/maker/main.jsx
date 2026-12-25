@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { configure } from '@good-dog/react';
+import { configure } from '@wander-pets/react';
 import { Maker } from './Maker.jsx';
 import './maker.css';
 

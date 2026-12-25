@@ -1,4 +1,4 @@
-# What Good Dog is made from
+# What Wander Pets is made from
 
 ## The bodies of the dogs
 

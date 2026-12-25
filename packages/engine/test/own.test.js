@@ -61,7 +61,7 @@ describe('a home-made dog', () => {
 describe('a code', () => {
   it('carries a dog to somebody else, but not its id', () => {
     const code = toCode({ ...pepper, name: 'Kāle 🐕' });
-    expect(code).toMatch(/^gooddog1:[\w+/=]+$/);
+    expect(code).toMatch(/^wanderpets1:[\w+/=]+$/);
     expect(fromCode(`  ${code}\n`)).toEqual({ ...pepper, name: 'Kāle 🐕', id: null });
   });
 
@@ -69,14 +69,14 @@ describe('a code', () => {
     for (const text of [
       '',
       'hello',
-      'gooddog1:',
-      'gooddog1:!!!',
-      `gooddog1:${btoa('[1]')}`,
+      'wanderpets1:',
+      'wanderpets1:!!!',
+      `wanderpets1:${btoa('[1]')}`,
       null,
     ]) {
       expect(fromCode(text)).toBeNull();
     }
-    expect(fromCode(`gooddog1:${'A'.repeat(3000)}`)).toBeNull();
+    expect(fromCode(`wanderpets1:${'A'.repeat(3000)}`)).toBeNull();
   });
 });
 

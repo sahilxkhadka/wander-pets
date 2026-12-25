@@ -43,7 +43,7 @@ const NEEDED =
 
 export async function track(o: Order): Promise<Trail> {
   const t0 = Date.now();
-  const copy = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'good-dog-')));
+  const copy = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'wander-pets-')));
   let runs = 0;
   let longest = 0;
   let child: ChildProcess | undefined;
@@ -335,7 +335,7 @@ function once(
       ...process.env,
       CI: process.env.CI ?? 'true',
       PWD: cwd,
-      GOOD_DOG: '1',
+      WANDER_PETS: '1',
     };
     for (const k of Object.keys(env)) if (/^(?:VSCODE_|ELECTRON_|GIT_)/.test(k)) delete env[k];
     const bins = ['node_modules/.bin'].map((b) => path.join(cwd, b));

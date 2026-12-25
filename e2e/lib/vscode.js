@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 
 export const EXTENSION = join(import.meta.dirname, '../../extensions/vscode');
-const ORIGIN = 'http://good.dog';
+const ORIGIN = 'http://wander.pets';
 const TYPES = {
   '.js': 'text/javascript',
   '.css': 'text/css',

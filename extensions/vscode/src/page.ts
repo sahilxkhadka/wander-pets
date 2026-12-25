@@ -13,7 +13,7 @@ export const page = (source: string, address: (...file: string[]) => string) => 
       content="default-src 'none'; img-src ${source}; style-src ${source}; script-src ${source}; connect-src ${source}"
     />
     <link rel="stylesheet" href="${address('media', 'dog.css')}" />
-    <title>Good Dog</title>
+    <title>Wander Pets</title>
   </head>
   <body data-dogs="${address('dist', 'dogs')}">
     <div id="scene" role="button" tabindex="0"><canvas id="dog"></canvas></div>

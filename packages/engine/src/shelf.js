@@ -11,7 +11,7 @@ let opened = null;
 
 function open() {
   opened ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('good-dog', VERSION);
+    const request = indexedDB.open('wander-pets', VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
       for (const name of [...db.objectStoreNames]) db.deleteObjectStore(name);
@@ -83,7 +83,7 @@ export async function keep(key, dog) {
     const keys = await done(grown.index('used').getAllKeys());
     for (const old of keys.slice(0, Math.max(0, keys.length - MOST_DOGS))) grown.delete(old);
   } catch (error) {
-    console.warn('Good Dog: could not keep the dog', error);
+    console.warn('Wander Pets: could not keep the dog', error);
   }
 }
 
@@ -167,4 +167,4 @@ export async function forget() {
 }
 
 /** While a dog is being painted, every window that shows it hears how far it is, see Studio. */
-export const openNews = () => new BroadcastChannel('good-dog');
+export const openNews = () => new BroadcastChannel('wander-pets');

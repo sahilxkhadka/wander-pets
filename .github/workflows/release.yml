@@ -24,6 +24,6 @@ jobs:
       - run: npm test
       - run: npm run package
       - run: node tools/news.js > news.md
-      - run: gh release create "$GITHUB_REF_NAME" --title "Good Dog ${GITHUB_REF_NAME#v}" --notes-file news.md extensions/chrome/*.zip extensions/vscode/*.vsix
+      - run: gh release create "$GITHUB_REF_NAME" --title "Wander Pets ${GITHUB_REF_NAME#v}" --notes-file news.md extensions/chrome/*.zip extensions/vscode/*.vsix
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
-import { DOGS, clean, fromCode, keepOnly, toCode } from '@good-dog/react';
+import { DOGS, clean, fromCode, keepOnly, toCode } from '@wander-pets/react';
 import { useStored } from './useStored.js';
 
 export const MOST_DOGS = 12;
@@ -19,8 +19,8 @@ const checkFaces = (stored) =>
 
 /** The dogs to choose from: the five, and those somebody has made. They stay in this browser. */
 export function useKennel() {
-  const [{ own, chosen }, setKennel] = useStored('good-dog', checkKennel);
-  const [faces, setFaces] = useStored('good-dog-faces', checkFaces); // of the home-made dogs
+  const [{ own, chosen }, setKennel] = useStored('wander-pets', checkKennel);
+  const [faces, setFaces] = useStored('wander-pets-faces', checkFaces); // of the home-made dogs
   const dog = useMemo(() => own.find((d) => d.id === chosen) ?? chosen, [own, chosen]);
 
   const choose = useCallback((id) => setKennel((old) => ({ ...old, chosen: id })), [setKennel]);

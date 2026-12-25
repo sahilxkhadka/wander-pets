@@ -6,14 +6,14 @@ const sample = (dog, look) => {
   const props = [`dog="${dog}"`];
   if (look !== 'auto') props.push(`look="${look}"`);
   return `import { useRef } from 'react';
-import { GoodDog } from '@good-dog/react';
-import '@good-dog/react/style.css';
+import { WanderPet } from '@wander-pets/react';
+import '@wander-pets/react/style.css';
 
 export function Buddy() {
   const dog = useRef(null);
   return (
     <>
-      <GoodDog ref={dog} ${props.join(' ')} style={{ height: 320 }} />
+      <WanderPet ref={dog} ${props.join(' ')} style={{ height: 320 }} />
       <button onClick={() => dog.current.play('wave')}>
         Wave!
       </button>

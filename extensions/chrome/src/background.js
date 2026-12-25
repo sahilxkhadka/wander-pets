@@ -1,11 +1,11 @@
 // The part that keeps going when the panel is closed: it owns the saved state, wakes up for the timer and the reminders, and
 // shows notifications. Every change goes through here, one at a time.
-import { DOGS } from '@good-dog/engine';
+import { DOGS } from '@wander-pets/engine';
 import { alarmsOf, badgeOf, step, upgrade } from './rules.js';
 import { nameOf } from './words.js';
 
 const COLOURS = { focus: '#3f6b2c', rest: '#a34a1c', idle: '#555555' };
-const complain = (error) => console.error('Good Dog:', error);
+const complain = (error) => console.error('Wander Pets:', error);
 
 let queue = Promise.resolve();
 let lastWindow = null;
@@ -61,10 +61,10 @@ async function showBadge(state, now) {
 }
 
 function titleOf(text, phase) {
-  if (phase === 'idle') return 'Good Dog';
-  if (text === '!') return 'Good Dog: time for a break';
+  if (phase === 'idle') return 'Wander Pets';
+  if (text === '!') return 'Wander Pets: time for a break';
   const doing = phase === 'focus' ? 'focusing' : 'on a break';
-  return `Good Dog: ${doing}, ${text === 'II' ? 'paused' : `${text} min left`}`;
+  return `Wander Pets: ${doing}, ${text === 'II' ? 'paused' : `${text} min left`}`;
 }
 
 async function notify({ event, title, message, buttons }, state) {

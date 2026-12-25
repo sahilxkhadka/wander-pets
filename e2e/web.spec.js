@@ -25,7 +25,7 @@ for (const [title, look] of Object.entries(LOOKS)) {
       if (isLive) {
         test.slow();
         await page.addInitScript(() => {
-          window.goodDogTest = { hair: 12_000 };
+          window.wanderPetsTest = { hair: 12_000 };
         });
       }
       const timeout = isLive ? LIVE : undefined;
@@ -75,7 +75,7 @@ test('a home-made dog is painted, comes alive, and can be passed on', async ({ p
   await expect(wag).toBeEnabled();
   await page.getByRole('button', { name: 'Stop for now' }).click();
   await expect(page.getByRole('heading', { name: /^Pepper is \d+% painted$/ })).toBeVisible();
-  const { own } = await page.evaluate(() => JSON.parse(localStorage.getItem('good-dog')));
+  const { own } = await page.evaluate(() => JSON.parse(localStorage.getItem('wander-pets')));
   const { id: _, ...pepper } = own[0];
   expect(pepper).toMatchObject({ name: 'Pepper', base: 'shadow', coat: 'white' });
 

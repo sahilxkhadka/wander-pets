@@ -29,7 +29,7 @@ This is all of Chrome, so the memory of the dog is the difference to the first r
 ## Measure it yourself
 
 ```sh
-npm run build -w good-dog-chrome
+npm run build -w wander-pets-chrome
 npm run measure -- film
 npm run measure -- pixel
 ```

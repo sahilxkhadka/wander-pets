@@ -1,7 +1,7 @@
 // The places of the pixel dogs: the still pictures of the five places, in pixels of the same size as those of the dogs.
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { apart, chance, middles, packed, shrink } from '@good-dog/engine/painter';
+import { apart, chance, middles, packed, shrink } from '@wander-pets/engine/painter';
 import sharp from 'sharp';
 
 const [W, H] = [720, 400]; // 400 pixels to the unit, like the dogs; the still pictures show 1.8 by 1 of them

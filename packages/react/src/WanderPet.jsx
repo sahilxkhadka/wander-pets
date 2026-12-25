@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useMemo, useRef } from 'react';
-import { DOGS, DogStage } from '@good-dog/engine';
+import { DOGS, DogStage } from '@wander-pets/engine';
 import { useVisitor } from './useVisitor.js';
 
 const REST = 120; // milliseconds: a dog that is being changed is made anew once the hand on a slider rests this long
@@ -7,11 +7,11 @@ const REST = 120; // milliseconds: a dog that is being changed is made anew once
 /**
  * A dog that fills its box. Give the box a size with className or style.
  *
- *     <GoodDog dog="rusty" look="pixel" style={{ height: 320 }} />
+ *     <WanderPet dog="rusty" look="pixel" style={{ height: 320 }} />
  *
  * What it takes is described in types/index.d.ts and in the readme.
  */
-export function GoodDog({
+export function WanderPet({
   ref,
   dog = 'shadow',
   place,
@@ -104,7 +104,7 @@ export function GoodDog({
 
   const name = shown.name ?? DOGS[shown];
   return (
-    <div {...rest} className={`good-dog ${className}`.trim()}>
+    <div {...rest} className={`wander-pets ${className}`.trim()}>
       <div ref={box} role="img" aria-label={label ?? (name ? `${name}, a dog` : 'A dog')} />
       {children}
     </div>

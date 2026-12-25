@@ -51,7 +51,7 @@ export async function send(action) {
     takeState(answer.state);
     return saved.state;
   } catch (error) {
-    console.error('Good Dog:', error);
+    console.error('Wander Pets:', error);
     toast('That did not work. Close the panel and open it again.');
     return null;
   }

@@ -4,7 +4,7 @@
     {
       "label": "build the VS Code extension",
       "type": "shell",
-      "command": "npm run build -w good-dog",
+      "command": "npm run build -w wander-pets",
       "problemMatcher": []
     }
   ]

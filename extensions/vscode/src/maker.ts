@@ -23,7 +23,7 @@ export class Maker {
     if (this.panel) return this.panel.reveal();
     const dist = vscode.Uri.joinPath(this.root, 'dist');
     const panel = vscode.window.createWebviewPanel(
-      'goodDog.maker',
+      'wanderPets.maker',
       'Make Your Own Dog',
       vscode.ViewColumn.Active,
       { enableScripts: true, localResourceRoots: [dist] },
@@ -57,15 +57,15 @@ export class Maker {
       await this.kennel.keepFace(of, face);
     } else if (save) {
       if (await this.kennel.save(save)) {
-        await vscode.commands.executeCommand('goodDog.view.focus', { preserveFocus: true });
+        await vscode.commands.executeCommand('wanderPets.view.focus', { preserveFocus: true });
       } else {
         void vscode.window.showWarningMessage(
-          `Good Dog: there is only room for ${MOST} dogs. Remove one first.`,
+          `Wander Pets: there is only room for ${MOST} dogs. Remove one first.`,
         );
       }
     } else if (copy) {
       await vscode.env.clipboard.writeText(copy);
-      vscode.window.setStatusBarMessage('Good Dog: the share code is copied', 4000);
+      vscode.window.setStatusBarMessage('Wander Pets: the share code is copied', 4000);
     } else if (remove) {
       const dog = this.kennel.dogs.find(({ id }) => id === remove);
       const yes = 'Remove';

@@ -1,5 +1,5 @@
 // The head of a dog as a large painting, on a yellow tile: the icon of the VS Code extension.
-import { see, stripCamera } from '@good-dog/engine/painter';
+import { see, stripCamera } from '@wander-pets/engine/painter';
 import sharp from 'sharp';
 import { stripsOf } from './dogs.js';
 

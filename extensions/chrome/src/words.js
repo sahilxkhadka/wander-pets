@@ -1,5 +1,5 @@
 // Numbers, times and names, the way people say them.
-import { DOGS } from '@good-dog/engine';
+import { DOGS } from '@wander-pets/engine';
 
 /** 25:00, or 1:05:00 */
 export function clock(milliseconds) {

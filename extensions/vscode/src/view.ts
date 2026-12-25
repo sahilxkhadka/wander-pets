@@ -8,7 +8,7 @@ const LOOKS = ['pixels', 'large', 'dots', 'code'];
 const MOTIONS = ['calm', 'lively', 'still'];
 /** Sets the next look, where the person has set the last one. */
 export async function anotherLook(): Promise<void> {
-  const c = vscode.workspace.getConfiguration('goodDog');
+  const c = vscode.workspace.getConfiguration('wanderPets');
   const { Global, Workspace } = vscode.ConfigurationTarget;
   await c.update(
     'look',
@@ -20,7 +20,7 @@ export async function anotherLook(): Promise<void> {
 export async function anotherDog(kennel: Kennel): Promise<void> {
   const all = [...Object.keys(DOGS), ...kennel.dogs.map(({ id }) => id)];
   const now =
-    kennel.resident?.id ?? vscode.workspace.getConfiguration('goodDog').get<string>('dog', '');
+    kennel.resident?.id ?? vscode.workspace.getConfiguration('wanderPets').get<string>('dog', '');
   await kennel.moveIn(all[(all.indexOf(now) + 1) % all.length]);
 }
 
@@ -81,8 +81,8 @@ export class View {
       }),
       v.onDidChangeVisibility(looked),
       vscode.workspace.onDidChangeConfiguration((e) => {
-        if (e.affectsConfiguration('goodDog.dog')) kennel.look();
-        else if (e.affectsConfiguration('goodDog')) this.who();
+        if (e.affectsConfiguration('wanderPets.dog')) kennel.look();
+        else if (e.affectsConfiguration('wanderPets')) this.who();
       }),
       kennel.onNews(() => this.who()),
     ];
@@ -94,7 +94,7 @@ export class View {
   /** Tells the page who lives here. A home-made dog comes as soon as it is painted; until then the last one stays. */
   private who(): void {
     const { kennel, v, root } = this;
-    const c = vscode.workspace.getConfiguration('goodDog');
+    const c = vscode.workspace.getConfiguration('wanderPets');
     const own = kennel.resident;
     const pictures = own && kennel.pictures(own);
     const { painting } = kennel;

@@ -94,7 +94,7 @@ test('a dog can be passed on with a share code', async ({ maker, page }) => {
 
   await page.getByRole('button', { name: 'Use a share code' }).click();
   const code = page.getByRole('textbox', { name: 'Share code' });
-  await code.fill('gooddog1:nonsense');
+  await code.fill('wanderpets1:nonsense');
   await code.press('Enter');
   await expect(page.getByRole('alert')).toHaveText('There is no dog in this text.');
   await code.fill(`Look: https://example.org/#dog=${encodeURIComponent(toCode(bruno))} !`);

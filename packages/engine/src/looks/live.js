@@ -187,7 +187,7 @@ export class DogView {
       if (e.old) return;
       this.want = this.now ? this.now.key : null;
       this.on.busy(null);
-      console.error('Good Dog:', e);
+      console.error('Wander Pets:', e);
       this.on.fail(this.now ? 'dog' : 'start');
     }
   }

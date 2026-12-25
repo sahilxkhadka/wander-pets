@@ -47,7 +47,7 @@ it.each(DOGS)('says how high %s jumps, and that nothing else leaves the ground',
 });
 
 it('copies them to a server', async () => {
-  const target = await mkdtemp(join(tmpdir(), 'good-dog-'));
+  const target = await mkdtemp(join(tmpdir(), 'wander-pets-'));
   try {
     const files = await copyTo(target, { dogs: ['toffee'], looks: ['pixel'] });
     const copied = (await readdir(target, { recursive: true })).map(plain);

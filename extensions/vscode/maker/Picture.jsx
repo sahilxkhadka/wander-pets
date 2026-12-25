@@ -27,7 +27,7 @@ export function Picture({ dog }) {
         draw(canvas.current, picture, window);
         setState('there');
       } catch (error) {
-        console.error('Good Dog:', error);
+        console.error('Wander Pets:', error);
         if (!isOver) setState('failed');
       }
     };
@@ -53,7 +53,7 @@ export function Picture({ dog }) {
           {state === 'busy' ? 'The painter is getting ready…' : 'The dog cannot be painted here.'}
         </p>
       )}
-      <figcaption className="gd-chips" role="radiogroup" aria-label="View">
+      <figcaption className="wander-chips" role="radiogroup" aria-label="View">
         {Object.keys(VIEWS).map((name) => (
           <label key={name}>
             <input

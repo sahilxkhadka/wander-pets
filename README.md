@@ -1,23 +1,23 @@
-# Good Dog
+# Wander Pets
 
 **Five lifelike dogs for your React app, for Chrome and for VS Code.** They wag, sit, wave, spin and nap, down to single hairs, and cost a computer next to nothing.
 
 ![Rusty waves in the autumn woods, Bodhi spins on a meadow, Shadow tilts its head in the snow, Toffee gives a high five on the beach, and Tiger bows in the living room](docs/images/dogs.webp)
 
-[![CI](https://github.com/sahilxkhadka/good-dog/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilxkhadka/good-dog/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-2f6b3c)](LICENSE)
+[![CI](https://github.com/sahilxkhadka/wander-pets/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilxkhadka/wander-pets/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-2f6b3c)](LICENSE)
 
 ```jsx
-import { GoodDog } from '@good-dog/react';
-import '@good-dog/react/style.css';
+import { WanderPet } from '@wander-pets/react';
+import '@wander-pets/react/style.css';
 
-<GoodDog dog="rusty" style={{ height: 320 }} />;
+<WanderPet dog="rusty" style={{ height: 320 }} />;
 ```
 
 ## What is in here
 
 |                                                 |                                                                                                                                                                          |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **[React package](packages/react)**             | `<GoodDog />`, a dog as a component, and `<DogEditor />` for people who want to make their own                                                                           |
+| **[React package](packages/react)**             | `<WanderPet />`, a dog as a component, and `<DogEditor />` for people who want to make their own                                                                         |
 | **[Web app](apps/web)**                         | A page to play with the dogs, make one and share it by link. Built with React and the package                                                                            |
 | **[Chrome extension](extensions/chrome)**       | A dog in the side panel that rests while you focus and gets you up for breaks. Timer, to-do list, reminders, guided stretches                                            |
 | **[VS Code extension](extensions/vscode)**      | A pixel dog that acts out what Claude Code and other agents are doing, calls you when they need you, and finds the change that broke your tests                          |
@@ -26,8 +26,8 @@ import '@good-dog/react/style.css';
 | **[Commands that paint the dogs](tools/paint)** | For everybody who wants to change a dog, teach it a trick or add a new one. They need no graphics card                                                                   |
 
 <p>
-  <img src="apps/web/src/images/chrome.webp" width="49%" alt="Good Dog in Chrome: Bodhi bows above a to-do list, and Shadow as pixel art with a Santa hat above the list of dogs">
-  <img src="apps/web/src/images/vscode.webp" width="49%" alt="Good Dog in VS Code: Bodhi cooks, Shadow moonwalks, Rusty floats among planets and Toffee herds sheep">
+  <img src="apps/web/src/images/chrome.webp" width="49%" alt="Wander Pets in Chrome: Bodhi bows above a to-do list, and Shadow as pixel art with a Santa hat above the list of dogs">
+  <img src="apps/web/src/images/vscode.webp" width="49%" alt="Wander Pets in VS Code: Bodhi cooks, Shadow moonwalks, Rusty floats among planets and Toffee herds sheep">
 </p>
 
 ## Four looks, one dog
@@ -53,8 +53,8 @@ Size, legs, build, muzzle and fur, markings and colours, ears, tail, eyes, nose,
 You need [Node](https://nodejs.org) 22.12 or newer.
 
 ```sh
-git clone https://github.com/sahilxkhadka/good-dog.git
-cd good-dog
+git clone https://github.com/sahilxkhadka/wander-pets.git
+cd wander-pets
 npm install
 npm run dev        # the web app, on http://localhost:5173
 ```

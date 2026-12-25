@@ -14,7 +14,7 @@ The first open-source version. Everything is in one repository now, written anew
 
 **React**
 
-- New: `@good-dog/react` with `<GoodDog />` and `<DogEditor />`, `@good-dog/assets` with the films and pictures, `@good-dog/engine` for pages without React.
+- New: `@wander-pets/react` with `<WanderPet />` and `<DogEditor />`, `@wander-pets/assets` with the films and pictures, `@wander-pets/engine` for pages without React.
 
 **Chrome**
 
@@ -34,4 +34,4 @@ The first open-source version. Everything is in one repository now, written anew
 
 ## Before
 
-Good Dog for Chrome 1.0 to 1.2 and Good Dog for VS Code 1.0 to 1.3 came before this repository.
+Wander Pets for Chrome 1.0 to 1.2 and Wander Pets for VS Code 1.0 to 1.3 came before this repository.

@@ -47,7 +47,7 @@ export class DrawnView {
     this.set = new Scenery(scene, 'paint');
     const layer = () => {
       const c = document.createElement('canvas');
-      c.className = 'gd-cast';
+      c.className = 'wander-cast';
       this.set.box.append(c);
       return c;
     };
@@ -167,7 +167,7 @@ export class DrawnView {
       if (this.mood === 'free' && !this.test.quiet && !old) this.play('wag');
     } catch (e) {
       this.want = null;
-      console.error('Good Dog:', e);
+      console.error('Wander Pets:', e);
       this.on.fail(this.now ? 'dog' : 'start');
     } finally {
       clearTimeout(slow);

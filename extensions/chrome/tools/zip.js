@@ -24,6 +24,6 @@ const zip = zipSync(
   ),
   { mtime: SAME_DAY },
 );
-const name = `good-dog-chrome-${version}.zip`;
+const name = `wander-pets-chrome-${version}.zip`;
 writeFileSync(join(root, name), zip);
 console.log(`${name}: ${files.length} files, ${(zip.length / 1e6).toFixed(1)} MB`);

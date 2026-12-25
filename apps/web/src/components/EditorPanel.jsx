@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { DogEditor } from '@good-dog/react';
+import { DogEditor } from '@wander-pets/react';
 import css from './EditorPanel.module.css';
 
 export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {

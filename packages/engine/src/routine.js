@@ -60,7 +60,7 @@ export function upOf({ tops, fps }, t, above, last, dt) {
 }
 /** How much of the scene is behind the buttons, in points: the style sheet knows it. */
 export const footOf = (scene) =>
-  parseFloat(getComputedStyle(scene).getPropertyValue('--gd-foot')) || 0;
+  parseFloat(getComputedStyle(scene).getPropertyValue('--wander-foot')) || 0;
 /** From one value towards another, the way a camera on a tripod does it: dt seconds nearer. */
 export const ease = (is, to, dt, rate, near = 0.001) =>
   Math.abs(to - is) < near ? to : is + (to - is) * (1 - Math.exp(-dt * rate));
@@ -334,7 +334,7 @@ export class Routine {
           this.now = null;
           c.no(e);
         } else {
-          console.error('Good Dog:', e);
+          console.error('Wander Pets:', e);
           this.now = null;
           this.want = null;
           this.on.fail('dog');

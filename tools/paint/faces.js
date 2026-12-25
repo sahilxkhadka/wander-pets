@@ -1,7 +1,7 @@
 // Portraits of the dogs in front of their places: for the lists of dogs and for the notifications.
 import { join } from 'node:path';
-import { HOMES, SPAN, SPOT } from '@good-dog/engine';
-import { POINTS, bothEyes } from '@good-dog/engine/painter';
+import { HOMES, SPAN, SPOT } from '@wander-pets/engine';
+import { POINTS, bothEyes } from '@wander-pets/engine/painter';
 import { image, lay, placeAt } from './canvas.js';
 import { filmsOf } from './dogs.js';
 import { ASSETS, CHROME } from './paths.js';

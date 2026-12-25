@@ -1,10 +1,10 @@
 # Join in
 
-Good that you are here. This page tells how to get something into Good Dog, from a wrong word to a new breed.
+Good that you are here. This page tells how to get something into Wander Pets, from a wrong word to a new breed.
 
 ## Say what you want to do
 
-- **You found a mistake?** [Open an issue](https://github.com/sahilxkhadka/good-dog/issues/new/choose). A picture or a short video helps a lot, because most of this is about how something looks.
+- **You found a mistake?** [Open an issue](https://github.com/sahilxkhadka/wander-pets/issues/new/choose). A picture or a short video helps a lot, because most of this is about how something looks.
 - **You have an idea?** Tell it in an issue first if it is more than a small thing. Then you do not work for nothing.
 - **You want to do something but do not know what?** [ROADMAP.md](ROADMAP.md) has a list, with the easy ones on top.
 

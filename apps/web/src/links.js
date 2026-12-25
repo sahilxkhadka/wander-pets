@@ -1,4 +1,4 @@
-export const REPO = 'https://github.com/sahilxkhadka/good-dog';
+export const REPO = 'https://github.com/sahilxkhadka/wander-pets';
 export const RELEASES = `${REPO}/releases/latest`;
 export const REACT_DOCS = `${REPO}/tree/main/packages/react#readme`;
 export const CHROME = `${REPO}/tree/main/extensions/chrome#readme`;

@@ -1,4 +1,4 @@
-import { DOGS, assetUrl } from '@good-dog/react';
+import { DOGS, assetUrl } from '@wander-pets/react';
 import css from './Kennel.module.css';
 
 /** The faces of all dogs, to pick one. */

@@ -1,4 +1,4 @@
-@import '@good-dog/react/style.css';
+@import '@wander-pets/react/style.css';
 
 /* The colours of the editor come from the theme. */
 *,
@@ -7,11 +7,11 @@
   box-sizing: border-box;
 }
 body {
-  --gd-ink: var(--vscode-foreground);
-  --gd-chosen: var(--vscode-editor-background);
-  --gd-raise: color-mix(in srgb, var(--vscode-foreground) 10%, transparent);
-  --gd-soft: var(--vscode-descriptionForeground);
-  --gd-accent: var(--vscode-focusBorder);
+  --wander-ink: var(--vscode-foreground);
+  --wander-chosen: var(--vscode-editor-background);
+  --wander-raise: color-mix(in srgb, var(--vscode-foreground) 10%, transparent);
+  --wander-soft: var(--vscode-descriptionForeground);
+  --wander-accent: var(--vscode-focusBorder);
   margin: 0;
   padding: 0;
   background: var(--vscode-editor-background);
@@ -48,9 +48,9 @@ p {
 }
 
 .picture {
-  --raise: var(--gd-raise);
-  --ink: var(--gd-ink);
-  --chosen: var(--gd-chosen);
+  --raise: var(--wander-raise);
+  --ink: var(--wander-ink);
+  --chosen: var(--wander-chosen);
   position: relative;
   margin: 0;
 }
@@ -72,27 +72,27 @@ p {
   color: #3a3a36;
   text-align: center;
 }
-.picture .gd-chips {
+.picture .wander-chips {
   margin-top: 8px;
 }
-.gd-chips label > span {
+.wander-chips label > span {
   min-height: 28px;
   padding: 3px 10px;
   border-radius: 6px;
   font-weight: 400;
 }
-.gd-chips span i {
+.wander-chips span i {
   width: 13px;
   height: 13px;
   margin-left: -2px;
 }
-.gd-chips span img {
+.wander-chips span img {
   width: 24px;
   height: 24px;
   margin: -2px 0 -2px -6px;
 }
-.gd-choice > legend,
-.gd-slider b {
+.wander-choice > legend,
+.wander-slider b {
   font-weight: 600;
 }
 
@@ -145,8 +145,8 @@ input[type='text']::placeholder {
 }
 body.vscode-high-contrast button,
 body.vscode-high-contrast-light button,
-body.vscode-high-contrast .gd-chips label > span,
-body.vscode-high-contrast-light .gd-chips label > span {
+body.vscode-high-contrast .wander-chips label > span,
+body.vscode-high-contrast-light .wander-chips label > span {
   border: 1px solid var(--vscode-contrastBorder);
 }
 

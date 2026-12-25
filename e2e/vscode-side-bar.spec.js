@@ -89,7 +89,7 @@ test.describe('the dog', () => {
   });
 
   test('can be one that somebody made, with puppies of its own', async ({ bar, page }) => {
-    const at = 'http://good.dog/dist/dogs'; // its pictures are elsewhere, for example those of Rusty
+    const at = 'http://wander.pets/dist/dogs'; // its pictures are elsewhere, for example those of Rusty
     const bruno = { dog: 'own-1', name: 'Bruno', look: 'pixels', at: `${at}/rusty` };
     await bar.open({ kept: sitting });
     await bar.tell({ ...bruno, pup: `${at}/bodhi-pup` });

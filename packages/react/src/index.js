@@ -1,4 +1,4 @@
-export { GoodDog } from './GoodDog.jsx';
+export { WanderPet } from './WanderPet.jsx';
 export { DogEditor } from './DogEditor.jsx';
 export { useVisitor } from './useVisitor.js';
 export {
@@ -11,5 +11,5 @@ export {
   configure,
   forget,
   keepOnly,
-} from '@good-dog/engine';
-export { PLACE as PLACES, clean, fromCode, startFrom, toCode } from '@good-dog/engine/own';
+} from '@wander-pets/engine';
+export { PLACE as PLACES, clean, fromCode, startFrom, toCode } from '@wander-pets/engine/own';

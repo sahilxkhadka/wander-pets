@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { TRICKS } from '@good-dog/react';
+import { TRICKS } from '@wander-pets/react';
 import { send } from '../store.js';
 import { Icon } from './Icon.jsx';
 import css from './Tricks.module.css';

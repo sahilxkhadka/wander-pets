@@ -7,7 +7,7 @@ export function Header() {
     <header className={css.header}>
       <a className={css.name} href="#top">
         <Icon name="paw" filled />
-        Good Dog
+        Wander Pets
       </a>
       <nav aria-label="On this page">
         <a className={css.wide} href="#yard">

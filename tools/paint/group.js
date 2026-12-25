@@ -1,7 +1,7 @@
 // All five dogs in one picture, on the beach: for the web page.
 import { placeAt, image, lay } from './canvas.js';
 import { filmsOf } from './dogs.js';
-import { SPAN } from '@good-dog/engine';
+import { SPAN } from '@wander-pets/engine';
 
 const PLACE = 'beach';
 const [WIDTH, HEIGHT] = [1600, 1000];

@@ -1,8 +1,8 @@
 // The dogs that somebody has made: which there are, which one lives in the side bar, and their pictures. These are painted
 // once for each dog, in the background, by a process that gives way to everything else, see paint/paint.js.
 import * as vscode from 'vscode';
-import type { HomeMadeDog } from '@good-dog/engine/own';
-import { clean, lookKey } from '@good-dog/engine/own';
+import type { HomeMadeDog } from '@wander-pets/engine/own';
+import { clean, lookKey } from '@wander-pets/engine/own';
 import { type ChildProcess, fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -24,7 +24,7 @@ const PUPS = '-pup';
 const DAY = 86_400_000;
 
 const { workspace, window } = vscode;
-const settings = () => workspace.getConfiguration('goodDog');
+const settings = () => workspace.getConfiguration('wanderPets');
 
 /** Dogs that look the same share their pictures. */
 const nameOf = (dog: OwnDog) =>
@@ -171,10 +171,10 @@ export class Kennel implements vscode.Disposable {
   }
   private fail(name: string, dog: OwnDog, pups: boolean, why: string): void {
     this.failed = name;
-    console.error(`Good Dog: ${name} could not be painted.`, why);
+    console.error(`Wander Pets: ${name} could not be painted.`, why);
     if (pups) return; // the puppies of one of the five come instead
     void window
-      .showWarningMessage(`Good Dog: ${dog.name} could not be painted.`, 'Try Again')
+      .showWarningMessage(`Wander Pets: ${dog.name} could not be painted.`, 'Try Again')
       .then((again) => {
         if (!again) return;
         this.failed = undefined;

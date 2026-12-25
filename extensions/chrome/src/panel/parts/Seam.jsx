@@ -11,7 +11,7 @@ export function Seam({ state }) {
   const isIdle = phase === 'idle';
   const done = isIdle || !total ? 0 : Math.min(1, 1 - (left * 1000) / total);
   const title = isIdle
-    ? 'Good Dog'
+    ? 'Wander Pets'
     : `${clock(left * 1000)} ${phase === 'focus' ? 'focus' : 'break'}`;
 
   useEffect(() => {

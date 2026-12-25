@@ -1,12 +1,12 @@
 /* What all parts of the panel share. The colours come from the place where the dog is, see places.css of the React package. */
 :root {
-  --ink: var(--gd-ink);
-  --dark: var(--gd-chosen);
-  --bg: var(--gd-bg);
-  --raise: var(--gd-raise);
-  --edge: var(--gd-edge);
-  --soft: var(--gd-soft);
-  --sun: var(--gd-accent);
+  --ink: var(--wander-ink);
+  --dark: var(--wander-chosen);
+  --bg: var(--wander-bg);
+  --raise: var(--wander-raise);
+  --edge: var(--wander-edge);
+  --soft: var(--wander-soft);
+  --sun: var(--wander-accent);
 
   color-scheme: dark;
   font-size: 15px;

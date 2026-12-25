@@ -70,7 +70,7 @@ self.addEventListener('message', async ({ data: { what, ...more } }) => {
   try {
     postMessage({ done: await DO[what](more) });
   } catch (error) {
-    console.error('Good Dog:', error);
+    console.error('Wander Pets:', error);
     postMessage({ error: String(error?.message ?? error) });
   }
 });

@@ -7,7 +7,7 @@ This page is for whoever looks after the repository. Everything below needs an a
 - **Is the address right?** The repository is named in the readme, the web app and the extension for VS Code. If yours is another one:
 
   ```sh
-  git grep -l sahilxkhadka/good-dog | xargs sed -i 's#sahilxkhadka/good-dog#you/your-name#g'
+  git grep -l sahilxkhadka/wander-pets | xargs sed -i 's#sahilxkhadka/wander-pets#you/your-name#g'
   ```
 
 - **Make it public**, on GitHub under Settings, General, at the bottom. Look through the issues and the history once more before: what has been public stays known.
@@ -25,7 +25,7 @@ npm run bump 1.5.0
 Then write in `CHANGELOG.md` under `## 1.5.0` what people will notice, and what is new for VS Code also in `extensions/vscode/CHANGELOG.md`, which the Marketplace shows. Try both extensions by hand. Then:
 
 ```sh
-git commit -am "Good Dog 1.5.0"
+git commit -am "Wander Pets 1.5.0"
 git tag v1.5.0
 git push origin main v1.5.0
 ```
@@ -34,13 +34,13 @@ GitHub tests it, builds both extensions, and makes a release with them and the p
 
 ## The web page
 
-Settings, Pages, Source: "GitHub Actions". From then on every push to `main` puts the page on `https://<you>.github.io/good-dog/`. The workflow does nothing until then.
+Settings, Pages, Source: "GitHub Actions". From then on every push to `main` puts the page on `https://<you>.github.io/wander-pets/`. The workflow does nothing until then.
 
-Any other server works, too: `npm run build -w @good-dog/web` makes `apps/web/dist`. If the page does not stand at the root of the server, say where: `BASE=/dogs/ npm run build -w @good-dog/web`. The server has to answer range requests for the films, and nearly all of them do.
+Any other server works, too: `npm run build -w @wander-pets/web` makes `apps/web/dist`. If the page does not stand at the root of the server, say where: `BASE=/dogs/ npm run build -w @wander-pets/web`. The server has to answer range requests for the films, and nearly all of them do.
 
 ## npm
 
-Three packages belong together. You need an [npm](https://www.npmjs.com) account and, for the names that begin with `@good-dog/`, an organization called `good-dog` there. It is free for public packages.
+Three packages belong together. You need an [npm](https://www.npmjs.com) account and, for the names that begin with `@wander-pets/`, an organization called `wander-pets` there. It is free for public packages.
 
 ```sh
 npm login
@@ -55,14 +55,14 @@ npm publish --access public -w packages/react
 
 You need a [developer account](https://chrome.google.com/webstore/devconsole), which costs a small fee once.
 
-1. `npm run package` makes `extensions/chrome/good-dog-chrome-<version>.zip`.
+1. `npm run package` makes `extensions/chrome/wander-pets-chrome-<version>.zip`.
 2. New item, and upload it. For a new version: Package, Upload new package.
 3. The answers to the questions about privacy: the extension collects nothing. What each permission is for is in [its readme](../extensions/chrome#what-it-may-do).
 
 ## Marketplace of VS Code
 
 1. Make a publisher on [the Marketplace](https://marketplace.visualstudio.com/manage).
-2. Its ID goes into `publisher` in `extensions/vscode/package.json`, where `good-dog` is only a placeholder.
-3. `npm run package` makes `extensions/vscode/good-dog-vscode-<version>.vsix`. Upload it there by hand under "New extension", or with `npx vsce publish`.
+2. Its ID goes into `publisher` in `extensions/vscode/package.json`, where `wander-pets` is only a placeholder.
+3. `npm run package` makes `extensions/vscode/wander-pets-vscode-<version>.vsix`. Upload it there by hand under "New extension", or with `npx vsce publish`.
 
 The pictures in its readme come from the repository, so they are only seen once it is public. [Open VSX](https://open-vsx.org) takes the same file, for editors that are made from VS Code.

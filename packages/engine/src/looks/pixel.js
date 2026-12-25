@@ -90,7 +90,7 @@ export class PixelView extends Routine {
     this.kind = 'pixel';
     this.scene = scene;
     this.canvas = document.createElement('canvas');
-    this.canvas.className = 'gd-pixels';
+    this.canvas.className = 'wander-pixels';
     scene.prepend(this.canvas);
     this.g = this.canvas.getContext('2d', { alpha: false });
     this.pan = 0;
@@ -133,7 +133,7 @@ export class PixelView extends Routine {
       });
       if (await this.change(`${lookKey(dog)}|${info.set}`, come)) this.on.ready(this.dog);
     } catch (e) {
-      console.error('Good Dog:', e);
+      console.error('Wander Pets:', e);
       this.on.fail(this.now ? 'dog' : 'start');
     } finally {
       clearTimeout(slow);

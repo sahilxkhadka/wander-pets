@@ -1,4 +1,4 @@
-# Good Dog for Chrome
+# Wander Pets for Chrome
 
 A lifelike dog in the side panel. It rests while you focus, gets you up for breaks, and does tricks when you ask.
 
@@ -24,11 +24,11 @@ Two keys, which you can change at `chrome://extensions/shortcuts`: `Alt+Shift+D`
 
 ## Try it
 
-From a [release](https://github.com/sahilxkhadka/good-dog/releases/latest): download `good-dog-chrome-….zip` and unpack it into a folder that can stay where it is. Or build it yourself, in the root of the repository:
+From a [release](https://github.com/sahilxkhadka/wander-pets/releases/latest): download `wander-pets-chrome-….zip` and unpack it into a folder that can stay where it is. Or build it yourself, in the root of the repository:
 
 ```sh
 npm install
-npm run build -w good-dog-chrome    # makes extensions/chrome/dist
+npm run build -w wander-pets-chrome    # makes extensions/chrome/dist
 ```
 
 Then:
@@ -37,7 +37,7 @@ Then:
 2. Click "Load unpacked" and choose the folder.
 3. Click the paw in the toolbar.
 
-While you work on it, `npm run dev -w good-dog-chrome` builds again after every change. Close the panel and open it again to see the difference. Only for the manifest or the background you have to press the round arrow at `chrome://extensions`.
+While you work on it, `npm run dev -w wander-pets-chrome` builds again after every change. Close the panel and open it again to see the difference. Only for the manifest or the background you have to press the round arrow at `chrome://extensions`.
 
 It also works in Edge, Brave and other browsers that are made from Chromium, if they have a side panel. We have only tried it in Chromium itself.
 
@@ -64,4 +64,4 @@ Nothing runs while the panel is closed, except timer and reminders. With the pan
 | `src/panel/`   | The side panel, a React app: `pages/`, `parts/` that they share, `hooks/`, and the store |
 | `src/welcome/` | The page that opens after installing                                                     |
 | `src/`         | `background.js` for what goes on while the panel is closed, and rules, words and sounds  |
-| `tools/zip.js` | Packs `dist/` for the store: `npm run package -w good-dog-chrome`                        |
+| `tools/zip.js` | Packs `dist/` for the store: `npm run package -w wander-pets-chrome`                     |

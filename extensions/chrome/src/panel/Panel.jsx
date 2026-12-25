@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { HOMES, keepOnly, startFrom } from '@good-dog/react';
+import { HOMES, keepOnly, startFrom } from '@wander-pets/react';
 import { GUIDES } from '../guides.js';
 import { MOST_DOGS } from '../rules.js';
 import { dogOf } from '../words.js';

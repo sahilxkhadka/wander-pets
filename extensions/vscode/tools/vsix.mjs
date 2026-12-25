@@ -18,7 +18,7 @@ execFileSync(
     '--no-dependencies',
     ...['--baseContentUrl', `${web}/blob/HEAD/${repository.directory}`],
     ...['--baseImagesUrl', `${web}/raw/HEAD/${repository.directory}`],
-    ...['--out', join(root, `good-dog-vscode-${version}.vsix`)],
+    ...['--out', join(root, `wander-pets-vscode-${version}.vsix`)],
   ],
   { cwd: root, stdio: 'inherit' },
 );

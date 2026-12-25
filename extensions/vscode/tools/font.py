@@ -1,4 +1,4 @@
-"""Draws the three icons of the status bar and packs them into media/good-dog.woff, and the dog as media/dog.svg.
+"""Draws the three icons of the status bar and packs them into media/wander-pets.woff, and the dog as media/dog.svg.
 
 VS Code only takes icons of its own from a font. They hardly ever change, so this is not part of the build:
 
@@ -90,9 +90,9 @@ TOES = [
 ]
 
 ICONS = {
-    "good-dog": add(FACE, FLOPPY, mirror(FLOPPY)),
-    "good-dog-alert": add(move(add(FACE, UPRIGHT, mirror(UPRIGHT)), -1.1), *EXCLAMATION),
-    "good-dog-track": add(*TOES, PAD),
+    "wander-pets": add(FACE, FLOPPY, mirror(FLOPPY)),
+    "wander-pets-alert": add(move(add(FACE, UPRIGHT, mirror(UPRIGHT)), -1.1), *EXCLAMATION),
+    "wander-pets-track": add(*TOES, PAD),
 }
 
 
@@ -112,7 +112,7 @@ def font(icons):
     out.setupGlyf(glyphs)
     out.setupHorizontalMetrics({name: (1600, 0) for name in glyphs})
     out.setupHorizontalHeader(ascent=1400, descent=-200)
-    out.setupNameTable({"familyName": "good-dog", "styleName": "Regular"})
+    out.setupNameTable({"familyName": "wander-pets", "styleName": "Regular"})
     out.setupOS2(sTypoAscender=1400, sTypoDescender=-200, usWinAscent=1400, usWinDescent=200)
     out.setupPost()
     out.font.flavor = "woff"
@@ -129,5 +129,5 @@ def svg(path):
 
 
 if __name__ == "__main__":
-    font(ICONS).save(MEDIA / "good-dog.woff")
-    (MEDIA / "dog.svg").write_text(svg(ICONS["good-dog"]))
+    font(ICONS).save(MEDIA / "wander-pets.woff")
+    (MEDIA / "dog.svg").write_text(svg(ICONS["wander-pets"]))

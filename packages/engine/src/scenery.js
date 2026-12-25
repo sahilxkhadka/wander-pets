@@ -16,11 +16,11 @@ export function curtain(scene, draw, ms = 320) {
   const c = document.createElement('canvas');
   const k = min(devicePixelRatio || 1, 2);
   const end = () => c.remove();
-  c.className = 'gd-curtain';
+  c.className = 'wander-curtain';
   c.width = Math.round(w * k);
   c.height = Math.round(h * k);
   draw(c.getContext('2d'), k);
-  scene.querySelectorAll('.gd-curtain').forEach((e) => e.remove());
+  scene.querySelectorAll('.wander-curtain').forEach((e) => e.remove());
   scene.append(c);
   return {
     rise() {
@@ -40,16 +40,16 @@ export class Scenery {
     this.scene = scene;
     this.look = look;
     this.box = document.createElement('div');
-    this.box.className = 'gd-set';
+    this.box.className = 'wander-set';
     this.back = [new Image(), new Image()];
     for (const b of this.back) {
       b.alt = '';
-      b.className = 'gd-back';
+      b.className = 'wander-back';
       b.draggable = false;
       b.style.opacity = 0;
     }
     this.world = document.createElement('div');
-    this.world.className = 'gd-world';
+    this.world.className = 'wander-world';
     this.world.append(...this.back);
     this.box.append(this.world);
     scene.prepend(this.box);
@@ -139,7 +139,7 @@ export class Scenery {
   }
   /** The camera is about to go along with the dog: then the place is kept ready as one picture that only has to be pushed. */
   travel(on) {
-    this.world.classList.toggle('gd-travels', on);
+    this.world.classList.toggle('wander-travels', on);
   }
   /** The picture of the place, painted on another canvas: s points per point on the page, from x, y. */
   paper(g, s, x, y) {

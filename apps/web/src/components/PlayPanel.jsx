@@ -1,4 +1,4 @@
-import { DOGS, HOMES, PLACES, TRICKS } from '@good-dog/react';
+import { DOGS, HOMES, PLACES, TRICKS } from '@wander-pets/react';
 import { linkTo } from '../hooks/useKennel.js';
 import { CopyButton } from './CopyButton.jsx';
 import { Kennel } from './Kennel.jsx';

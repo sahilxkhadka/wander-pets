@@ -1,6 +1,6 @@
 # What could come next
 
-These are ideas, not promises. Take one, or bring your own: say so in [an issue](https://github.com/sahilxkhadka/good-dog/issues), so that nobody does the same.
+These are ideas, not promises. Take one, or bring your own: say so in [an issue](https://github.com/sahilxkhadka/wander-pets/issues), so that nobody does the same.
 
 ## Good to begin with
 
@@ -17,7 +17,7 @@ These are ideas, not promises. Take one, or bring your own: say so in [an issue]
 - **More days to celebrate.** The pixel dogs wear hats at Christmas and New Year. Kukur Tihar in Nepal, the day on which dogs are thanked with a garland and a tika, would suit them even better.
 - **Which prompt broke it?** The VS Code dog finds the change that broke a test. It could also say which request to the agent made that change.
 - **More agents.** Claude Code is followed closely, Codex and Gemini by what they show. Others are only guessed.
-- **Good Dog for other frameworks.** The engine does not know React. A small wrapper for Vue, Svelte or a custom element would be enough.
+- **Wander Pets for other frameworks.** The engine does not know React. A small wrapper for Vue, Svelte or a custom element would be enough.
 - **Home-made dogs that are painted beforehand**, so that a web page can bring its own dog along, and nobody has to paint it again.
 
 ## What it will not become

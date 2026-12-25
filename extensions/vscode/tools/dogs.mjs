@@ -7,7 +7,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { deflateRaw } from 'node:zlib';
-import { pack } from '@good-dog/engine/painter';
+import { pack } from '@wander-pets/engine/painter';
 import { PNG } from 'pngjs';
 
 const FROM = join(import.meta.dirname, '../pictures');

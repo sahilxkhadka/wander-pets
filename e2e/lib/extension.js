@@ -55,7 +55,7 @@ export const test = base.extend({
       });
       await pretendStrong(page);
       await page.addInitScript((value) => {
-        window.goodDogTest = value;
+        window.wanderPetsTest = value;
       }, test);
       await page.goto(`chrome-extension://${id}/${file}`);
       await page.bringToFront();

@@ -1,6 +1,6 @@
 # Add a dog
 
-A new dog for everybody is a day of work, most of it looking. If you only want a dog for yourself, the page where dogs are made is faster, and its share code can be used like a name: `<GoodDog dog={fromCode('gooddog1:…')} />`.
+A new dog for everybody is a day of work, most of it looking. If you only want a dog for yourself, the page where dogs are made is faster, and its share code can be used like a name: `<WanderPet dog={fromCode('wanderpets1:…')} />`.
 
 ## 1. Find real ones
 

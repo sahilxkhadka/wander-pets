@@ -45,11 +45,11 @@ const bundles = [
 async function copyFiles() {
   const dist = join(root, 'dist');
   const from = createRequire(import.meta.url).resolve;
-  const faces = join(dirname(from('@good-dog/assets/package.json')), 'img');
+  const faces = join(dirname(from('@wander-pets/assets/package.json')), 'img');
   await mkdir(join(dist, 'painter'), { recursive: true });
   await Promise.all([
-    cp(from('@good-dog/engine/painter/fur.wasm'), join(dist, 'painter/fur.wasm')),
-    cp(from('@good-dog/engine/painter/model'), join(dist, 'painter/dog.skn')),
+    cp(from('@wander-pets/engine/painter/fur.wasm'), join(dist, 'painter/fur.wasm')),
+    cp(from('@wander-pets/engine/painter/model'), join(dist, 'painter/dog.skn')),
     ...['shadow', 'bodhi', 'rusty', 'tiger', 'toffee'].map((dog) =>
       cp(join(faces, `${dog}-face.webp`), join(dist, 'assets/img', `${dog}-face.webp`)),
     ),

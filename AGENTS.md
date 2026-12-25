@@ -1,6 +1,6 @@
 # For coding agents
 
-Good Dog: lifelike dogs as a React package, a web app, a Chrome extension and a VS Code extension. npm workspaces, Node 22.12 or newer. [docs/architecture.md](docs/architecture.md) says where things are; read it first.
+Wander Pets: lifelike dogs as a React package, a web app, a Chrome extension and a VS Code extension. npm workspaces, Node 22.12 or newer. [docs/architecture.md](docs/architecture.md) says where things are; read it first.
 
 ```sh
 npm install

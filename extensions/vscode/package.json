@@ -1,18 +1,18 @@
 {
-  "name": "good-dog",
-  "displayName": "Good Dog: Find What Broke",
+  "name": "wander-pets",
+  "displayName": "Wander Pets: Find What Broke",
   "description": "A pixel dog that acts out what Claude Code is doing, calls you when it needs you, and tracks down the change that broke your tests. One key takes you to the line.",
   "version": "1.4.0",
-  "publisher": "good-dog",
+  "publisher": "wander-pets",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sahilxkhadka/good-dog.git",
+    "url": "git+https://github.com/sahilxkhadka/wander-pets.git",
     "directory": "extensions/vscode"
   },
-  "homepage": "https://github.com/sahilxkhadka/good-dog/tree/main/extensions/vscode#readme",
-  "bugs": "https://github.com/sahilxkhadka/good-dog/issues",
+  "homepage": "https://github.com/sahilxkhadka/wander-pets/tree/main/extensions/vscode#readme",
+  "bugs": "https://github.com/sahilxkhadka/wander-pets/issues",
   "icon": "images/icon.png",
   "galleryBanner": {
     "color": "#1f2a29",
@@ -61,156 +61,156 @@
       "supported": "limited",
       "description": "The dog still takes you to the line that broke. It remembers your code and tracks changes only in folders you trust, because that uses git and runs your commands.",
       "restrictedConfigurations": [
-        "goodDog.remember"
+        "wanderPets.remember"
       ]
     }
   },
   "contributes": {
     "icons": {
-      "good-dog": {
+      "wander-pets": {
         "description": "A dog",
         "default": {
-          "fontPath": "media/good-dog.woff",
+          "fontPath": "media/wander-pets.woff",
           "fontCharacter": "\\e001"
         }
       },
-      "good-dog-alert": {
+      "wander-pets-alert": {
         "description": "A dog with its ears up",
         "default": {
-          "fontPath": "media/good-dog.woff",
+          "fontPath": "media/wander-pets.woff",
           "fontCharacter": "\\e002"
         }
       },
-      "good-dog-track": {
+      "wander-pets-track": {
         "description": "A paw print",
         "default": {
-          "fontPath": "media/good-dog.woff",
+          "fontPath": "media/wander-pets.woff",
           "fontCharacter": "\\e003"
         }
       }
     },
     "commands": [
       {
-        "command": "goodDog.fetch",
-        "category": "Good Dog",
+        "command": "wanderPets.fetch",
+        "category": "Wander Pets",
         "title": "Take Me to What Broke",
-        "icon": "$(good-dog)"
+        "icon": "$(wander-pets)"
       },
       {
-        "command": "goodDog.changed",
-        "category": "Good Dog",
+        "command": "wanderPets.changed",
+        "category": "Wander Pets",
         "title": "What Changed Since It Last Worked"
       },
       {
-        "command": "goodDog.track",
-        "category": "Good Dog",
+        "command": "wanderPets.track",
+        "category": "Wander Pets",
         "title": "Track Down the Change That Broke It"
       },
       {
-        "command": "goodDog.takeBack",
-        "category": "Good Dog",
+        "command": "wanderPets.takeBack",
+        "category": "Wander Pets",
         "title": "Take Files Back to When It Worked"
       },
       {
-        "command": "goodDog.undoTakeBack",
-        "category": "Good Dog",
+        "command": "wanderPets.undoTakeBack",
+        "category": "Wander Pets",
         "title": "Undo Taking Files Back"
       },
       {
-        "command": "goodDog.back",
-        "category": "Good Dog",
+        "command": "wanderPets.back",
+        "category": "Wander Pets",
         "title": "Where Was I?"
       },
       {
-        "command": "goodDog.note",
-        "category": "Good Dog",
+        "command": "wanderPets.note",
+        "category": "Wander Pets",
         "title": "Leave a Note for Next Time"
       },
       {
-        "command": "goodDog.remember",
-        "category": "Good Dog",
+        "command": "wanderPets.remember",
+        "category": "Wander Pets",
         "title": "Remember the Code as It Is Now"
       },
       {
-        "command": "goodDog.neverMind",
-        "category": "Good Dog",
+        "command": "wanderPets.neverMind",
+        "category": "Wander Pets",
         "title": "Never Mind"
       },
       {
-        "command": "goodDog.toAgent",
-        "category": "Good Dog",
+        "command": "wanderPets.toAgent",
+        "category": "Wander Pets",
         "title": "Go to the Agent That Needs You"
       },
       {
-        "command": "goodDog.anotherDog",
-        "category": "Good Dog",
+        "command": "wanderPets.anotherDog",
+        "category": "Wander Pets",
         "title": "Another Dog",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "goodDog.anotherLook",
-        "category": "Good Dog",
+        "command": "wanderPets.anotherLook",
+        "category": "Wander Pets",
         "title": "Another Look",
         "icon": "$(symbol-color)"
       },
       {
-        "command": "goodDog.makeDog",
-        "category": "Good Dog",
+        "command": "wanderPets.makeDog",
+        "category": "Wander Pets",
         "title": "Make Your Own Dog",
         "icon": "$(paintcan)"
       },
       {
-        "command": "goodDog.menu",
-        "category": "Good Dog",
+        "command": "wanderPets.menu",
+        "category": "Wander Pets",
         "title": "Show Everything the Dog Can Do"
       }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "goodDog.anotherDog",
-          "when": "view == goodDog.view",
+          "command": "wanderPets.anotherDog",
+          "when": "view == wanderPets.view",
           "group": "navigation@1"
         },
         {
-          "command": "goodDog.anotherLook",
-          "when": "view == goodDog.view",
+          "command": "wanderPets.anotherLook",
+          "when": "view == wanderPets.view",
           "group": "navigation@2"
         },
         {
-          "command": "goodDog.makeDog",
-          "when": "view == goodDog.view",
+          "command": "wanderPets.makeDog",
+          "when": "view == wanderPets.view",
           "group": "navigation@3"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "goodDog.fetch",
+        "command": "wanderPets.fetch",
         "key": "ctrl+alt+j",
         "mac": "cmd+alt+j"
       }
     ],
     "configurationDefaults": {
       "terminal.integrated.commandsToSkipShell": [
-        "goodDog.fetch"
+        "wanderPets.fetch"
       ]
     },
     "views": {
       "explorer": [
         {
           "type": "webview",
-          "id": "goodDog.view",
-          "name": "Good Dog",
+          "id": "wanderPets.view",
+          "name": "Wander Pets",
           "visibility": "collapsed",
           "icon": "media/dog.svg"
         }
       ]
     },
     "configuration": {
-      "title": "Good Dog",
+      "title": "Wander Pets",
       "properties": {
-        "goodDog.dog": {
+        "wanderPets.dog": {
           "type": "string",
           "default": "bodhi",
           "enum": [
@@ -227,12 +227,12 @@
             "Red-brown with a white blaze",
             "Brindle",
             "Fawn with a white chest",
-            "The dog you made: see the command \"Good Dog: Make Your Own Dog\""
+            "The dog you made: see the command \"Wander Pets: Make Your Own Dog\""
           ],
           "description": "Which dog lives in the side bar.",
           "order": 1
         },
-        "goodDog.look": {
+        "wanderPets.look": {
           "type": "string",
           "default": "pixels",
           "enum": [
@@ -256,13 +256,13 @@
           "description": "How the dog is drawn.",
           "order": 2
         },
-        "goodDog.name": {
+        "wanderPets.name": {
           "type": "string",
           "default": "",
           "description": "Call the dog by another name.",
           "order": 3
         },
-        "goodDog.motion": {
+        "wanderPets.motion": {
           "type": "string",
           "default": "calm",
           "enum": [
@@ -283,25 +283,25 @@
           "description": "How much the dog may move.",
           "order": 4
         },
-        "goodDog.followAgents": {
+        "wanderPets.followAgents": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "Follow Claude Code, Codex, Gemini and other coding agents that work in this project: the dog acts out what they do, and the status bar says when one of them needs you. For Claude Code the dog reads the state and the log of its sessions in `~/.claude` on this computer. Nothing of it is sent anywhere.",
           "order": 5
         },
-        "goodDog.remember": {
+        "wanderPets.remember": {
           "type": "boolean",
           "default": true,
           "description": "Remember the code whenever a test, build or other check passes in the terminal. Only on this computer, and without touching your git repository.",
           "order": 6
         },
-        "goodDog.showMessageInEditor": {
+        "wanderPets.showMessageInEditor": {
           "type": "boolean",
           "default": true,
           "description": "Show what went wrong next to the line when the dog takes you there.",
           "order": 7
         },
-        "goodDog.welcomeBackAfter": {
+        "wanderPets.welcomeBackAfter": {
           "type": "number",
           "default": 45,
           "minimum": 0,
@@ -318,9 +318,9 @@
     "package": "npm run check && npm run build && node tools/vsix.mjs"
   },
   "devDependencies": {
-    "@good-dog/assets": "1.4.0",
-    "@good-dog/engine": "1.4.0",
-    "@good-dog/react": "1.4.0",
+    "@wander-pets/assets": "1.4.0",
+    "@wander-pets/engine": "1.4.0",
+    "@wander-pets/react": "1.4.0",
     "@types/node": "^20",
     "@types/vscode": "1.93.0",
     "@vscode/vsce": "^4.1.1",

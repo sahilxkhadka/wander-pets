@@ -64,7 +64,11 @@ const COMMANDS = [
 export type Command = (typeof COMMANDS)[number];
 
 export class Dog {
-  readonly bar = vscode.window.createStatusBarItem('goodDog', vscode.StatusBarAlignment.Left, -10);
+  readonly bar = vscode.window.createStatusBarItem(
+    'wanderPets',
+    vscode.StatusBarAlignment.Left,
+    -10,
+  );
   private worker?: Work;
   places: Place[];
   note?: string;
@@ -77,7 +81,7 @@ export class Dog {
     const kept = ctx.workspaceState.get<Kept>('trail');
     this.places = kept?.places ?? [];
     this.note = kept?.note;
-    this.bar.name = 'Good Dog';
+    this.bar.name = 'Wander Pets';
     this.quiet();
     this.bar.show();
     this.last = vscode.window.activeTextEditor;
@@ -95,14 +99,14 @@ export class Dog {
   /** Nothing is broken: the status bar says what the agents are doing, if there are any. */
   quiet(): void {
     const { sign, bar } = this;
-    const label = sign ? `Good Dog: ${sign.label}` : 'Good Dog: nothing is broken';
-    bar.text = sign ? `$(good-dog${sign.call ? '-alert' : ''}) ${sign.text}` : '$(good-dog)';
+    const label = sign ? `Wander Pets: ${sign.label}` : 'Wander Pets: nothing is broken';
+    bar.text = sign ? `$(wander-pets${sign.call ? '-alert' : ''}) ${sign.text}` : '$(wander-pets)';
     bar.tooltip = label;
     bar.accessibilityInformation = { label };
     bar.backgroundColor = sign?.call
       ? new vscode.ThemeColor('statusBarItem.warningBackground')
       : undefined;
-    bar.command = sign ? 'goodDog.toAgent' : 'goodDog.menu';
+    bar.command = sign ? 'wanderPets.toAgent' : 'wanderPets.menu';
   }
 
   // ---- the agents
@@ -119,7 +123,7 @@ export class Dog {
   /** Claude Code keeps a small file for each of its sessions. The first one that belongs to this window wakes the part
    * that follows it. */
   follow(): void {
-    const on = vscode.workspace.getConfiguration('goodDog').get('followAgents', true);
+    const on = vscode.workspace.getConfiguration('wanderPets').get('followAgents', true);
     if (!on) {
       this.watcher?.close();
       this.watcher = undefined;
@@ -174,7 +178,7 @@ export class Dog {
     this.worker?.pack(pals);
     if (sign?.text === was?.text && sign?.label === was?.label) return;
     if (this.worker) this.worker.refresh();
-    else if (sign?.call || this.bar.command !== 'goodDog.back') this.quiet();
+    else if (sign?.call || this.bar.command !== 'wanderPets.back') this.quiet();
   }
 
   // ---- what runs in the terminals
@@ -190,7 +194,7 @@ export class Dog {
     if (
       !command ||
       isDeaf(command) ||
-      (who && !vscode.workspace.getConfiguration('goodDog').get('followAgents', true))
+      (who && !vscode.workspace.getConfiguration('wanderPets').get('followAgents', true))
     ) {
       return;
     }
@@ -327,7 +331,9 @@ export class Dog {
     }
   }
   private returned(left: number): void {
-    const limit = vscode.workspace.getConfiguration('goodDog').get<number>('welcomeBackAfter', 45);
+    const limit = vscode.workspace
+      .getConfiguration('wanderPets')
+      .get<number>('welcomeBackAfter', 45);
     if (
       !limit ||
       Date.now() - left < limit * 60000 ||
@@ -336,10 +342,10 @@ export class Dog {
     ) {
       return;
     }
-    this.bar.text = this.note ? '$(good-dog) You left a note' : '$(good-dog) Where was I?';
-    this.bar.tooltip = 'Good Dog: shows where you were before the break';
-    this.bar.accessibilityInformation = { label: 'Good Dog: where was I?' };
-    this.bar.command = 'goodDog.back';
+    this.bar.text = this.note ? '$(wander-pets) You left a note' : '$(wander-pets) Where was I?';
+    this.bar.tooltip = 'Wander Pets: shows where you were before the break';
+    this.bar.accessibilityInformation = { label: 'Wander Pets: where was I?' };
+    this.bar.command = 'wanderPets.back';
   }
 }
 
@@ -387,13 +393,13 @@ export function activate(ctx: vscode.ExtensionContext): void {
     }),
     workspace.onDidSaveTextDocument((d) => dog.stored(d)),
     workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('goodDog.followAgents')) dog.follow();
+      if (e.affectsConfiguration('wanderPets.followAgents')) dog.follow();
     }),
     { dispose: () => dog.forget() },
-    window.registerWebviewViewProvider('goodDog.view', {
+    window.registerWebviewViewProvider('wanderPets.view', {
       resolveWebviewView: (v) => dog.work.show(v),
     }),
-    ...COMMANDS.map((c) => commands.registerCommand(`goodDog.${c}`, () => dog.work.act(c))),
+    ...COMMANDS.map((c) => commands.registerCommand(`wanderPets.${c}`, () => dog.work.act(c))),
   );
   dog.follow();
   stop = () => dog.keep();

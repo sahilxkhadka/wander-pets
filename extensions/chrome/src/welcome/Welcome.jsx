@@ -29,13 +29,13 @@ export function Welcome() {
       </button>
       {hasFailed && (
         <p role="status">
-          Chrome did not open it. Click the Good Dog icon next to the address bar instead.
+          Chrome did not open it. Click the Wander Pets icon next to the address bar instead.
         </p>
       )}
       <ul>
         <li>
           <b>Keep it close.</b> Click the puzzle piece next to the address bar, then the pin beside
-          Good Dog.
+          Wander Pets.
         </li>
         <li>
           <b>By keyboard.</b>{' '}

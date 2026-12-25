@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { CUES, DOGS, GoodDog, HOMES, PLACES, assetUrl } from '@good-dog/react';
+import { CUES, DOGS, WanderPet, HOMES, PLACES, assetUrl } from '@wander-pets/react';
 import { dogOf } from '../../words.js';
 import { keepFace } from '../store.js';
 import { toast } from '../toast.js';
@@ -88,7 +88,7 @@ export function Scene({ ref, state, faces, draft, painting, onPainting, onSettin
     try {
       await keepFace(id, await handle.current.portrait());
     } catch (error) {
-      console.warn('Good Dog: no portrait', error);
+      console.warn('Wander Pets: no portrait', error);
     }
   };
 
@@ -118,7 +118,7 @@ export function Scene({ ref, state, faces, draft, painting, onPainting, onSettin
   };
 
   return (
-    <GoodDog
+    <WanderPet
       ref={handle}
       className={css.scene}
       {...rest}
@@ -128,7 +128,7 @@ export function Scene({ ref, state, faces, draft, painting, onPainting, onSettin
       paint={settings.paint ? 'auto' : 'later'}
       draft={!!draft}
       label={`${name}, moving. ${look === 'live' ? 'Drag to look around, click' : 'Click'} to pet.`}
-      test={window.goodDogTest}
+      test={window.wanderPetsTest}
       onBusy={setBusy}
       onReady={isHere}
       onTrick={setTrick}
@@ -177,6 +177,6 @@ export function Scene({ ref, state, faces, draft, painting, onPainting, onSettin
       {works && !draft && (
         <Tricks treats={state.treats} now={trick} knows={painting?.knows} onTrick={play} />
       )}
-    </GoodDog>
+    </WanderPet>
   );
 }

@@ -2,12 +2,12 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { StrictMode, createRef } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { GoodDog, startFrom } from '../src/index.js';
+import { WanderPet, startFrom } from '../src/index.js';
 
 // There is no video and no canvas in here, so a stand-in for the stage writes down what it is told.
 const stages = vi.hoisted(() => []);
 
-vi.mock(import('@good-dog/engine'), async (load) => ({
+vi.mock(import('@wander-pets/engine'), async (load) => ({
   ...(await load()),
   DogStage: class {
     play = vi.fn(() => true);
@@ -39,16 +39,16 @@ afterEach(() => {
 });
 
 it('shows one of the five', () => {
-  render(<GoodDog dog="rusty" look="pixel" mood="rest" className="mine" title="My dog" />);
+  render(<WanderPet dog="rusty" look="pixel" mood="rest" className="mine" title="My dog" />);
   expect(theStage().look).toBe('pixel');
   expect(theStage().show).toHaveBeenCalledExactlyOnceWith('rusty');
   expect(theStage().feel).toHaveBeenLastCalledWith('rest');
   expect(screen.getByRole('img', { name: 'Rusty, a dog' })).toBe(theStage().box);
-  expect(screen.getByTitle('My dog').className).toBe('good-dog mine');
+  expect(screen.getByTitle('My dog').className).toBe('wander-pets mine');
 });
 
 it('takes one of the five to another place', () => {
-  render(<GoodDog dog="rusty" place="beach" />);
+  render(<WanderPet dog="rusty" place="beach" />);
   expect(theStage().show.mock.lastCall[0]).toEqual({
     base: 'rusty',
     name: 'Rusty',
@@ -58,10 +58,10 @@ it('takes one of the five to another place', () => {
 
 it('does not call the dog again for the same dog in a new object', () => {
   const pepper = { ...startFrom('bodhi'), name: 'Pepper' };
-  const { rerender } = render(<GoodDog dog={pepper} />);
-  rerender(<GoodDog dog={{ ...pepper }} />);
+  const { rerender } = render(<WanderPet dog={pepper} />);
+  rerender(<WanderPet dog={{ ...pepper }} />);
   expect(theStage().show).toHaveBeenCalledTimes(1);
-  rerender(<GoodDog dog={{ ...pepper, coat: 'black' }} />);
+  rerender(<WanderPet dog={{ ...pepper, coat: 'black' }} />);
   expect(theStage().show).toHaveBeenCalledTimes(2);
   expect(stages).toHaveLength(1);
 });
@@ -69,10 +69,10 @@ it('does not call the dog again for the same dog in a new object', () => {
 it('waits until a slider rests before it changes a dog that is being made', () => {
   vi.useFakeTimers();
   const dog = startFrom('bodhi');
-  const { rerender } = render(<GoodDog draft dog={dog} />);
+  const { rerender } = render(<WanderPet draft dog={dog} />);
   for (const size of [10, 20, 30]) {
     act(() => vi.advanceTimersByTime(50));
-    rerender(<GoodDog draft dog={{ ...dog, size }} />);
+    rerender(<WanderPet draft dog={{ ...dog, size }} />);
   }
   expect(theStage().show).not.toHaveBeenCalled();
   act(() => vi.advanceTimersByTime(250));
@@ -81,8 +81,8 @@ it('waits until a slider rests before it changes a dog that is being made', () =
 });
 
 it('changes the look, the mood and the headphones of the dog that is there', () => {
-  const { rerender } = render(<GoodDog />);
-  rerender(<GoodDog look="live" quality="light" mood="breathe" headphones />);
+  const { rerender } = render(<WanderPet />);
+  rerender(<WanderPet look="live" quality="light" mood="breathe" headphones />);
   expect(stages).toHaveLength(1);
   expect(theStage().choose).toHaveBeenCalledWith('live');
   expect(theStage().setQuality).toHaveBeenCalledWith('light');
@@ -93,9 +93,9 @@ it('changes the look, the mood and the headphones of the dog that is there', () 
 it('has a home-made dog painted now or later, and says how far it is', () => {
   const pepper = { ...startFrom('bodhi'), name: 'Pepper', coat: 'gold' };
   const onPainting = vi.fn();
-  const { rerender } = render(<GoodDog dog={pepper} paint="later" onPainting={onPainting} />);
+  const { rerender } = render(<WanderPet dog={pepper} paint="later" onPainting={onPainting} />);
   expect(theStage().paint).toBe('later');
-  rerender(<GoodDog dog={pepper} onPainting={onPainting} />);
+  rerender(<WanderPet dog={pepper} onPainting={onPainting} />);
   expect(theStage().paint).toBe('auto');
   expect(theStage().show).toHaveBeenCalledTimes(2);
   theStage().on.painting({ state: 'on', share: 0.5 });
@@ -104,7 +104,7 @@ it('has a home-made dog painted now or later, and says how far it is', () => {
 
 it('can be asked for a trick', () => {
   const dog = createRef();
-  render(<GoodDog ref={dog} />);
+  render(<WanderPet ref={dog} />);
   expect(dog.current.play('wave')).toBe(true);
   expect(theStage().play).toHaveBeenCalledWith('wave');
   dog.current.wake();
@@ -114,8 +114,8 @@ it('can be asked for a trick', () => {
 it('calls whoever listens now', () => {
   const early = vi.fn();
   const late = vi.fn();
-  const { rerender } = render(<GoodDog onTrick={early} />);
-  rerender(<GoodDog onTrick={late} />);
+  const { rerender } = render(<WanderPet onTrick={early} />);
+  rerender(<WanderPet onTrick={late} />);
   theStage().on.trick('spin');
   theStage().on.busy('Calling Shadow'); // nobody listens to that
   expect(early).not.toHaveBeenCalled();
@@ -123,14 +123,14 @@ it('calls whoever listens now', () => {
 });
 
 it('notices when somebody is there', () => {
-  render(<GoodDog />);
+  render(<WanderPet />);
   window.dispatchEvent(new Event('pointermove'));
   window.dispatchEvent(new Event('pointermove'));
   expect(theStage().there).toHaveBeenCalledOnce();
 });
 
 it('goes away with its component, also in strict mode', () => {
-  const { unmount } = render(<GoodDog dog="tiger" />, { wrapper: StrictMode });
+  const { unmount } = render(<WanderPet dog="tiger" />, { wrapper: StrictMode });
   expect(stages).toHaveLength(2);
   expect(stages[0].remove).toHaveBeenCalledOnce();
   expect(stages[1].show).toHaveBeenCalledWith('tiger');

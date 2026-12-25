@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
-import { goodDog } from '@good-dog/assets/vite';
+import { wanderPets } from '@wander-pets/assets/vite';
 import { defaultClientConditions, defineConfig } from 'vite';
 
 const licences = () =>
@@ -21,9 +21,9 @@ const credits = {
 };
 
 export default defineConfig({
-  // GitHub Pages serves the page from a folder: BASE=/good-dog/ npm run build
+  // GitHub Pages serves the page from a folder: BASE=/wander-pets/ npm run build
   base: process.env.BASE ?? '/',
-  plugins: [react(), goodDog(), credits],
+  plugins: [react(), wanderPets(), credits],
   // the packages of this repository are used as they are written, not as they are built for npm
   resolve: { conditions: ['source', ...defaultClientConditions] },
   build: { target: 'baseline-widely-available', chunkSizeWarningLimit: 900 },

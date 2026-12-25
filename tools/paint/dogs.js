@@ -1,8 +1,8 @@
 // Which dogs there are, and how a thread gets one of them ready.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { DOGS, HOMES } from '@good-dog/engine';
-import { Films, Painter, Strips } from '@good-dog/engine/painter';
+import { DOGS, HOMES } from '@wander-pets/engine';
+import { Films, Painter, Strips } from '@wander-pets/engine/painter';
 
 export const FIVE = Object.keys(DOGS);
 const PUPPY = '-pup'; // bodhi-pup is Bodhi at ten weeks. Only VS Code has puppies.
@@ -10,7 +10,7 @@ export const ALL = [...FIVE, ...FIVE.map((name) => name + PUPPY)];
 export const isPuppy = (name) => name.endsWith(PUPPY);
 const dogOf = (name) => (isPuppy(name) ? { puppy: name.slice(0, -PUPPY.length) } : name);
 
-const file = (name) => readFile(fileURLToPath(import.meta.resolve(`@good-dog/engine/${name}`)));
+const file = (name) => readFile(fileURLToPath(import.meta.resolve(`@wander-pets/engine/${name}`)));
 let painter;
 let now = {}; // the dog that was painted last, because getting one ready takes seconds
 

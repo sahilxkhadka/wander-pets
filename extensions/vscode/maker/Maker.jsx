@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DogEditor, assetUrl, fromCode, startFrom, toCode } from '@good-dog/react';
+import { DogEditor, assetUrl, fromCode, startFrom, toCode } from '@wander-pets/react';
 import { Picture } from './Picture.jsx';
 import { portrait } from './easel.js';
 
@@ -113,7 +113,7 @@ function Share({ draft, onDog }) {
             spellCheck={false}
             aria-label="Share code"
             aria-invalid={isWrong}
-            placeholder="gooddog1:… or a link with a dog in it"
+            placeholder="wanderpets1:… or a link with a dog in it"
             onChange={(event) => {
               setText(event.target.value);
               setWrong(false);

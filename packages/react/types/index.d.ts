@@ -1,9 +1,9 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 
-import type { DogName, DogWish, HomeMadeDog, Place } from '@good-dog/engine/own';
+import type { DogName, DogWish, HomeMadeDog, Place } from '@wander-pets/engine/own';
 
 export type { DogName, DogWish, HomeMadeDog, Place };
-export { clean, fromCode, startFrom, toCode } from '@good-dog/engine/own';
+export { clean, fromCode, startFrom, toCode } from '@wander-pets/engine/own';
 
 /**
  * How a dog is shown.
@@ -70,7 +70,7 @@ export interface Painting {
   knows: Trick[];
 }
 
-export interface GoodDogProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onError'> {
+export interface WanderPetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onError'> {
   ref?: Ref<DogHandle>;
   /** One of the five, or a home-made dog: `{ base: 'bodhi', name: 'Pepper', coat: 'grey' }`. */
   dog?: DogName | DogWish;
@@ -113,7 +113,7 @@ export interface GoodDogProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onEr
   children?: ReactNode;
 }
 
-export function GoodDog(props: GoodDogProps): ReactNode;
+export function WanderPet(props: WanderPetProps): ReactNode;
 
 export interface DogEditorProps {
   value: HomeMadeDog;
@@ -129,7 +129,7 @@ export function DogEditor(props: DogEditorProps): ReactNode;
 /** Calls back, at most once a second, when somebody moves the pointer or presses a key. */
 export function useVisitor(callback: () => void): void;
 
-/** Where the films and pictures are on your server. Call it once, before the first dog. Default: `/good-dog/` */
+/** Where the films and pictures are on your server. Call it once, before the first dog. Default: `/wander-pets/` */
 export function configure(options: { assets: string }): void;
 
 /** The address of one of the pictures, for example `img/rusty-face.webp`. */

@@ -1,4 +1,4 @@
-// The dogs in the panel. The stage with the dog can be reached as document.querySelector('.gd-stage').stage in a test.
+// The dogs in the panel. The stage with the dog can be reached as document.querySelector('.wander-stage').stage in a test.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startFrom, toCode } from '../packages/engine/src/dogs/own.js';
@@ -12,7 +12,7 @@ const pepper = { ...startFrom('tiger'), id: 'own-pepper', name: 'Pepper', coat: 
 /** Ask for tricks one after the other, and write down where the camera looks in each clip. */
 const watchCamera = (page, tricks) =>
   page.evaluate(async (list) => {
-    const { stage } = document.querySelector('.gd-stage');
+    const { stage } = document.querySelector('.wander-stage');
     const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const seen = {};
     let isOn = true;
@@ -144,7 +144,7 @@ test('a home-made dog is painted to the end, and knows every trick from then on'
       })),
     );
     const db = await new Promise((ok, no) => {
-      const request = indexedDB.open('good-dog');
+      const request = indexedDB.open('wander-pets');
       request.onsuccess = () => ok(request.result);
       request.onerror = no;
     });
@@ -175,7 +175,7 @@ test('a home-made dog is painted to the end, and knows every trick from then on'
   await expect(page.getByRole('progressbar')).toHaveCount(0);
 
   // the move that was painted here
-  const stage = page.locator('.gd-stage');
+  const stage = page.locator('.wander-stage');
   await sit.click();
   await expect.poll(() => stage.evaluate((box) => box.stage.view.rest)).toBe('sit');
   await stage.evaluate((box) => box.stage.play('rise'));
@@ -188,7 +188,7 @@ test('a home-made dog is painted to the end, and knows every trick from then on'
       page.evaluate(
         () =>
           new Promise((ok) => {
-            indexedDB.open('good-dog').onsuccess = ({ target: { result: db } }) => {
+            indexedDB.open('wander-pets').onsuccess = ({ target: { result: db } }) => {
               const count = db.transaction('clips').objectStore('clips').count();
               count.onsuccess = () => {
                 db.close();

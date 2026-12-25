@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { fromCode, startFrom, toCode } from '@good-dog/react';
+import { fromCode, startFrom, toCode } from '@wander-pets/react';
 import { App } from '../src/App.jsx';
 import { MOST_DOGS } from '../src/hooks/useKennel.js';
 
@@ -12,12 +12,12 @@ const stage = vi.hoisted(() => ({
 }));
 
 // jsdom can neither play a film nor draw, so a sentence stands in for the dog. The tests in e2e/ look at the real ones.
-vi.mock(import('@good-dog/react'), async (load) => {
+vi.mock(import('@wander-pets/react'), async (load) => {
   const { useImperativeHandle } = await import('react');
   const all = await load();
   return {
     ...all,
-    GoodDog({ ref, dog, look, children, ...rest }) {
+    WanderPet({ ref, dog, look, children, ...rest }) {
       useImperativeHandle(ref, () => stage);
       stage.told = rest;
       const { name, base, place } = typeof dog === 'string' ? { name: all.DOGS[dog] } : dog;
@@ -36,7 +36,7 @@ const linkTo = (dog) => `#${new URLSearchParams({ dog: toCode(dog) })}`;
 const theDog = () => screen.getByTestId('dog').textContent;
 const kennel = () => within(screen.getByRole('group', { name: 'Choose a dog' }));
 const button = (name) => screen.getByRole('button', { name });
-const kept = (what = 'good-dog') => JSON.parse(localStorage.getItem(what));
+const kept = (what = 'wander-pets') => JSON.parse(localStorage.getItem(what));
 
 beforeEach(() => {
   localStorage.clear();
@@ -103,7 +103,7 @@ it('shows how far a new dog is painted, and which tricks it knows by then', asyn
 
   await userEvent.click(button('Stop for now'));
   expect(stage.told.paint).toBe('later');
-  expect(kept('good-dog-paint')).toBe('later');
+  expect(kept('wander-pets-paint')).toBe('later');
   tell({ state: 'paused', share: 0.437, minutes: null, knows });
   await userEvent.click(button('Go on painting'));
   expect(stage.told.paint).toBe('auto');
@@ -126,7 +126,7 @@ it('takes a portrait of a dog somebody has made, and a new one after a change', 
   expect(face().src).toMatch(/^data:image/);
   await comes();
   expect(stage.portrait).toHaveBeenCalledOnce();
-  expect(Object.keys(kept('good-dog-faces'))).toEqual([id]);
+  expect(Object.keys(kept('wander-pets-faces'))).toEqual([id]);
 
   await userEvent.click(button('Change Pepper'));
   await userEvent.click(screen.getByRole('radio', { name: 'White' }));
@@ -137,16 +137,16 @@ it('takes a portrait of a dog somebody has made, and a new one after a change', 
 
   await userEvent.click(button('Change Pepper'));
   await userEvent.click(button('Remove Pepper'));
-  expect(kept('good-dog-faces')).toEqual({});
+  expect(kept('wander-pets-faces')).toEqual({});
 });
 
 it('hears of a dog that was made in another window', () => {
   render(<App />);
   localStorage.setItem(
-    'good-dog',
+    'wander-pets',
     JSON.stringify({ own: [{ ...pepper, id: 'own-dog1' }], chosen: 'own-dog1' }),
   );
-  act(() => window.dispatchEvent(new StorageEvent('storage', { key: 'good-dog' })));
+  act(() => window.dispatchEvent(new StorageEvent('storage', { key: 'wander-pets' })));
   expect(theDog()).toBe('Pepper rusty beach auto');
 });
 
@@ -177,15 +177,15 @@ it('copies a link that brings the same dog to somebody else', async () => {
 
 it('says so when there is no more room', () => {
   const own = Array.from({ length: MOST_DOGS }, (_, n) => ({ ...pepper, id: `own-dog${n}` }));
-  localStorage.setItem('good-dog', JSON.stringify({ own, chosen: 'own-dog3' }));
+  localStorage.setItem('wander-pets', JSON.stringify({ own, chosen: 'own-dog3' }));
   render(<App />);
   expect(screen.queryByRole('button', { name: 'New dog' })).toBeNull();
   expect(screen.getByText(/room for 12 dogs/)).toBeTruthy();
 });
 
 it('is not upset by what somebody else has stored', () => {
-  localStorage.setItem('good-dog', '{"own":[{"base":"cat"},7],"chosen":"constructor"}');
-  localStorage.setItem('good-dog-look', 'not even JSON');
+  localStorage.setItem('wander-pets', '{"own":[{"base":"cat"},7],"chosen":"constructor"}');
+  localStorage.setItem('wander-pets-look', 'not even JSON');
   render(<App />);
   expect(theDog()).toBe('Shadow auto');
 });

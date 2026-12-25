@@ -9,7 +9,7 @@ They started from the dog model in **dm_control**, a collection of models for re
 
 What was changed: the seams were joined, every dog got its own proportions, head, ears and tail, a closed mouth, eyes, tongue and hair, and other bones and movements. The films in `film` and the pictures in `pixel` are painted from that. The model itself is not in this package.
 
-The places in `img` are renders of scenes made for Good Dog, and the drawn dogs in `img` are pictures of its own 3D dogs.
+The places in `img` are renders of scenes made for Wander Pets, and the drawn dogs in `img` are pictures of its own 3D dogs.
 
 ## The Apache License
 

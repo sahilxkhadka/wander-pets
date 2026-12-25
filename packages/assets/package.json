@@ -1,5 +1,5 @@
 {
-  "name": "@good-dog/assets",
+  "name": "@wander-pets/assets",
   "version": "1.4.0",
   "description": "The films, pixel pictures and places of the five good dogs, and what is needed to get them onto a server.",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "good-dog-assets": "./copy.js"
+    "wander-pets-assets": "./copy.js"
   },
   "files": [
     "film",

@@ -1,7 +1,7 @@
 import { CopyButton } from './CopyButton.jsx';
 import css from './Intro.module.css';
 
-const INSTALL = 'npm install @good-dog/react @good-dog/assets';
+const INSTALL = 'npm install @wander-pets/react @wander-pets/assets';
 
 export function Intro() {
   return (

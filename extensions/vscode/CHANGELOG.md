@@ -6,7 +6,7 @@ Make your own dog.
 
 - A new page, _Make Your Own Dog_: size, legs, build, muzzle and fur, markings and colours, ears, tail, eyes, nose and collar. The dog on it is painted with the same realistic fur as the five and follows every change.
 - Your dog moves into the side bar with all tricks, all looks, and puppies that look like it. It is painted once, in the background, at the lowest priority.
-- Share codes: a dog can come from Good Dog for Chrome or from the web page, and go there.
+- Share codes: a dog can come from Wander Pets for Chrome or from the web page, and go there.
 - The code is open source now, together with the Chrome extension and the dogs for React.
 - With new versions of git the dog could not remember the code of a project before its first commit. Now it can.
 - In light themes the names of agents that need you, or that are stuck, are easier to read.
@@ -35,7 +35,7 @@ The dog follows Claude Code and other coding agents.
 - Codex and Gemini are followed by what they show in the terminal.
 - Click beside the dog to throw a ball. Before, it came to where you clicked.
 - A hat at Christmas and New Year.
-- New settings: `goodDog.motion` (calm, lively or still) and `goodDog.followAgents`.
+- New settings: `wanderPets.motion` (calm, lively or still) and `wanderPets.followAgents`.
 
 ## 1.1.0
 

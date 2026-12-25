@@ -1,5 +1,5 @@
 {
-  "name": "good-dog-chrome",
+  "name": "wander-pets-chrome",
   "version": "1.4.0",
   "private": true,
   "description": "A lifelike dog in Chrome's side panel that rests while you focus and gets you up for breaks.",
@@ -11,13 +11,13 @@
     "package": "npm run build && node tools/zip.js"
   },
   "dependencies": {
-    "@good-dog/engine": "1.4.0",
-    "@good-dog/react": "1.4.0",
+    "@wander-pets/engine": "1.4.0",
+    "@wander-pets/react": "1.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@good-dog/assets": "1.4.0",
+    "@wander-pets/assets": "1.4.0",
     "fflate": "^0.8.4"
   }
 }

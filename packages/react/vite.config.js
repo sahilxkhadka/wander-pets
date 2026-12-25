@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     lib: { entry: 'src/index.js', formats: ['es'], fileName: 'index' },
     rollupOptions: {
-      external: [/^react($|\/)/, /^@good-dog\//],
+      external: [/^react($|\/)/, /^@wander-pets\//],
       // frameworks that render pages on a server need to know that a dog lives in the browser
       output: { banner: "'use client';" },
     },

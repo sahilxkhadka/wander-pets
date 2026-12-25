@@ -1,6 +1,6 @@
 // Pictures as plain bytes: { data, width, height }, with three bytes a point, or four if one can see through it.
 import { join } from 'node:path';
-import { SPAN } from '@good-dog/engine';
+import { SPAN } from '@wander-pets/engine';
 import sharp from 'sharp';
 import { ASSETS } from './paths.js';
 

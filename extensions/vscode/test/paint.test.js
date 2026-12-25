@@ -11,8 +11,8 @@ import {
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { startFrom } from '@good-dog/engine/own';
-import { PUPPY, STRIPS } from '@good-dog/engine/painter';
+import { startFrom } from '@wander-pets/engine/own';
+import { PUPPY, STRIPS } from '@wander-pets/engine/painter';
 import { build } from 'esbuild';
 import { beforeAll, expect, it } from 'vitest';
 import { playground } from './lib.js';
@@ -30,8 +30,8 @@ beforeAll(async () => {
     ...{ bundle: true, platform: 'node', format: 'cjs', target: 'node20' },
   });
   mkdirSync(join(HERE, 'painter'));
-  copyFileSync(resolve('@good-dog/engine/painter/fur.wasm'), join(HERE, 'painter/fur.wasm'));
-  copyFileSync(resolve('@good-dog/engine/painter/model'), join(HERE, 'painter/dog.skn'));
+  copyFileSync(resolve('@wander-pets/engine/painter/fur.wasm'), join(HERE, 'painter/fur.wasm'));
+  copyFileSync(resolve('@wander-pets/engine/painter/model'), join(HERE, 'painter/dog.skn'));
 });
 
 /** Paints a dog in a folder of its own where only these clips are missing. */

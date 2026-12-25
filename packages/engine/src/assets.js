@@ -1,6 +1,6 @@
 // Where the films, the pixel pictures and the pictures of the places are. They are too large for the code itself, so they
-// come from the package @good-dog/assets and stand somewhere on the server.
-let base = '/good-dog/';
+// come from the package @wander-pets/assets and stand somewhere on the server.
+let base = '/wander-pets/';
 
 /** Tell the engine where the assets are: a path on this server or a full address. Once per page, before the first dog. */
 export function configure({ assets }) {

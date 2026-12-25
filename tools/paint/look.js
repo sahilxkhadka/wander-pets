@@ -1,5 +1,5 @@
 // Clips as rows of pictures, to see whether a dog looks right.
-import { LIGHT, camera } from '@good-dog/engine/painter';
+import { LIGHT, camera } from '@wander-pets/engine/painter';
 import sharp from 'sharp';
 import { filmsOf, stripsOf } from './dogs.js';
 

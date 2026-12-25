@@ -1,4 +1,4 @@
-import { DOGS, assetUrl } from '@good-dog/react';
+import { DOGS, assetUrl } from '@wander-pets/react';
 import { MOST_DOGS } from '../hooks/useKennel.js';
 import { Icon } from './Icon.jsx';
 import css from './Kennel.module.css';

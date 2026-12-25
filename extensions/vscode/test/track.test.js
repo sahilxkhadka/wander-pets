@@ -54,7 +54,7 @@ async function find(shop, command, breakIt, { sub = '', shell = SHELLS[0] } = {}
     onStop() {},
   });
   expect(await remember(repo), 'the real folder stays as it is').toBe(bad);
-  const copies = readdirSync(COPIES).filter((name) => name.startsWith('good-dog-'));
+  const copies = readdirSync(COPIES).filter((name) => name.startsWith('wander-pets-'));
   expect(copies, 'the copy is gone').toEqual([]);
   const places = trail.pieces.map((p) => p.change.path + (p.hunk ? `:${p.hunk.after}` : ''));
   return { ...trail, places, files: (await between(repo, good, bad)).length };

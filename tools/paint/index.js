@@ -1,8 +1,8 @@
 // Paints the dogs, see HELP. README.md in this folder says more.
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { HOMES, PICTURES } from '@good-dog/engine';
-import { STRIPS } from '@good-dog/engine/painter';
+import { HOMES, PICTURES } from '@wander-pets/engine';
+import { STRIPS } from '@wander-pets/engine/painter';
 import { Crew } from './crew.js';
 import { ALL, FIVE } from './dogs.js';
 import { portrait } from './faces.js';

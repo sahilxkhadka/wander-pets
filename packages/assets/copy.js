@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npx good-dog-assets public/good-dog [--dogs rusty,bodhi] [--looks film,pixel]
+// npx wander-pets-assets public/wander-pets [--dogs rusty,bodhi] [--looks film,pixel]
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -7,7 +7,7 @@ import { DOGS, LOOKS, copyTo, folder } from './index.js';
 
 const HELP = `Copies the pictures and films of the dogs to where your server finds them.
 
-  good-dog-assets <folder> [--dogs ${DOGS.join(',')}] [--looks ${LOOKS.join(',')}]
+  wander-pets-assets <folder> [--dogs ${DOGS.join(',')}] [--looks ${LOOKS.join(',')}]
 
 Without --dogs and --looks you get everything, which is 45 MB.`;
 

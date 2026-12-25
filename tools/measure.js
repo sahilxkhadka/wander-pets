@@ -91,8 +91,8 @@ await worker.evaluate(() =>
   chrome.windows.create({ url: 'panel.html', type: 'popup', width: 380, height: 820 }),
 );
 const page = await opened;
-await page.locator('.gd-stage[data-look]').waitFor();
-await page.waitForFunction(() => !document.querySelector('.good-dog > img'));
+await page.locator('.wander-stage[data-look]').waitFor();
+await page.waitForFunction(() => !document.querySelector('.wander-pets > img'));
 console.log(`The ${look} dog was there after ${Math.round(performance.now() - start)} ms.`);
 await wait(5000);
 

@@ -1,5 +1,5 @@
 .scene {
-  --gd-foot: 56px; /* so much of the scene is behind the buttons */
+  --wander-foot: 56px; /* so much of the scene is behind the buttons */
   background: var(--raise);
 }
 .scene button {
@@ -128,7 +128,7 @@
 }
 @media (min-width: 780px) {
   .scene {
-    --gd-foot: 102px;
+    --wander-foot: 102px;
     grid-row: 1 / -1;
   }
   .header h1 {

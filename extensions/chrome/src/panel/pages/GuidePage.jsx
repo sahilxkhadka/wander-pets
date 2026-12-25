@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { breathAt } from '@good-dog/engine';
+import { breathAt } from '@wander-pets/engine';
 import { GUIDES, lengthOfGuide, stepAt } from '../../guides.js';
 import { nameOf } from '../../words.js';
 import { Page } from '../parts/Page.jsx';

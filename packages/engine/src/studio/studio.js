@@ -7,7 +7,7 @@ import { canRecord } from './record.js';
 
 const MOST = 3; // workers at most, and never more than half of what the computer has
 const OFTEN = 500; // milliseconds between two pieces of news
-const ONE = 'good-dog-paint'; // the name of the lock: one window paints at a time
+const ONE = 'wander-pets-paint'; // the name of the lock: one window paints at a time
 const ALL = Object.values(PICTURES).reduce((sum, pictures) => sum + pictures, 0);
 
 /** One worker. It does one thing at a time. */
@@ -59,7 +59,7 @@ export class Studio {
     this.films = films;
     this.#run(dog).catch((error) => {
       if (this.#end.signal.aborted) return;
-      console.error('Good Dog: painting', error);
+      console.error('Wander Pets: painting', error);
       this.stop();
       failed(error);
     });

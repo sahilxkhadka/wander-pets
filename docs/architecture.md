@@ -6,7 +6,7 @@ One repository, npm workspaces, plain JavaScript with React where there is somet
 flowchart TD
   assets["packages/assets<br>films, pixels, places"]
   engine["packages/engine<br>the dogs, without a framework"]
-  react["packages/react<br>GoodDog, DogEditor"]
+  react["packages/react<br>WanderPet, DogEditor"]
   web["apps/web"]
   chrome["extensions/chrome"]
   vscode["extensions/vscode"]
@@ -46,7 +46,7 @@ Everything about the dogs that has nothing to do with React.
 
 **`scenery.js`** holds the place behind the dog and the camera. **`shelf.js`** keeps what was painted of home-made dogs in IndexedDB. **`assets.js`** knows where the films are on the server.
 
-### What happens when you write `<GoodDog dog="rusty" />`
+### What happens when you write `<WanderPet dog="rusty" />`
 
 1. The component makes a `DogStage` in its `<div>` and calls `show('rusty')`.
 2. The stage asks whether this browser can play films with a see-through background, and whether the computer is weak. That decides between `film` and `pixel`.
@@ -64,7 +64,7 @@ Everything about the dogs that has nothing to do with React.
 
 ## packages/react
 
-Two components and a hook around the engine, in four small files. `GoodDog.jsx` keeps the stage in step with the props; the dog itself never makes React render. In this repository the package is used as it is written, through the exports condition `source`. Other people get `dist/`, built by Vite, with `'use client'` on top.
+Two components and a hook around the engine, in four small files. `WanderPet.jsx` keeps the stage in step with the props; the dog itself never makes React render. In this repository the package is used as it is written, through the exports condition `source`. Other people get `dist/`, built by Vite, with `'use client'` on top.
 
 ## packages/assets
 
@@ -97,4 +97,4 @@ Its dogs are other pictures than those of the web page: seen from the side, walk
 | `e2e/`    | Playwright. The web app on computer and phone size, the Chrome extension as it is packed, the pages of VS Code |
 | Not here  | A real VS Code and real coding agents: they need a screen and accounts. We try them by hand before a release   |
 
-Tests find a stage as `document.querySelector('.gd-stage').stage` when the component gets the prop `test`.
+Tests find a stage as `document.querySelector('.wander-stage').stage` when the component gets the prop `test`.

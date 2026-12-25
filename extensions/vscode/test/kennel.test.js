@@ -2,7 +2,7 @@
 import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { startFrom } from '@good-dog/engine/own';
+import { startFrom } from '@wander-pets/engine/own';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Kennel, MOST } from '../src/kennel.ts';
 import { playground } from './lib.js';
@@ -54,7 +54,7 @@ let kennel;
 let state;
 const open = () => {
   const ctx = {
-    extensionPath: '/good-dog',
+    extensionPath: '/wander-pets',
     globalStorageUri: { fsPath: join(HERE, String(count)) },
     globalState: {
       get: (key, or) => state[key] ?? or,
@@ -194,7 +194,7 @@ describe('the painter', () => {
     await kennel.save(bruno);
     last().stderr.emit('data', Buffer.from('there is no room on the disk'));
     last().emit('exit', 1);
-    expect(warn).toHaveBeenCalledWith('Good Dog: Bruno could not be painted.', 'Try Again');
+    expect(warn).toHaveBeenCalledWith('Wander Pets: Bruno could not be painted.', 'Try Again');
     expect(log.mock.calls[0].join(' ')).toContain('there is no room on the disk');
     expect(kennel.painting).toMatchObject({ failed: true });
     kennel.look();

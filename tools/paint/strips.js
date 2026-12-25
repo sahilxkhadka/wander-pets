@@ -7,7 +7,15 @@
 // The build of the extension packs them, see extensions/vscode/tools/dogs.mjs.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { PUPPY, STRIPS, asText, fromText, lookOf, palette, unpack } from '@good-dog/engine/painter';
+import {
+  PUPPY,
+  STRIPS,
+  asText,
+  fromText,
+  lookOf,
+  palette,
+  unpack,
+} from '@wander-pets/engine/painter';
 import { isPuppy, stripsOf } from './dogs.js';
 import { parts, png, readJson, writeJson } from './files.js';
 

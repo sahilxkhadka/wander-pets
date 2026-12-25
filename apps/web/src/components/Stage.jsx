@@ -1,5 +1,5 @@
 import { useImperativeHandle, useRef, useState } from 'react';
-import { CUES, DOGS, GoodDog } from '@good-dog/react';
+import { CUES, DOGS, WanderPet } from '@wander-pets/react';
 import { useFlash } from '../hooks/useFlash.js';
 import { Icon } from './Icon.jsx';
 import css from './Stage.module.css';
@@ -44,13 +44,13 @@ export function Stage({ ref, dog, onReady, onPainting, ...rest }) {
   );
 
   return (
-    <GoodDog
+    <WanderPet
       ref={handle}
       className={css.stage}
       {...rest}
       dog={dog}
       label={`${name}. Click to pet.`}
-      test={window.goodDogTest}
+      test={window.wanderPetsTest}
       onBusy={setBusy}
       onPainting={(news) => {
         if (news?.state === 'done') tell(`${name} knows every trick now.`);
@@ -96,6 +96,6 @@ export function Stage({ ref, dog, onReady, onPainting, ...rest }) {
           <Icon name="camera" />
         </button>
       )}
-    </GoodDog>
+    </WanderPet>
   );
 }

@@ -71,7 +71,7 @@ export class Agents {
   }
   /** The logs are only read if somebody wants to know what is in them. */
   get curious(): boolean {
-    return this.looking || vscode.workspace.getConfiguration('goodDog').get('remember', true);
+    return this.looking || vscode.workspace.getConfiguration('wanderPets').get('remember', true);
   }
 
   // ---- who is there
@@ -250,7 +250,7 @@ export class Agents {
       await vscode.commands.executeCommand(panel.command);
     } else {
       vscode.window.setStatusBarMessage(
-        `Good Dog: ${x.title || x.who} does not run in a terminal of this window.`,
+        `Wander Pets: ${x.title || x.who} does not run in a terminal of this window.`,
         5000,
       );
     }

@@ -12,7 +12,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { deflateRaw } from 'node:zlib';
-import { PUPPY, Painter, STRIPS, Strips, asText, lookOf, palette } from '@good-dog/engine/painter';
+import {
+  PUPPY,
+  Painter,
+  STRIPS,
+  Strips,
+  asText,
+  lookOf,
+  palette,
+} from '@wander-pets/engine/painter';
 
 const HAIRS = 80000;
 const SILENT = 5 * 60_000; // milliseconds: a painter that has not finished anything for so long is gone

@@ -93,8 +93,8 @@ export function webm({ w, h, fps, frames }) {
     'Info',
     tag('TimestampScale', whole(1e6, 3)), // times are in milliseconds
     tag('Duration', real((frames.length * 1000) / fps)),
-    tag('MuxingApp', text('Good Dog')),
-    tag('WritingApp', text('Good Dog')),
+    tag('MuxingApp', text('Wander Pets')),
+    tag('WritingApp', text('Wander Pets')),
   );
   const tracks = tag(
     'Tracks',

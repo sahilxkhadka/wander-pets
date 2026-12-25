@@ -1,6 +1,6 @@
-# What Good Dog is made from
+# What Wander Pets is made from
 
-Good Dog is under the MIT License, see `LICENSE`. This is what comes from others. The five places are renders of scenes made for this project, and the sounds are made by the code itself.
+Wander Pets is under the MIT License, see `LICENSE`. This is what comes from others. The five places are renders of scenes made for this project, and the sounds are made by the code itself.
 
 ## The bodies of the dogs
 

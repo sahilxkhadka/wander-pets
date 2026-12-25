@@ -26,7 +26,7 @@ export class StillView {
     this.on = on;
     this.set = new Scenery(scene, 'still');
     this.cast = document.createElement('div');
-    this.cast.className = 'gd-reels';
+    this.cast.className = 'wander-reels';
     this.set.world.append(this.cast);
     this.set.resized = () => this.#lay();
   }
@@ -79,7 +79,7 @@ export class StillView {
       this.on.ready(dog);
     } catch (error) {
       if (turn !== this.#turn) return;
-      console.error('Good Dog:', error);
+      console.error('Wander Pets:', error);
       this.on.busy(null);
       this.on.fail('start');
     }
@@ -98,7 +98,7 @@ export class StillView {
     this.#lay();
     if (!old) return;
     // both together are always as solid as one of them
-    this.cast.classList.add('gd-mix');
+    this.cast.classList.add('wander-mix');
     const how = { duration: FADE, fill: 'both' };
     const fades = [
       canvas.animate([{ opacity: 0 }, { opacity: 1 }], how),
@@ -107,7 +107,7 @@ export class StillView {
     const end = () => {
       old.canvas.remove();
       for (const fade of fades) fade.cancel();
-      if (this.cast.childElementCount < 2) this.cast.classList.remove('gd-mix');
+      if (this.cast.childElementCount < 2) this.cast.classList.remove('wander-mix');
     };
     setTimeout(end, FADE);
   }

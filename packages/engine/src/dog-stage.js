@@ -30,7 +30,7 @@ const LOAD = {
     const { DogView } = await import('./looks/live.js');
     return () => {
       const canvas = document.createElement('canvas');
-      canvas.className = 'gd-live';
+      canvas.className = 'wander-live';
       box.append(canvas);
       try {
         return new DogView(canvas, on, options);
@@ -106,7 +106,7 @@ export class DogStage {
       fail: nothing,
       ...on,
     };
-    box.classList.add('gd-stage');
+    box.classList.add('wander-stage');
     if (test) box.stage = this;
     this.#watch = new IntersectionObserver(([entry]) => {
       this.#seen = entry.isIntersecting;
@@ -163,7 +163,7 @@ export class DogStage {
     const job = ++this.#job;
     const dog = known(wish); // a copy: an editor goes on changing its dog while this one is being made
     if (!dog) {
-      console.error('Good Dog: there is no such dog:', wish);
+      console.error('Wander Pets: there is no such dog:', wish);
       return void this.on.fail('dog');
     }
     const look = await this.#pick(dog, draft);
@@ -178,7 +178,7 @@ export class DogStage {
           test: this.test,
         });
       } catch (error) {
-        console.error('Good Dog:', error);
+        console.error('Wander Pets:', error);
         return this.#instead(look, wanted);
       }
       if (job !== this.#job) return;
@@ -187,8 +187,8 @@ export class DogStage {
       try {
         this.view = make();
       } catch (error) {
-        console.warn(`Good Dog: no ${look} dog here.`, error.message);
-        this.box.querySelectorAll('.gd-pixels, .gd-set').forEach((e) => e.remove());
+        console.warn(`Wander Pets: no ${look} dog here.`, error.message);
+        this.box.querySelectorAll('.wander-pixels, .wander-set').forEach((e) => e.remove());
         return this.#instead(look, wanted);
       }
       this.view.feel(this.mood);
@@ -386,8 +386,8 @@ export class DogStage {
     this.#news?.close();
     this.#watch.disconnect();
     this.#takeDown(false);
-    this.box.querySelectorAll('.gd-curtain').forEach((e) => e.remove());
-    this.box.classList.remove('gd-stage');
+    this.box.querySelectorAll('.wander-curtain').forEach((e) => e.remove());
+    this.box.classList.remove('wander-stage');
     delete this.box.dataset.look;
   }
 }

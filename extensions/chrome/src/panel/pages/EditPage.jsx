@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { DogEditor, clean } from '@good-dog/react';
+import { DogEditor, clean } from '@wander-pets/react';
 import { useSure } from '../hooks/useSure.js';
 import { newDogId } from '../new-dog-id.js';
 import { RoundButton } from '../parts/Icon.jsx';

@@ -11,16 +11,16 @@ const TYPES = {
 };
 
 /**
- * @param {{ to?: string, dogs?: string[], looks?: string[] }} [options] to: the folder on the server, good-dog unless told
+ * @param {{ to?: string, dogs?: string[], looks?: string[] }} [options] to: the folder on the server, wander-pets unless told
  *   otherwise ('' for the root); dogs and looks: only these
  * @returns {import('vite').Plugin}
  */
-export function goodDog({ to = 'good-dog', ...choice } = {}) {
+export function wanderPets({ to = 'wander-pets', ...choice } = {}) {
   let config;
   return {
-    name: 'good-dog',
+    name: 'wander-pets',
     config: () => ({
-      optimizeDeps: { exclude: ['@good-dog/engine', '@good-dog/react'] }, // its workers have to stay files of their own
+      optimizeDeps: { exclude: ['@wander-pets/engine', '@wander-pets/react'] }, // its workers have to stay files of their own
       worker: { format: 'es' },
     }),
     configResolved(resolved) {

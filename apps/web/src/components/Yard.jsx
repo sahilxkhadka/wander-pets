@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { startFrom } from '@good-dog/react';
+import { startFrom } from '@wander-pets/react';
 import { EditorPanel } from './EditorPanel.jsx';
 import { PlayPanel } from './PlayPanel.jsx';
 import { Stage } from './Stage.jsx';
@@ -12,7 +12,7 @@ export function Yard({ kennel, look, setLook, draft, setDraft }) {
   const stage = useRef(null);
   const [trick, setTrick] = useState(null);
   const [painting, setPainting] = useState(null); // how far a home-made dog is
-  const [paint, setPaint] = useStored('good-dog-paint', (stored) =>
+  const [paint, setPaint] = useStored('wander-pets-paint', (stored) =>
     stored === 'later' ? 'later' : 'auto',
   );
 
