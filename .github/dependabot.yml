@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # one pull request for all small steps, so that nobody drowns in them
+      small:
+        update-types: [minor, patch]
+    ignore:
+      # the live dogs reach deep into three.js, so a new version needs somebody who looks at them
+      - dependency-name: three
+      # the types say which VS Code is the oldest that works
+      - dependency-name: '@types/vscode'
+      - dependency-name: '@types/node'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

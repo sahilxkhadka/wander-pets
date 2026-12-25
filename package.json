@@ -1,0 +1,53 @@
+{
+  "name": "good-dog-monorepo",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Five lifelike dogs for React, Chrome and VS Code.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "extensions/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @good-dog/web",
+    "build": "npm run build --workspaces --if-present",
+    "package": "npm run package --workspaces --if-present",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "check": "npm run check --workspaces --if-present",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write .",
+    "paint": "node tools/paint",
+    "measure": "node tools/measure.js",
+    "bump": "node tools/bump.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}

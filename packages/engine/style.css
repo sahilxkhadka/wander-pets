@@ -1,0 +1,54 @@
+/* What the looks of a dog need. Every class begins with gd-, so that nothing else on the page is touched.
+   If buttons cover the lower part of the scene, say how high they are with --gd-foot: a lying dog is then shown higher. */
+.gd-stage {
+  position: relative;
+  overflow: hidden;
+  contain: layout paint;
+}
+.gd-stage > .gd-set,
+.gd-stage > .gd-live,
+.gd-stage > .gd-curtain,
+.gd-stage .gd-cast {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gd-stage > .gd-curtain {
+  pointer-events: none;
+}
+.gd-stage > .gd-live {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.gd-stage > .gd-live:active {
+  cursor: grabbing;
+}
+.gd-stage > .gd-pixels,
+.gd-stage .gd-world,
+.gd-stage .gd-reels {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.gd-stage .gd-travels {
+  will-change: transform; /* only while the camera goes along with the dog */
+}
+.gd-stage .gd-back {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.gd-stage .gd-reels > * {
+  position: absolute;
+  max-width: none;
+}
+.gd-stage .gd-mix {
+  isolation: isolate; /* only while one picture fades into the next */
+}
+.gd-stage .gd-mix > * {
+  mix-blend-mode: plus-lighter;
+}

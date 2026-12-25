@@ -1,0 +1,40 @@
+/* Colours that go with each place. Set data-place="snow" on an element, and use them there and inside of it. */
+[data-place] {
+  --gd-ink: #fbf6ec;
+  --gd-chosen: #1f1810; /* words on ink or on the accent */
+}
+[data-place='snow'] {
+  --gd-bg: #1b2532;
+  --gd-raise: #28354a;
+  --gd-edge: #3d4d66;
+  --gd-soft: #b9c4d3;
+  --gd-accent: #ffcd85;
+}
+[data-place='meadow'] {
+  --gd-bg: #1c2716;
+  --gd-raise: #2a3821;
+  --gd-edge: #435535;
+  --gd-soft: #bccaae;
+  --gd-accent: #ffd569;
+}
+[data-place='woods'] {
+  --gd-bg: #2a1a11;
+  --gd-raise: #3b271a;
+  --gd-edge: #5b4130;
+  --gd-soft: #d6bfab;
+  --gd-accent: #ffb066;
+}
+[data-place='room'] {
+  --gd-bg: #1d2a28;
+  --gd-raise: #2a3b38;
+  --gd-edge: #435a55;
+  --gd-soft: #b6cac4;
+  --gd-accent: #f6c987;
+}
+[data-place='beach'] {
+  --gd-bg: #232738;
+  --gd-raise: #32374d;
+  --gd-edge: #4b526d;
+  --gd-soft: #c1c6d9;
+  --gd-accent: #ffc197;
+}

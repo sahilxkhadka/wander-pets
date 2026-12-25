@@ -1,0 +1,20 @@
+[0m[1mbun test [0m[2mv1.4.5 (a7733435c)[0m
+[0m
+test/v3.test.js:
+[0m[1m1 |[0m [0m[35mimport[0m { test, expect } [0m[35mfrom[0m [0m[32m'bun:test'[0m[0m[2m;[0m
+[0m[1m2 |[0m [0m[35mimport[0m { total } [0m[35mfrom[0m [0m[32m'../src/cart'[0m[0m[2m;[0m
+[0m[1m3 |[0m test([0m[32m'counts the quantity'[0m, () => {
+[0m[1m4 |[0m   expect(total([{ price: [0m[33m2[0m, n: [0m[33m3[0m }]))[0m[3m[1m.toBe[0m([0m[33m6[0m)[0m[2m;[0m
+                                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [32m6[0m
+Received: [31m2[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/home/me/shop/[0m[36mtest/v3.test.js[0m[2m:[0m[33m4[0m[2m:[33m39[0m[2m)[0m
+[0m[31m✗[0m[0m[1m counts the quantity[0m [0m[2m[7.05ms[0m[2m][0m
+
+ 0 pass[0m
+[0m[31m 1 fail[0m
+ 1 expect() calls
+Ran 1 test across 1 file. [0m[2m[[1m81.00ms[0m[2m][0m

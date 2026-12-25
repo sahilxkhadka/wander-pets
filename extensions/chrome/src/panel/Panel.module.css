@@ -1,0 +1,29 @@
+.panel {
+  display: grid;
+  grid-template: minmax(200px, 1fr) minmax(0, clamp(296px, 47vh, 440px)) auto / minmax(0, 1fr);
+  min-width: 280px;
+  height: 100%;
+}
+.sheet {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  background: var(--bg);
+  transition: background-color 0.5s ease;
+}
+/* Opened in a tab: the dog gets the room, and the sheet stands beside it. */
+@media (min-width: 780px) {
+  .panel {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 400px;
+  }
+}
+@media (max-height: 520px) {
+  .panel {
+    grid-template-rows: minmax(120px, 1fr) minmax(0, 250px) auto;
+  }
+}
+@media (max-height: 520px) and (min-width: 780px) {
+  .panel {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}

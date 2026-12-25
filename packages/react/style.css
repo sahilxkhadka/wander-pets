@@ -1,0 +1,116 @@
+@import '@good-dog/engine/style.css';
+
+.good-dog {
+  position: relative;
+  overflow: hidden;
+}
+.good-dog > .gd-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* The editor for home-made dogs. It is dark on light, or light on dark where the page says `color-scheme: dark`. Its
+   colours can also be set from outside, one by one or with places.css. */
+.gd-editor {
+  --ink: var(--gd-ink, CanvasText);
+  --chosen: var(--gd-chosen, Canvas);
+  --raise: var(--gd-raise, color-mix(in srgb, CanvasText 9%, Canvas));
+  --soft: var(--gd-soft, color-mix(in srgb, CanvasText 65%, Canvas));
+  --accent: var(--gd-accent, auto);
+  display: grid;
+  gap: 16px;
+  color: var(--ink);
+}
+.gd-editor * {
+  box-sizing: border-box;
+}
+.gd-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gd-choice > legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 700;
+}
+.gd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gd-chips label {
+  position: relative;
+  cursor: pointer;
+}
+.gd-chips input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gd-chips label > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 18px;
+  background: var(--raise);
+  font-weight: 600;
+}
+.gd-chips label:hover > span {
+  filter: brightness(1.18);
+}
+.gd-chips input:checked + span {
+  background: var(--ink);
+  color: var(--chosen);
+  filter: none;
+}
+.gd-chips input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.gd-chips span i {
+  width: 15px;
+  height: 15px;
+  margin-left: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+}
+.gd-chips span img {
+  width: 34px;
+  height: 34px;
+  margin: -4px 0 -4px -9px;
+  border-radius: 50%;
+}
+.gd-sliders {
+  display: grid;
+  gap: 12px;
+}
+.gd-slider {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.gd-slider input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.gd-slider small {
+  display: flex;
+  justify-content: space-between;
+  color: var(--soft);
+  font-size: 0.93em;
+  line-height: 1.1;
+}

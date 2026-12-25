@@ -1,0 +1,242 @@
+html {
+  height: 100%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-foreground);
+  font: var(--vscode-font-size) / 1.45 var(--vscode-font-family);
+}
+#scene {
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+#scene:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+#dog {
+  display: block;
+  image-rendering: pixelated;
+}
+#scene[hidden] {
+  display: none;
+}
+#news {
+  padding: 10px 12px 14px;
+}
+#news b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#news b[role='link'] {
+  color: var(--vscode-textLink-foreground);
+  cursor: pointer;
+}
+#news b[role='link']:hover {
+  text-decoration: underline;
+}
+#news b:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+#news p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+#more {
+  color: var(--vscode-descriptionForeground);
+}
+#news p:empty,
+#news b:empty {
+  display: none;
+}
+#acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+#acts:not(:has(button:not([hidden]))) {
+  display: none;
+}
+#acts button {
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+#acts button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+#acts button.quiet {
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+}
+#acts button.quiet:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+#acts button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+/* as large as in the other themes, with its border */
+body.vscode-high-contrast #acts button,
+body.vscode-high-contrast-light #acts button {
+  padding: 3px 9px;
+  border: 1px solid var(--vscode-contrastBorder);
+}
+
+/* In a low view: the first line with one button, and as many more lines as there is room for. */
+#news.low {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 4px 12px 5px;
+}
+#news.low b,
+#news.low p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#news.low b {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 21px;
+}
+#news.low p {
+  order: 2;
+  flex: 1 0 100%;
+}
+#news.low #acts {
+  flex: none;
+  margin: 0;
+}
+#news.low #acts button {
+  padding: 1px 8px;
+}
+body.vscode-high-contrast #news.low #acts button,
+body.vscode-high-contrast-light #news.low #acts button {
+  padding: 0 7px;
+} /* as high as the others, with its border */
+#news.low #acts button:not([data-c='track']) {
+  display: none;
+}
+#news.low[data-rows='1'] b:not(:empty) ~ p,
+#news.low[data-rows='2'] b:not(:empty) ~ #more {
+  display: none;
+}
+#news.low b:empty ~ #text {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#news.low[data-rows='1'] b:empty ~ #text {
+  -webkit-line-clamp: 1;
+}
+
+/* What the agents do: one line for each. A single one has as many lines as there is room for. */
+#aloud {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#pack {
+  padding: 10px 12px 0;
+  line-height: 21px;
+}
+#pack:empty {
+  display: none;
+}
+#pack span {
+  color: var(--vscode-descriptionForeground);
+}
+#pack b {
+  font-weight: 600;
+  margin-right: 5px;
+}
+#pack.many div {
+  display: flex;
+}
+#pack.many b,
+#pack.many span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pack.many b {
+  flex: 0 1 auto;
+  min-width: 40%;
+  max-width: max-content;
+}
+#pack.many span {
+  flex: 0 10 auto;
+  max-width: 60%;
+}
+#pack div {
+  cursor: pointer;
+}
+#pack div:hover b {
+  text-decoration: underline;
+}
+#pack div:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+/* the colours for the names of files with warnings and errors, which can be read on every side bar */
+#pack .ask b {
+  color: var(--vscode-list-warningForeground, var(--vscode-editorWarning-foreground));
+}
+#pack .sorry b {
+  color: var(--vscode-list-errorForeground, var(--vscode-editorError-foreground));
+}
+body.pack #news[data-is='quiet'],
+body.pack #news[data-is='running'],
+body.pack #news.low {
+  display: none;
+} /* the agents say more */
+#pack:has(~ .low) {
+  padding: 4px 12px 5px;
+}
+#pack:not(.many):has(~ .low) div {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+#pack:not(.many):has(~ .low[data-rows='2']) div {
+  -webkit-line-clamp: 2;
+}
+#pack:not(.many):has(~ .low[data-rows='1']) div {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#pack.many:has(~ .low[data-rows='1']) div:nth-child(n + 2),
+#pack.many:has(~ .low[data-rows='2']) div:nth-child(n + 3),
+#pack.many:has(~ .low[data-rows='3']) div:nth-child(n + 4) {
+  display: none;
+}
+@media (max-width: 400px) {
+  /* two lines for each where the view is narrow and high */
+  #pack.many:not(:has(~ .low)) div {
+    display: block;
+    margin-bottom: 5px;
+    line-height: 18px;
+  }
+  #pack.many:not(:has(~ .low)) b,
+  #pack.many:not(:has(~ .low)) span {
+    display: block;
+    max-width: 100%;
+  }
+}

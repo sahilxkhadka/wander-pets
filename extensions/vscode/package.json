@@ -1,0 +1,332 @@
+{
+  "name": "good-dog",
+  "displayName": "Good Dog: Find What Broke",
+  "description": "A pixel dog that acts out what Claude Code is doing, calls you when it needs you, and tracks down the change that broke your tests. One key takes you to the line.",
+  "version": "1.4.0",
+  "publisher": "good-dog",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahilxkhadka/good-dog.git",
+    "directory": "extensions/vscode"
+  },
+  "homepage": "https://github.com/sahilxkhadka/good-dog/tree/main/extensions/vscode#readme",
+  "bugs": "https://github.com/sahilxkhadka/good-dog/issues",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1f2a29",
+    "theme": "dark"
+  },
+  "categories": [
+    "Testing",
+    "Debuggers",
+    "Other"
+  ],
+  "keywords": [
+    "claude code",
+    "claude",
+    "codex",
+    "gemini cli",
+    "ai agent",
+    "coding agent",
+    "test",
+    "failing test",
+    "error",
+    "terminal",
+    "regression",
+    "bisect",
+    "undo",
+    "git",
+    "debug",
+    "ai",
+    "pet",
+    "pets",
+    "pixel art",
+    "dog"
+  ],
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "main": "./dist/main.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The dog still takes you to the line that broke. It remembers your code and tracks changes only in folders you trust, because that uses git and runs your commands.",
+      "restrictedConfigurations": [
+        "goodDog.remember"
+      ]
+    }
+  },
+  "contributes": {
+    "icons": {
+      "good-dog": {
+        "description": "A dog",
+        "default": {
+          "fontPath": "media/good-dog.woff",
+          "fontCharacter": "\\e001"
+        }
+      },
+      "good-dog-alert": {
+        "description": "A dog with its ears up",
+        "default": {
+          "fontPath": "media/good-dog.woff",
+          "fontCharacter": "\\e002"
+        }
+      },
+      "good-dog-track": {
+        "description": "A paw print",
+        "default": {
+          "fontPath": "media/good-dog.woff",
+          "fontCharacter": "\\e003"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "goodDog.fetch",
+        "category": "Good Dog",
+        "title": "Take Me to What Broke",
+        "icon": "$(good-dog)"
+      },
+      {
+        "command": "goodDog.changed",
+        "category": "Good Dog",
+        "title": "What Changed Since It Last Worked"
+      },
+      {
+        "command": "goodDog.track",
+        "category": "Good Dog",
+        "title": "Track Down the Change That Broke It"
+      },
+      {
+        "command": "goodDog.takeBack",
+        "category": "Good Dog",
+        "title": "Take Files Back to When It Worked"
+      },
+      {
+        "command": "goodDog.undoTakeBack",
+        "category": "Good Dog",
+        "title": "Undo Taking Files Back"
+      },
+      {
+        "command": "goodDog.back",
+        "category": "Good Dog",
+        "title": "Where Was I?"
+      },
+      {
+        "command": "goodDog.note",
+        "category": "Good Dog",
+        "title": "Leave a Note for Next Time"
+      },
+      {
+        "command": "goodDog.remember",
+        "category": "Good Dog",
+        "title": "Remember the Code as It Is Now"
+      },
+      {
+        "command": "goodDog.neverMind",
+        "category": "Good Dog",
+        "title": "Never Mind"
+      },
+      {
+        "command": "goodDog.toAgent",
+        "category": "Good Dog",
+        "title": "Go to the Agent That Needs You"
+      },
+      {
+        "command": "goodDog.anotherDog",
+        "category": "Good Dog",
+        "title": "Another Dog",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "goodDog.anotherLook",
+        "category": "Good Dog",
+        "title": "Another Look",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "goodDog.makeDog",
+        "category": "Good Dog",
+        "title": "Make Your Own Dog",
+        "icon": "$(paintcan)"
+      },
+      {
+        "command": "goodDog.menu",
+        "category": "Good Dog",
+        "title": "Show Everything the Dog Can Do"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "goodDog.anotherDog",
+          "when": "view == goodDog.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "goodDog.anotherLook",
+          "when": "view == goodDog.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "goodDog.makeDog",
+          "when": "view == goodDog.view",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "goodDog.fetch",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+alt+j"
+      }
+    ],
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "goodDog.fetch"
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "goodDog.view",
+          "name": "Good Dog",
+          "visibility": "collapsed",
+          "icon": "media/dog.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Good Dog",
+      "properties": {
+        "goodDog.dog": {
+          "type": "string",
+          "default": "bodhi",
+          "enum": [
+            "bodhi",
+            "shadow",
+            "rusty",
+            "tiger",
+            "toffee",
+            "own"
+          ],
+          "enumDescriptions": [
+            "Tan and white, curled tail",
+            "Black and tan, fluffy",
+            "Red-brown with a white blaze",
+            "Brindle",
+            "Fawn with a white chest",
+            "The dog you made: see the command \"Good Dog: Make Your Own Dog\""
+          ],
+          "description": "Which dog lives in the side bar.",
+          "order": 1
+        },
+        "goodDog.look": {
+          "type": "string",
+          "default": "pixels",
+          "enum": [
+            "pixels",
+            "large",
+            "dots",
+            "code"
+          ],
+          "enumItemLabels": [
+            "Pixels",
+            "Large pixels",
+            "Dots",
+            "Code"
+          ],
+          "enumDescriptions": [
+            "Small pixels, in the dog's own colours",
+            "Larger pixels, like in an old game",
+            "Dots in the text colour of the theme",
+            "Letters in the font and the colours of the editor"
+          ],
+          "description": "How the dog is drawn.",
+          "order": 2
+        },
+        "goodDog.name": {
+          "type": "string",
+          "default": "",
+          "description": "Call the dog by another name.",
+          "order": 3
+        },
+        "goodDog.motion": {
+          "type": "string",
+          "default": "calm",
+          "enum": [
+            "calm",
+            "lively",
+            "still"
+          ],
+          "enumItemLabels": [
+            "Calm",
+            "Lively",
+            "Still"
+          ],
+          "enumDescriptions": [
+            "Moves for a few seconds when something new happens, then holds still",
+            "Performs at every new step of an agent. Takes more of the processor",
+            "Nothing moves by itself: the picture only changes with the news"
+          ],
+          "description": "How much the dog may move.",
+          "order": 4
+        },
+        "goodDog.followAgents": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Follow Claude Code, Codex, Gemini and other coding agents that work in this project: the dog acts out what they do, and the status bar says when one of them needs you. For Claude Code the dog reads the state and the log of its sessions in `~/.claude` on this computer. Nothing of it is sent anywhere.",
+          "order": 5
+        },
+        "goodDog.remember": {
+          "type": "boolean",
+          "default": true,
+          "description": "Remember the code whenever a test, build or other check passes in the terminal. Only on this computer, and without touching your git repository.",
+          "order": 6
+        },
+        "goodDog.showMessageInEditor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show what went wrong next to the line when the dog takes you there.",
+          "order": 7
+        },
+        "goodDog.welcomeBackAfter": {
+          "type": "number",
+          "default": 45,
+          "minimum": 0,
+          "description": "After how many minutes away the dog offers to show where you were. 0 turns it off.",
+          "order": 8
+        }
+      }
+    }
+  },
+  "scripts": {
+    "dev": "node tools/build.mjs --watch",
+    "build": "node tools/build.mjs",
+    "check": "tsc -p .",
+    "package": "npm run check && npm run build && node tools/vsix.mjs"
+  },
+  "devDependencies": {
+    "@good-dog/assets": "1.4.0",
+    "@good-dog/engine": "1.4.0",
+    "@good-dog/react": "1.4.0",
+    "@types/node": "^20",
+    "@types/vscode": "1.93.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

@@ -1,0 +1,68 @@
+# How to publish it
+
+This page is for whoever looks after the repository. Everything below needs an account of yours and is only done when you do it: nothing in this repository publishes by itself, except the web page once you have turned it on.
+
+## Before the first time
+
+- **Is the address right?** The repository is named in the readme, the web app and the extension for VS Code. If yours is another one:
+
+  ```sh
+  git grep -l sahilxkhadka/good-dog | xargs sed -i 's#sahilxkhadka/good-dog#you/your-name#g'
+  ```
+
+- **Make it public**, on GitHub under Settings, General, at the bottom. Look through the issues and the history once more before: what has been public stays known.
+- **Let people write in private:** Settings, Advanced Security, "Private vulnerability reporting". `SECURITY.md` and `CODE_OF_CONDUCT.md` lead there.
+- **Protect `main`** if others may push: Settings, Rules, and ask for the checks of CI.
+
+## A new version
+
+One version number counts for everything, because the page, the packages and both extensions are made of the same dogs.
+
+```sh
+npm run bump 1.5.0
+```
+
+Then write in `CHANGELOG.md` under `## 1.5.0` what people will notice, and what is new for VS Code also in `extensions/vscode/CHANGELOG.md`, which the Marketplace shows. Try both extensions by hand. Then:
+
+```sh
+git commit -am "Good Dog 1.5.0"
+git tag v1.5.0
+git push origin main v1.5.0
+```
+
+GitHub tests it, builds both extensions, and makes a release with them and the part of the changelog. The links "Download" on the web page lead to the newest release.
+
+## The web page
+
+Settings, Pages, Source: "GitHub Actions". From then on every push to `main` puts the page on `https://<you>.github.io/good-dog/`. The workflow does nothing until then.
+
+Any other server works, too: `npm run build -w @good-dog/web` makes `apps/web/dist`. If the page does not stand at the root of the server, say where: `BASE=/dogs/ npm run build -w @good-dog/web`. The server has to answer range requests for the films, and nearly all of them do.
+
+## npm
+
+Three packages belong together. You need an [npm](https://www.npmjs.com) account and, for the names that begin with `@good-dog/`, an organization called `good-dog` there. It is free for public packages.
+
+```sh
+npm login
+npm publish --access public -w packages/engine
+npm publish --access public -w packages/assets
+npm publish --access public -w packages/react
+```
+
+`packages/react` is built on the way. `npm publish --dry-run -w packages/react` shows before what would go up.
+
+## Chrome Web Store
+
+You need a [developer account](https://chrome.google.com/webstore/devconsole), which costs a small fee once.
+
+1. `npm run package` makes `extensions/chrome/good-dog-chrome-<version>.zip`.
+2. New item, and upload it. For a new version: Package, Upload new package.
+3. The answers to the questions about privacy: the extension collects nothing. What each permission is for is in [its readme](../extensions/chrome#what-it-may-do).
+
+## Marketplace of VS Code
+
+1. Make a publisher on [the Marketplace](https://marketplace.visualstudio.com/manage).
+2. Its ID goes into `publisher` in `extensions/vscode/package.json`, where `good-dog` is only a placeholder.
+3. `npm run package` makes `extensions/vscode/good-dog-vscode-<version>.vsix`. Upload it there by hand under "New extension", or with `npx vsce publish`.
+
+The pictures in its readme come from the repository, so they are only seen once it is public. [Open VSX](https://open-vsx.org) takes the same file, for editors that are made from VS Code.

@@ -1,0 +1,45 @@
+{
+  "name": "@good-dog/react",
+  "version": "1.4.0",
+  "description": "A lifelike dog for your React app: it wags, sits, spins, naps, and costs almost nothing.",
+  "keywords": [
+    "react",
+    "component",
+    "dog",
+    "pet",
+    "animation",
+    "pixel-art",
+    "three",
+    "webm"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "source": "./src/index.js",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./style.css",
+    "./places.css": "./places.css"
+  },
+  "types": "./types/index.d.ts",
+  "files": [
+    "dist",
+    "types",
+    "*.css"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@good-dog/engine": "1.4.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}

@@ -1,0 +1,20 @@
+name: An idea
+description: A new trick, a new dog, a new place, or anything else the dogs should do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should be there?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would it help you, or make you smile?
+  - type: checkboxes
+    id: hand
+    attributes:
+      label: Would you like to make it?
+      options:
+        - label: Yes, with a little help

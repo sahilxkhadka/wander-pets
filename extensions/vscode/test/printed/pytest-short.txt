@@ -1,0 +1,18 @@
+[31mF[0m[31mF[0m[31m                                                                                           [100%][0m
+============================================= FAILURES =============================================
+[31m[1m____________________________________________ test_total ____________________________________________[0m
+[1m[31mtests/test_cart.py[0m:5: in test_total
+    [0m[94massert[39;49;00m total([{[33m"[39;49;00m[33mprice[39;49;00m[33m"[39;49;00m: [94m2[39;49;00m, [33m"[39;49;00m[33mn[39;49;00m[33m"[39;49;00m: [94m3[39;49;00m}]) == [94m6[39;49;00m[90m[39;49;00m
+[1m[31mE   AssertionError: assert 2 == 6[0m
+[1m[31mE    +  where 2 = total([{'price': 2, 'n': 3}])[0m
+[31m[1m____________________________________________ test_first ____________________________________________[0m
+[1m[31mtests/test_cart.py[0m:9: in test_first
+    [0mfirst([])[90m[39;49;00m
+[1m[31mshop/cart.py[0m:6: in first
+    [0m[94mreturn[39;49;00m items[[94m0[39;49;00m][[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m].upper()[90m[39;49;00m
+           ^^^^^^^^[90m[39;49;00m
+[1m[31mE   IndexError: list index out of range[0m
+[36m[1m===================================== short test summary info ======================================[0m
+[31mFAILED[0m tests/test_cart.py::[1mtest_total[0m - AssertionError: assert 2 == 6
+[31mFAILED[0m tests/test_cart.py::[1mtest_first[0m - IndexError: list index out of range
+[31m[31m[1m2 failed[0m[31m in 0.03s[0m[0m

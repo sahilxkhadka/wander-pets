@@ -1,0 +1,29 @@
+.tabs {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 4px 6px 6px;
+  border-top: 1px solid var(--edge);
+  background: var(--bg);
+  transition: background-color 0.5s ease;
+}
+.tabs button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 50px;
+  padding: 5px 0 3px;
+  border-radius: 12px;
+  background: none;
+  color: var(--soft);
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tabs button:hover {
+  background: var(--raise);
+  filter: none;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--sun);
+  font-weight: 750;
+}

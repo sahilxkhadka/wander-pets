@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File [35m"/home/me/shop/main.py"[0m, line [35m2[0m, in [35m<module>[0m
+    print([31mfirst[0m[1;31m([])[0m)
+          [31m~~~~~[0m[1;31m^^^^[0m
+  File [35m"/home/me/shop/shop/cart.py"[0m, line [35m6[0m, in [35mfirst[0m
+    return [31mitems[0m[1;31m[0][0m["name"].upper()
+           [31m~~~~~[0m[1;31m^^^[0m
+[1;35mIndexError[0m: [35mlist index out of range[0m

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+*.vsix
+*.zip
+.env*
+.DS_Store
+Thumbs.db
+.idea/
+
+# npm run paint look
+look.png

@@ -1,0 +1,159 @@
+.scene {
+  --gd-foot: 56px; /* so much of the scene is behind the buttons */
+  background: var(--raise);
+}
+.scene button {
+  background: rgb(24 21 18 / 0.74);
+}
+.scene button:hover {
+  background: rgb(24 21 18 / 0.92);
+  filter: none;
+}
+
+/* Until the dog is there, and on computers that cannot show it moving. */
+.portrait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(168px, 44%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--edge);
+  transform: translate(-50%, -58%);
+}
+
+/* Darker behind the words and the buttons, and nothing over the dog. */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgb(14 14 16 / 0.46), transparent) top / 100% 28% no-repeat,
+    linear-gradient(transparent, rgb(14 14 16 / 0.5)) bottom / 100% 30% no-repeat;
+}
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 12px 0 16px;
+  pointer-events: none;
+}
+.header > div {
+  flex: 1;
+  min-width: 0;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
+}
+.header h1 {
+  overflow: hidden;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header p {
+  min-height: 1.25em;
+  line-height: 1.25;
+}
+.header button {
+  pointer-events: auto;
+}
+
+.cue {
+  position: absolute;
+  top: 60%;
+  right: 0;
+  left: 0;
+  padding: 0 14px;
+  font-size: 2.3rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-align: center;
+  text-shadow:
+    0 2px 3px rgb(0 0 0 / 0.35),
+    0 4px 22px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+.cue span {
+  display: block;
+  animation: call 1.5s both;
+}
+@keyframes call {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+    animation-timing-function: cubic-bezier(0.2, 1.7, 0.5, 1);
+  }
+  14%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+.busy {
+  position: absolute;
+  top: 73%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 11px;
+  border-radius: 24px;
+  background: rgb(20 18 16 / 0.8);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.busy i {
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgb(255 250 240 / 0.3);
+  border-top-color: var(--sun);
+  border-radius: 50%;
+  animation: turn 0.9s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (min-width: 780px) {
+  .scene {
+    --gd-foot: 102px;
+    grid-row: 1 / -1;
+  }
+  .header h1 {
+    font-size: 2.6rem;
+  }
+  .cue {
+    font-size: 4rem;
+  }
+}
+@media (max-height: 520px) {
+  .cue {
+    font-size: 1.7rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue span {
+    animation-name: show;
+  }
+  @keyframes show {
+    0%,
+    100% {
+      opacity: 1;
+    }
+  }
+  .busy i {
+    animation-duration: 3s;
+  }
+}

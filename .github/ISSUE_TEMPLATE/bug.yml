@@ -1,0 +1,40 @@
+name: Something is wrong
+description: The dog, the page or an extension does not do what it should
+labels: [bug]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is it?
+      options:
+        - Web app
+        - Chrome extension
+        - VS Code extension
+        - React package
+        - Painting commands
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A picture or a short video helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How can we see it, too?
+      placeholder: |
+        1. Open …
+        2. Press …
+  - type: input
+    id: which
+    attributes:
+      label: Which dog, in which look?
+      placeholder: Rusty in pixel art; or the share code of a home-made dog
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer and your browser or editor
+      placeholder: Windows 11, Chrome 145

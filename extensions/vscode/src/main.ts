@@ -1,0 +1,402 @@
+// The part that is always there. It is small on purpose: it registers a few listeners and then sleeps.
+// Everything that takes work is in work.js, which is loaded the first time a check runs or a command fails, and in
+// agent.js, which is loaded the first time Claude Code or another agent is at work here.
+import * as vscode from 'vscode';
+import * as fs from 'fs';
+import * as path from 'path';
+import type { Agents, Pal, Sign } from './agent';
+import { isSession, SESSIONS, stateOf, watch } from './claude';
+import {
+  agentOf,
+  Ear,
+  Run,
+  goThere,
+  isCheck,
+  isDeaf,
+  roundFailed,
+  roundOver,
+  wasStopped,
+} from './ear';
+import type { Work } from './work';
+
+/** A place the person was at. */
+export interface Place {
+  file: string;
+  line: number;
+  text: string;
+  at: number;
+  edited?: boolean;
+}
+export interface Kept {
+  places: Place[];
+  left: number;
+  note?: string;
+}
+
+/** A command that runs in a terminal. who: the agent it has started. tap: who hears what an agent shows. */
+export interface Shell {
+  terminal: vscode.Terminal;
+  command: string;
+  cwd: string;
+  started: number;
+  heard: Promise<void>;
+  ear: Ear;
+  who?: string;
+  tap?: (s: string) => void;
+}
+
+const COMMANDS = [
+  'fetch',
+  'changed',
+  'takeBack',
+  'undoTakeBack',
+  'track',
+  'back',
+  'note',
+  'menu',
+  'remember',
+  'neverMind',
+  'toAgent',
+  'anotherDog',
+  'anotherLook',
+  'makeDog',
+] as const;
+export type Command = (typeof COMMANDS)[number];
+
+export class Dog {
+  readonly bar = vscode.window.createStatusBarItem('goodDog', vscode.StatusBarAlignment.Left, -10);
+  private worker?: Work;
+  places: Place[];
+  note?: string;
+  /** When something was last saved. */
+  saved = 0;
+  private last?: vscode.TextEditor;
+  private left = 0;
+
+  constructor(readonly ctx: vscode.ExtensionContext) {
+    const kept = ctx.workspaceState.get<Kept>('trail');
+    this.places = kept?.places ?? [];
+    this.note = kept?.note;
+    this.bar.name = 'Good Dog';
+    this.quiet();
+    this.bar.show();
+    this.last = vscode.window.activeTextEditor;
+    if (kept?.places.length) this.returned(kept.left);
+  }
+
+  get work(): Work {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return (this.worker ??= new (require('./work.js') as typeof import('./work')).Work(this));
+  }
+  get awake(): boolean {
+    return !!this.worker;
+  }
+
+  /** Nothing is broken: the status bar says what the agents are doing, if there are any. */
+  quiet(): void {
+    const { sign, bar } = this;
+    const label = sign ? `Good Dog: ${sign.label}` : 'Good Dog: nothing is broken';
+    bar.text = sign ? `$(good-dog${sign.call ? '-alert' : ''}) ${sign.text}` : '$(good-dog)';
+    bar.tooltip = label;
+    bar.accessibilityInformation = { label };
+    bar.backgroundColor = sign?.call
+      ? new vscode.ThemeColor('statusBarItem.warningBackground')
+      : undefined;
+    bar.command = sign ? 'goodDog.toAgent' : 'goodDog.menu';
+  }
+
+  // ---- the agents
+  sign?: Sign;
+  private agency?: Agents;
+  private watcher?: { close(): void };
+  get agents(): Agents {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return (this.agency ??= new (require('./agent.js') as typeof import('./agent')).Agents(this));
+  }
+  get pals(): Pal[] {
+    return this.agency?.pals ?? [];
+  }
+  /** Claude Code keeps a small file for each of its sessions. The first one that belongs to this window wakes the part
+   * that follows it. */
+  follow(): void {
+    const on = vscode.workspace.getConfiguration('goodDog').get('followAgents', true);
+    if (!on) {
+      this.watcher?.close();
+      this.watcher = undefined;
+      this.agency?.stop();
+      this.agency = undefined;
+      return;
+    }
+    if (this.watcher) return;
+    try {
+      this.watcher = watch(SESSIONS, (f) => this.spot(f));
+    } catch {
+      return; // there is no Claude Code here, or not yet
+    }
+    fs.readdir(SESSIONS, (_, all) => all?.forEach((f) => this.spot(f)));
+  }
+  private spot(f?: string): void {
+    if (this.agency) {
+      this.agency.spot(f);
+    } else if (isSession(f)) {
+      void stateOf(f).then((s) => {
+        if (s && this.near(s.cwd)) this.agents.spot(f);
+      });
+    }
+  }
+  /** Is this one of the open folders, or in one? */
+  near(dir: string): boolean {
+    return (vscode.workspace.workspaceFolders ?? []).some(({ uri }) => {
+      let root = uri.fsPath;
+      try {
+        root = fs.realpathSync.native(root);
+      } catch {
+        /* as it is, then */
+      }
+      const rel = path.relative(root, dir);
+      return !/^\.\.(?:[\\/]|$)/.test(rel) && !path.isAbsolute(rel);
+    });
+  }
+  /** The view has been opened or closed. */
+  looked(on: boolean): void {
+    this.looking = on;
+    this.agency?.looked(on);
+  }
+  looking = false;
+  forget(): void {
+    this.watcher?.close();
+    this.agency?.stop();
+  }
+  /** Something about the agents is new. */
+  told(pals: Pal[], sign?: Sign): void {
+    const was = this.sign;
+    this.sign = sign;
+    this.worker?.pack(pals);
+    if (sign?.text === was?.text && sign?.label === was?.label) return;
+    if (this.worker) this.worker.refresh();
+    else if (sign?.call || this.bar.command !== 'goodDog.back') this.quiet();
+  }
+
+  // ---- what runs in the terminals
+  private runs = new Map<vscode.TerminalShellExecution, Shell>();
+  shells(): Shell[] {
+    return [...this.runs.values()];
+  }
+
+  started(terminal: vscode.Terminal, e: vscode.TerminalShellExecution): void {
+    const there = goThere(e.commandLine.value.trim(), this.folder(e));
+    const { command } = there;
+    const who = agentOf(command);
+    if (
+      !command ||
+      isDeaf(command) ||
+      (who && !vscode.workspace.getConfiguration('goodDog').get('followAgents', true))
+    ) {
+      return;
+    }
+    const run: Shell = {
+      ...there,
+      terminal,
+      who,
+      ear: new Ear(),
+      started: Date.now(),
+      heard: Promise.resolve(),
+    };
+    this.runs.set(e, run);
+    if (!who) {
+      this.worker?.running(command);
+    } else {
+      this.agents.opened(run);
+      if (!this.watcher) setTimeout(() => this.follow(), 3000);
+    }
+    run.heard = (async () => {
+      for await (const s of e.read()) {
+        if (run.who) {
+          run.tap?.(s);
+          continue;
+        }
+        const before = run.ear.tail();
+        run.ear.hear(s);
+        if (!roundOver(before, s)) continue;
+        const output = run.ear.take();
+        const from = run.started;
+        run.started = Date.now();
+        this.done({ ...there, started: from, code: roundFailed(output) ? 1 : 0, output });
+      }
+    })().catch(() => undefined);
+  }
+  async ended(e: vscode.TerminalShellExecution, code: number | undefined): Promise<void> {
+    const run = this.runs.get(e);
+    const whole = e.commandLine.value.trim();
+    this.runs.delete(e);
+    if (!run) return;
+    if (run.who) {
+      this.agency?.closed(run);
+      return;
+    }
+    this.over = { command: whole, at: Date.now() };
+    await Promise.race([run.heard, new Promise((ok) => setTimeout(ok, 1000))]);
+    if (code === undefined || wasStopped(code)) {
+      this.worker?.stopped();
+      return;
+    }
+    this.done({
+      command: run.command,
+      cwd: run.cwd,
+      started: run.started,
+      code,
+      output: run.ear.take(),
+      task: this.task.command === whole && this.task.at > Date.now() - 2500,
+    });
+  }
+  done(run: Run): void {
+    const learned = () =>
+      this.ctx.workspaceState.get<string[]>('learned', []).includes(run.command);
+    if (run.code !== 0) void this.work.failed(run);
+    else if (isCheck(run.command) || learned()) void this.work.worked(run);
+    else this.worker?.stopped();
+  }
+  /** A task runs in a terminal too. If that was heard, its output says more than the end of the task does. */
+  private over = { command: '', at: 0 };
+  private task = { command: '', at: 0 };
+  async taskOver(task: vscode.Task, code: number | undefined): Promise<void> {
+    if (code === undefined || wasStopped(code)) return;
+    const { command, cwd } = commandOf(task);
+    const there = goThere(command, cwd);
+    const check = isCheck(there.command) || isCheck(task.name) || !!task.group;
+    if (!code && !check) return;
+    this.task = { command, at: Date.now() };
+    const heard = () => this.over.at > Date.now() - 1500 && this.over.command === command;
+    for (let i = 0; i < 5 && !heard(); i++) await new Promise((ok) => setTimeout(ok, 100));
+    if (heard() && (code || isCheck(there.command))) return;
+    const run: Run = { ...there, started: Date.now(), code, output: '', task: true };
+    if (code) void this.work.failed(run);
+    else void this.work.worked(run);
+  }
+  private folder(e: vscode.TerminalShellExecution): string {
+    return e.cwd?.scheme === 'file' || e.cwd?.scheme === 'vscode-remote'
+      ? e.cwd.fsPath
+      : (vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '');
+  }
+
+  // ---- where the person was. Nothing listens to typing: the place is read when it is left or saved.
+  went(to: vscode.TextEditor | undefined): void {
+    if (this.last) this.mark(this.last);
+    this.last = to;
+  }
+  stored(doc: vscode.TextDocument): void {
+    this.saved = Date.now();
+    this.worker?.stored(doc);
+    const e = vscode.window.activeTextEditor;
+    if (e?.document === doc) this.mark(e, true);
+  }
+  private mark(e: vscode.TextEditor, edited = false): void {
+    const doc = e.document;
+    if (doc.uri.scheme !== 'file' && doc.uri.scheme !== 'vscode-remote') return;
+    const line = Math.min(e.selection.active.line, Math.max(doc.lineCount - 1, 0));
+    const file = doc.uri.fsPath;
+    const near = this.places.findIndex((p) => p.file === file && Math.abs(p.line - line) < 12);
+    const old = near >= 0 ? this.places.splice(near, 1)[0] : undefined;
+    this.places.unshift({
+      file,
+      line,
+      text: doc.isClosed ? (old?.text ?? '') : doc.lineAt(line).text.trim().slice(0, 100),
+      at: Date.now(),
+      edited: edited || old?.edited,
+    });
+    this.places.length = Math.min(this.places.length, 12);
+  }
+  keep(): Thenable<void> {
+    const e = vscode.window.activeTextEditor;
+    if (e) this.mark(e);
+    return this.ctx.workspaceState.update('trail', {
+      places: this.places,
+      left: Date.now(),
+      note: this.note,
+    } satisfies Kept);
+  }
+  focus(on: boolean): void {
+    this.agency?.focus(on);
+    this.worker?.there(on);
+    if (!on) {
+      this.left = Date.now();
+      void this.keep();
+    } else if (this.left) {
+      this.returned(this.left);
+      this.left = 0;
+    }
+  }
+  private returned(left: number): void {
+    const limit = vscode.workspace.getConfiguration('goodDog').get<number>('welcomeBackAfter', 45);
+    if (
+      !limit ||
+      Date.now() - left < limit * 60000 ||
+      !this.places.length ||
+      this.bar.backgroundColor
+    ) {
+      return;
+    }
+    this.bar.text = this.note ? '$(good-dog) You left a note' : '$(good-dog) Where was I?';
+    this.bar.tooltip = 'Good Dog: shows where you were before the break';
+    this.bar.accessibilityInformation = { label: 'Good Dog: where was I?' };
+    this.bar.command = 'goodDog.back';
+  }
+}
+
+/** What a task runs, and where. */
+function commandOf(task: vscode.Task): { command: string; cwd: string } {
+  const x = task.execution;
+  const word = (a: string | vscode.ShellQuotedString) => {
+    if (typeof a === 'string') return a;
+    return /\s/.test(a.value) ? JSON.stringify(a.value) : a.value;
+  };
+  const line = (...words: (string | vscode.ShellQuotedString | undefined)[]) =>
+    words
+      .filter((a) => a !== undefined)
+      .map(word)
+      .join(' ');
+  const inShell = x instanceof vscode.ShellExecution;
+  const alone = x instanceof vscode.ProcessExecution;
+  let command = task.name;
+  if (inShell) command = x.commandLine ?? line(x.command, ...(x.args ?? []));
+  else if (alone) command = line(x.process, ...x.args);
+  const scope =
+    typeof task.scope === 'object' ? task.scope : vscode.workspace.workspaceFolders?.[0];
+  const folder = scope?.uri.fsPath ?? '';
+  const cwd = (inShell || alone ? x.options?.cwd : undefined) ?? '';
+  return {
+    command: command.trim(),
+    cwd: path.resolve(folder, cwd.replace(/\$\{workspaceFolder\}/g, folder)),
+  };
+}
+
+export function activate(ctx: vscode.ExtensionContext): void {
+  const dog = new Dog(ctx);
+  const { window, workspace, tasks, commands } = vscode;
+  let { focused } = window.state;
+  ctx.subscriptions.push(
+    dog.bar,
+    window.onDidStartTerminalShellExecution((e) => dog.started(e.terminal, e.execution)),
+    window.onDidEndTerminalShellExecution((e) => dog.ended(e.execution, e.exitCode)),
+    tasks.onDidEndTaskProcess((e) => dog.taskOver(e.execution.task, e.exitCode)),
+    window.onDidChangeActiveTextEditor((e) => dog.went(e)),
+    window.onDidChangeWindowState((e) => {
+      if (e.focused === focused) return;
+      focused = e.focused;
+      dog.focus(focused);
+    }),
+    workspace.onDidSaveTextDocument((d) => dog.stored(d)),
+    workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('goodDog.followAgents')) dog.follow();
+    }),
+    { dispose: () => dog.forget() },
+    window.registerWebviewViewProvider('goodDog.view', {
+      resolveWebviewView: (v) => dog.work.show(v),
+    }),
+    ...COMMANDS.map((c) => commands.registerCommand(`goodDog.${c}`, () => dog.work.act(c))),
+  );
+  dog.follow();
+  stop = () => dog.keep();
+}
+let stop: (() => Thenable<void>) | undefined;
+export const deactivate = () => stop?.();

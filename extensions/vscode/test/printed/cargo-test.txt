@@ -1,0 +1,24 @@
+[1m[92m   Compiling[0m shop v0.1.0 (/home/me/shop)
+[1m[96m    Building[0m [                             ] 0/3: shop                                            [1m[96m    Building[0m [                             ] 0/3: shop, shop(test)                                [1m[96m    Building[0m [==================>          ] 2/3: shop(test)                                      [K[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 5.47s
+[1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/shop-71db388100e3267b)
+
+running 1 test
+test tests::adds ... [31mFAILED(B[m
+
+failures:
+
+---- tests::adds stdout ----
+
+thread 'tests::adds' (3128) panicked at src/lib.rs:11:9:
+assertion `left == right` failed
+  left: 3
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::adds
+
+test result: [31mFAILED(B[m. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[91merror[0m: test failed, to rerun pass `--lib`

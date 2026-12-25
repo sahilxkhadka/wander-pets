@@ -1,0 +1,3 @@
+# example.com/shop/broken
+broken/main.go:4:2: declared and not used: x
+broken/main.go:5:2: undefined: fmt

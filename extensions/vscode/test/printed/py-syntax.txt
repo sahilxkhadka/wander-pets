@@ -1,0 +1,4 @@
+  File [35m"/home/me/shop/bad.py"[0m, line [35m1[0m
+    def f([1;31m:[0m
+          [1;31m^[0m
+[1;35mSyntaxError[0m: [35minvalid syntax[0m

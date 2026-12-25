@@ -1,0 +1,42 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-block: 18px;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.name svg {
+  width: 26px;
+  height: 26px;
+  color: var(--sun);
+}
+.header nav {
+  display: flex;
+  gap: clamp(14px, 3vw, 28px);
+}
+.header nav a {
+  padding-block: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.header nav a:hover {
+  color: var(--sun);
+}
+
+/* On a phone everything is a swipe away, and the dog should come soon. */
+@media (max-width: 559px) {
+  .header .wide {
+    display: none;
+  }
+}

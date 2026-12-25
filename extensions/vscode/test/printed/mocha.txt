@@ -1,0 +1,37 @@
+[1G[0K
+[0m[0m
+[0m  cart[0m
+hello
+  [32m  [32m✔[39m[0m[90m adds up[0m
+  [31m  1) counts the quantity[0m
+  [31m  2) names the first[0m
+
+
+[92m [0m[32m 1 passing[0m[90m (4ms)[0m
+[31m  2 failing[0m
+
+[0m  1) cart
+       counts the quantity:
+
+      [31mAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 6
+[0m
+      [32m+ expected[0m [31m- actual[0m
+
+      [31m-2[0m
+      [32m+6[0m
+      [0m[90m
+      at Context.<anonymous> (test/cart.test.js:7:33)
+      at process.processImmediate (node:internal/timers:484:21)
+[0m
+[0m  2) cart
+       names the first:
+[0m[31m     TypeError: Cannot read properties of undefined (reading 'name')[0m[90m
+      at first (src/cart.js:7:19)
+      at Context.<anonymous> (test/cart.test.js:10:5)
+      at process.processImmediate (node:internal/timers:484:21)
+[0m
+
+
+[1G[0K⠙[1G[0K

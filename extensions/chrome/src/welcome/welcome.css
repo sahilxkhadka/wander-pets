@@ -1,0 +1,106 @@
+:root {
+  color-scheme: light;
+  font-size: 18px;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  padding: 32px clamp(24px, 7vw, 120px);
+  background:
+    linear-gradient(
+      90deg,
+      rgb(250 240 224 / 0.93),
+      rgb(250 240 224 / 0.8) 34%,
+      rgb(250 240 224 / 0) 62%
+    ),
+    url('./welcome.webp') 74% 50% / cover #e6d2b4;
+  color: #2a1f14;
+  font:
+    500 1rem/1.5 ui-rounded,
+    'SF Pro Rounded',
+    'Hiragino Maru Gothic ProN',
+    Quicksand,
+    Nunito,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+main {
+  width: min(480px, 100%);
+}
+h1 {
+  margin: 16px 0 12px;
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+p {
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+button {
+  min-height: 54px;
+  margin: 24px 0 30px;
+  padding: 12px 30px;
+  border: 0;
+  border-radius: 27px;
+  background: #2a1f14;
+  color: #fff6e6;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+button:hover {
+  background: #4a3826;
+}
+:focus-visible {
+  outline: 3px solid #2a1f14;
+  outline-offset: 3px;
+}
+[role='status'] {
+  margin: -12px 0 24px;
+  font-weight: 650;
+}
+ul {
+  display: grid;
+  gap: 11px;
+  max-width: 40ch;
+  padding: 0;
+  list-style: none;
+}
+li b {
+  display: block;
+  font-weight: 750;
+}
+@media (min-width: 721px) and (max-width: 1080px) {
+  body {
+    background-position:
+      0 0,
+      84% 50%;
+  }
+  ul,
+  p {
+    max-width: 28ch;
+  }
+}
+@media (max-width: 720px) {
+  body {
+    align-items: end;
+    padding-top: 58vw;
+    background:
+      linear-gradient(rgb(250 240 224 / 0) 26vw, rgb(250 240 224 / 0.95) 56vw),
+      url('./welcome.webp') 78% 0 / auto 78vw no-repeat #f6ead7;
+  }
+  img {
+    display: none;
+  }
+}

@@ -1,0 +1,187 @@
+/* What all parts of the panel share. The colours come from the place where the dog is, see places.css of the React package. */
+:root {
+  --ink: var(--gd-ink);
+  --dark: var(--gd-chosen);
+  --bg: var(--gd-bg);
+  --raise: var(--gd-raise);
+  --edge: var(--gd-edge);
+  --soft: var(--gd-soft);
+  --sun: var(--gd-accent);
+
+  color-scheme: dark;
+  font-size: 15px;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+body {
+  color: var(--ink);
+  font:
+    500 1rem/1.4 ui-rounded,
+    'SF Pro Rounded',
+    'Hiragino Maru Gothic ProN',
+    Quicksand,
+    Nunito,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+h2 {
+  font-size: 1.07rem;
+  font-weight: 750;
+  letter-spacing: -0.005em;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.note {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.row,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips {
+  gap: 6px;
+}
+
+/* ---- Buttons */
+button,
+select,
+input[type='text'],
+input[type='number'] {
+  color: inherit;
+  font: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 15px;
+  border: 0;
+  border-radius: 19px;
+  background: var(--raise);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease,
+    filter 0.15s ease;
+}
+button:hover {
+  filter: brightness(1.18);
+}
+button:active {
+  transform: scale(0.96);
+}
+button:disabled {
+  opacity: 0.5;
+  filter: none;
+  transform: none;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+button.main {
+  background: var(--sun);
+  color: var(--dark);
+  font-weight: 800;
+}
+button.round {
+  flex: none;
+  width: 38px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+button.quiet {
+  padding: 7px 4px;
+  background: none;
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 3px;
+}
+button.danger {
+  color: #ffb3a1;
+}
+
+/* ---- Fields */
+input[type='text'],
+input[type='number'],
+select {
+  min-width: 0;
+  min-height: 40px;
+  padding: 7px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--raise);
+  font-weight: 550;
+}
+select {
+  padding-right: 8px;
+  cursor: pointer;
+}
+::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  accent-color: var(--sun);
+  cursor: pointer;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--sun);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

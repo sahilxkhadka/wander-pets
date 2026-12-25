@@ -1,0 +1,18 @@
+.toast {
+  position: fixed;
+  z-index: 5;
+  bottom: 74px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--dark);
+  font-weight: 650;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+  transform: translateX(-50%);
+}
+.toast:empty {
+  visibility: hidden;
+}

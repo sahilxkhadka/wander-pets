@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_total (tests.test_unit.T.test_total)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/me/shop/tests/test_unit.py", line 7, in test_total
+    self.assertEqual(total([{"price": 2, "n": 3}]), 6)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 6
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

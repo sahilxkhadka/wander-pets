@@ -1,0 +1,38 @@
+.card {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--raise);
+}
+.card h3 {
+  font-variant-numeric: tabular-nums;
+}
+.card p {
+  color: var(--soft);
+}
+.card button {
+  min-height: 38px;
+  padding: 6px 14px;
+  background: var(--edge);
+}
+.card progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: var(--edge);
+  appearance: none;
+}
+.card progress::-webkit-progress-bar {
+  background: var(--edge);
+}
+.card progress::-webkit-progress-value {
+  background: var(--sun);
+  transition: width 0.5s linear;
+}
+.card progress::-moz-progress-bar {
+  background: var(--sun);
+}

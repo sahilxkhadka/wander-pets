@@ -1,0 +1,13 @@
+export { Painter } from './painter.js';
+export { FIVE, puppy } from './five.js';
+export { lookOf } from './own.js';
+export { Films, PixelClip, SHADOWS } from './films.js';
+export { CLIPS as STRIPS, PUPPY, Strips, stripCamera } from './strips.js';
+export { POINTS, bothEyes } from './small.js';
+export { LIGHT, camera, dome, see } from './light.js';
+export { chance } from './maths.js';
+export { apart, asText, fromText, middles, packed, palette, shrink } from './shrink.js';
+export { boxOf, pack, squeeze, unpack } from './pack.js';
+export { Stills } from './stills.js';
+export { serve } from './serve.js';
+export { Easel } from './easel.js';

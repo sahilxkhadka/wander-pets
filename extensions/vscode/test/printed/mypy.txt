@@ -1,0 +1,2 @@
+typed.py:2: [1m[31merror:(B[m Incompatible return value type (got (B[m[1m"int"(B[m, expected (B[m[1m"str"(B[m)  (B[m[33m[return-value](B[m
+[1m[31mFound 1 error in 1 file (checked 1 source file)(B[m
