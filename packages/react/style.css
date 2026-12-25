@@ -4,6 +4,9 @@
   position: relative;
   overflow: hidden;
 }
+.wander-pets:has(> .wander-cutout) {
+  overflow: visible;
+}
 .wander-pets > .wander-stage {
   position: absolute;
   inset: 0;

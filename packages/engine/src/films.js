@@ -20,14 +20,17 @@ function listOf(look, id) {
   return lists.get(path);
 }
 
+const there = (look, id) =>
+  listOf(look, id).then(
+    () => true,
+    () => false,
+  );
+
 /** Are there pictures of this dog in a look, film or pixel, at least of its standing about? */
 export async function isPainted(dog, look) {
   const five = fiveOf(dog);
   if (!five) return !!(await reelOf(reelKey(dog)))?.[look].stand;
-  return listOf(look, five).then(
-    () => true,
-    () => false,
-  );
+  return there(look, five);
 }
 
 /** What is painted of a home-made dog, for one look. It may become more while it is shown: then renew() finds it. */
@@ -49,15 +52,18 @@ async function fromShelf(dog, look) {
   };
 }
 
-/** The films of a dog: what there is to know about them, and url(name) for each of them. */
-export async function filmOf(dog) {
+/** The films of a dog: what there is to know about them, and url(name) for each of them. cutout: without its place. At home
+ * grass and leaves cover a part of the paws, so there are other films for that; if a page has left them out, those from home
+ * have to do. */
+export async function filmOf(dog, { cutout = false } = {}) {
   const five = fiveOf(dog);
   if (five) {
-    const list = await listOf('film', five);
+    const folder = cutout && (await there('cutout', five)) ? 'cutout' : 'film';
+    const list = await listOf(folder, five);
     return {
       ...list,
       key: five,
-      url: async (name) => asset(`film/${five}/${name}.webm`),
+      url: async (name) => asset(`${folder}/${five}/${name}.webm`),
       free() {},
     };
   }

@@ -22,9 +22,9 @@ export class StillView {
   #home;
 
   /** scene: the element to fill. on: as for the other looks. */
-  constructor(scene, on) {
+  constructor(scene, on, { cutout } = {}) {
     this.on = on;
-    this.set = new Scenery(scene, 'still');
+    this.set = new Scenery(scene, 'still', cutout);
     this.cast = document.createElement('div');
     this.cast.className = 'wander-reels';
     this.set.world.append(this.cast);
@@ -118,7 +118,7 @@ export class StillView {
     const { canvas, box, span } = this.now;
     this.set.put(canvas, box);
     const half = this.set.w / this.set.unit / 2;
-    this.set.move(aim(...span, half, this.set.shift), PAWS, 0);
+    this.set.move(aim(...span, half, this.set.shift, null, this.set.edge), PAWS, 0);
   }
 
   // ---- what the other looks can do, as far as a picture can
@@ -138,7 +138,7 @@ export class StillView {
   curtain() {
     if (!this.now) return null;
     const { canvas, box } = this.now;
-    return curtain(this.set.scene, (g, k) => this.set.picture(g, k, 0, 0, canvas, box));
+    return curtain(this.set.scene, (g, k, x) => this.set.picture(g, k, x, 0, canvas, box));
   }
   async portrait(px = 160) {
     const { dog } = this;

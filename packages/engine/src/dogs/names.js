@@ -15,3 +15,6 @@ export const HOMES = {
   tiger: 'room',
   toffee: 'beach',
 };
+
+/** No place at all, for a dog that is shown without one: it is painted as if it stood on paper. */
+export const PAPER = 'paper';

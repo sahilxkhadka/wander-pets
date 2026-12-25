@@ -3,13 +3,13 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { DOGS, LOOKS, copyTo, folder } from './index.js';
+import { DOGS, PARTS, copyTo, folder } from './index.js';
 
 const HELP = `Copies the pictures and films of the dogs to where your server finds them.
 
-  wander-pets-assets <folder> [--dogs ${DOGS.join(',')}] [--looks ${LOOKS.join(',')}]
+  wander-pets-assets <folder> [--dogs ${DOGS.join(',')}] [--looks ${PARTS.join(',')}]
 
-Without --dogs and --looks you get everything, which is 45 MB.`;
+Without --dogs and --looks you get everything, which is 72 MB.`;
 
 const list = { type: 'string' };
 const OPTIONS = { dogs: list, looks: list, help: { type: 'boolean', short: 'h' } };

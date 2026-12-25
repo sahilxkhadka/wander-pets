@@ -15,7 +15,8 @@ flowchart TD
 
   engine --> react
   react --> ui
-  ui --> web
+  react --> web
+  ui -->|logo| web
   ui --> chrome
   react -->|dog maker| vscode
   engine -->|painter| vscode
@@ -46,7 +47,7 @@ Everything about the dogs that has nothing to do with React.
 
 **`clips.js`** lists the clips. Each one begins and ends in one of four rests (stand, sit, down, sleep) with exactly the same picture, so any two of them that meet in a rest fit together.
 
-**`scenery.js`** holds the place behind the dog and the camera. **`shelf.js`** keeps what was painted of home-made dogs in IndexedDB. **`assets.js`** knows where the films are on the server.
+**`scenery.js`** holds the place behind the dog and the camera. With the option `cutout` there is no place: the dog stands on the lower edge of its box, may leave it, and its shadow is see-through. **`shelf.js`** keeps what was painted of home-made dogs in IndexedDB. **`assets.js`** knows where the films are on the server.
 
 ### What happens when you write `<WanderPet dog="rusty" />`
 
@@ -70,7 +71,7 @@ Three components and a hook around the engine, in five small files. `WanderPet.j
 
 ## packages/ui
 
-What the web app and the Chrome extension share, so that they look alike. It is not published.
+The logo, and what the Chrome extension is made of. It is not published.
 
 - `ui.css` has type, colours, buttons and fields. The colours come from `places.css` of the React package, so a page takes on those of the place where the dog is, by day and by night.
 - Buttons are keys: a face on a rim, and `--lip` says how far the face stands above the page. `main` is for the one button that matters most on a page, with its icon on a round badge; `round` for a button with only an icon; `quiet` for one that is no more than words.
@@ -79,11 +80,13 @@ What the web app and the Chrome extension share, so that they look alike. It is 
 
 ## packages/assets
 
-The films, the pixel pictures and the places, 45 MB, with a plugin for Vite and a command for everybody else. A finished page needs only those files that a visitor's dog plays: a clip has 40 to 500 KB as a film, and most of them less in pixels.
+The films, the pixel pictures and the places, 72 MB, with a plugin for Vite and a command for everybody else. A finished page needs only those files that a visitor's dog plays: a clip has 40 to 550 KB as a film, and most of them less in pixels.
 
 ## apps/web
 
 A React page like any other: `App.jsx` holds the state, `components/` what is on the page, `hooks/` what is kept in the browser. It has no router and no state library because it does not need them.
+
+It looks like a photo studio, and that is all its design: `papers.js` has the colour of the paper for every dog, `styles.css` one typeface and black and white for the rest. The dog in front is a `<WanderPet cutout />`. Those that wait are pictures from `npm run paint page`, so there is never more than one film. What makes something a button here is the word on it. Please leave it that plain.
 
 ## extensions/chrome
 

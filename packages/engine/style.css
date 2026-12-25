@@ -5,6 +5,10 @@
   overflow: hidden;
   contain: layout paint;
 }
+.wander-stage.wander-cutout {
+  overflow: visible; /* no picture has to end at the edge, and a dog that leaps keeps its ears */
+  contain: layout;
+}
 .wander-stage > .wander-set,
 .wander-stage > .wander-live,
 .wander-stage > .wander-curtain,

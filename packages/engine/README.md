@@ -15,16 +15,16 @@ await stage.show('rusty');
 
 The element needs a size.
 
-| `DogStage`                            |                                                                                                               |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `new DogStage(element, options)`      | `look`, `quality`, `paint`, and in `on` what to call: `busy`, `ready`, `trick`, `painting`, `instead`, `fail` |
-| `show(dog)`                           | One of the five by its name, or a home-made dog                                                               |
-| `play(trick)`                         | False if it does not know this one                                                                            |
-| `feel(mood)`                          | `free`, `rest` or `breathe`                                                                                   |
-| `choose(look)`, `setQuality(quality)` | Then `show()` the dog again                                                                                   |
-| `there()`                             | Tells the dog that somebody is there: call it when the pointer moves or a key is pressed                      |
-| `photo()`, `portrait()`               | The picture, and the face                                                                                     |
-| `remove()`                            | Takes everything down                                                                                         |
+| `DogStage`                            |                                                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new DogStage(element, options)`      | `look`, `quality`, `paint`, `cutout` (only the dog, without its place), and in `on` what to call: `busy`, `ready`, `trick`, `painting`, `instead`, `fail` |
+| `show(dog)`                           | One of the five by its name, or a home-made dog                                                                                                           |
+| `play(trick)`                         | False if it does not know this one                                                                                                                        |
+| `feel(mood)`                          | `free`, `rest` or `breathe`                                                                                                                               |
+| `choose(look)`, `setQuality(quality)` | Then `show()` the dog again                                                                                                                               |
+| `there()`                             | Tells the dog that somebody is there: call it when the pointer moves or a key is pressed                                                                  |
+| `photo()`, `portrait()`               | The picture, and the face                                                                                                                                 |
+| `remove()`                            | Takes everything down                                                                                                                                     |
 
 Other parts can be used alone:
 

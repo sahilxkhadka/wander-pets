@@ -13,6 +13,7 @@ extensions/vscode/test/printed/** -text linguist-generated
 
 # made by tools, not worth reading in a change
 package-lock.json -diff
+packages/assets/cutout/** linguist-generated
 packages/assets/film/** linguist-generated
 packages/assets/pixel/** linguist-generated
 extensions/vscode/pictures/** linguist-generated

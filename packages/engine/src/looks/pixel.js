@@ -4,7 +4,7 @@ import { asset } from '../assets.js';
 import { dogOf, lookKey } from '../dogs/own.js';
 import { pixelsOf } from '../films.js';
 import { PAWS, Routine, aim, ease, footOf, lowOf, now, upOf } from '../routine.js';
-import { curtain } from '../scenery.js';
+import { curtain, groundLine } from '../scenery.js';
 import { adorn, hatOf } from './pixel-things.js';
 
 const { min, max, round, floor, ceil, abs, tan, PI } = Math;
@@ -89,10 +89,11 @@ export class PixelView extends Routine {
     super(on, opt.test);
     this.kind = 'pixel';
     this.scene = scene;
+    this.cutout = !!opt.cutout; // no place behind the dog
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'wander-pixels';
     scene.prepend(this.canvas);
-    this.g = this.canvas.getContext('2d', { alpha: false });
+    this.g = this.canvas.getContext('2d', { alpha: this.cutout });
     this.pan = 0;
     this.low = PAWS;
     this.up = 0;
@@ -129,7 +130,7 @@ export class PixelView extends Routine {
       const come = async () => ({
         place: info.set,
         list: await pixelsOf(dog),
-        ground: await groundOf(info.set),
+        ground: this.cutout ? null : await groundOf(info.set),
       });
       if (await this.change(`${lookKey(dog)}|${info.set}`, come)) this.on.ready(this.dog);
     } catch (e) {
@@ -180,6 +181,11 @@ export class PixelView extends Routine {
     this.pan = pan;
     this.low = low;
     this.up = up;
+    if (this.cutout) {
+      this.above = Infinity; // it may leap out of the picture
+      this.cy = round(groundLine(this.scene, this.scene.clientHeight, this.z * POINTS) / this.z);
+      return;
+    }
     const level = max(round(min(this.middle, this.floor - low * POINTS, H / 2)), this.h - H / 2);
     this.above = level / POINTS;
     this.cy = max(min(level + round(up * POINTS), H / 2), level);
@@ -257,8 +263,9 @@ export class PixelView extends Routine {
       min(span[i], span[j]),
       max(span[i + 1], span[j + 1]),
       this.half,
-      this.now.list.about.shift,
+      this.cutout ? 0 : this.now.list.about.shift,
       this.goal,
+      this.cutout ? Infinity : undefined,
     ));
   }
   /** From what is on the screen to quite another picture: point by point, in the order of a woven pattern. */
@@ -293,6 +300,10 @@ export class PixelView extends Routine {
     const col = W / 2 + shift - ox;
     const row = H / 2 - cy;
     for (let y = box[1]; y < box[3]; y++) {
+      if (!ground) {
+        data.fill(0, y * w + box[0], y * w + box[2]);
+        continue;
+      }
       const from = min(max(y + row, 0), H - 1) * W;
       const a = box[0] + col;
       const b = box[2] + col;
@@ -317,6 +328,9 @@ export class PixelView extends Routine {
         if (!c) continue;
         if (c <= OWN) {
           data[line + x] = colours[c];
+        } else if (!ground) {
+          const dark = round((c - OWN) * list.dark * 255);
+          data[line + x] = ((dark << 24) | (b << 16) | (g << 8) | r) >>> 0;
         } else {
           const v = data[line + x];
           const t = (c - OWN) * list.dark;
@@ -350,6 +364,7 @@ export class PixelView extends Routine {
     to.putImageData(this.image, 0, 0, l, t, R - l, B - t);
     if (this.small) {
       const z = this.sharp;
+      if (this.cutout) this.g.clearRect(l * z, t * z, (R - l) * z, (B - t) * z);
       this.g.drawImage(
         this.small.canvas,
         l,
@@ -401,14 +416,16 @@ export class PixelView extends Routine {
     this.copy(o.getContext('2d'), k);
     return new Promise((ok) => o.toBlob(ok, 'image/png'));
   }
-  copy(g, k) {
+  copy(g, k, x = 0) {
     const c = new OffscreenCanvas(this.w, this.h);
     c.getContext('2d').putImageData(this.image, 0, 0);
     g.imageSmoothingEnabled = false;
-    g.drawImage(c, 0, 0, this.w * k, this.h * k);
+    g.drawImage(c, x, 0, this.w * k, this.h * k);
   }
   curtain() {
-    return this.now && this.strip ? curtain(this.scene, (g, k) => this.copy(g, this.z * k)) : null;
+    return this.now && this.strip
+      ? curtain(this.scene, (g, k, x) => this.copy(g, this.z * k, -x * k))
+      : null;
   }
   /** Its face, for the list of dogs. */
   async portrait(px = 128) {
@@ -426,6 +443,7 @@ export class PixelView extends Routine {
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
         const v = s.look(0, x + x0 - s.x, y + y0 - s.y);
+        if (!ground && !(v && v <= OWN)) continue;
         d[y * n + x] =
           v && v <= OWN
             ? this.now.colours[v]

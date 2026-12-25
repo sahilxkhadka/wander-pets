@@ -36,6 +36,8 @@ const LOWER = {
   sleep: 0.172,
 };
 export const lowOf = (clip) => LOWER[clip] ?? PAWS;
+/** As far down as a dog ever reaches. */
+export const LOWEST = Math.max(PAWS, ...Object.values(LOWER));
 
 // Looking up at a leap, in units.
 const SOFTLY = 0.05; // from so far below the edge the camera begins to look up

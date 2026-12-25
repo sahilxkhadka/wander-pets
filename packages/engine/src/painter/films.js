@@ -2,6 +2,7 @@
 // and walks about in it.
 import { add, after, long, rot, sub } from './maths.js';
 import { see } from './light.js';
+import { PAPER } from '../dogs/names.js';
 import { PLACES, Place, tintOf } from './place.js';
 import { COLOURS, Numbers } from './shrink.js';
 import { POINTS, bothEyes, bounds, heads, small, some } from './small.js';
@@ -11,7 +12,8 @@ import { boxOf, pack } from './pack.js';
 
 const { ceil, floor, hypot, max, min, round } = Math;
 const SPAN = [0.9, 0.5]; // what the still picture of a place shows, to each side and up and down, in units
-const [X, Y] = SPAN.map((v) => v * POINTS);
+const [HOME, Y] = SPAN.map((v) => v * POINTS);
+const FREE = 1.5 * POINTS; // without a place no picture ends, and neither may the shadow of a dog that runs
 // In these clips the pixel dogs need every picture, elsewhere every second one is enough.
 const QUICK = 'stand-sit sit-down down-sit sit-stand wag jump spin shake walk run gaze'.split(' ');
 // How far its sides go out, in centimetres.
@@ -60,6 +62,7 @@ export class Films {
   constructor(dog, place, { over = 3, sky = 24 } = {}) {
     this.dog = dog;
     this.place = new Place(place, { sky });
+    this.X = place === PAPER ? FREE : HOME;
     this.over = over;
     this.stage = new Stage(dog.skeleton(this.place.from), 'films');
   }
@@ -112,7 +115,7 @@ export class Films {
   }
 
   /** How dark the ground is in a picture. cam: of all of the ground that the still picture shows, if nothing else is said. */
-  shadow({ pose, things }, cam = this.place.camera(POINTS, X * 2, Y * 2, X, Y)) {
+  shadow({ pose, things }, cam = this.place.camera(POINTS, this.X * 2, Y * 2, this.X, Y)) {
     const { dog, place } = this;
     let [V, F] = [pose.V, dog.model.F];
     if (things.length === 2) {
@@ -130,7 +133,7 @@ export class Films {
    * needs, and where the dog goes. only: numbers of single pictures, if not all are wanted.
    */
   plan(name, only) {
-    const { dog, place } = this;
+    const { X, dog, place } = this;
     const { about, rows } = this.stage.clip(name);
     const flat = place.camera(POINTS, 0, 0, 0, 0);
     const box = [Infinity, Infinity, -Infinity, -Infinity];
@@ -184,7 +187,7 @@ export class Films {
   /** What was just painted, for a film: the dog over its shadow, see-through, in bytes. size: points for a small pixel. */
   film({ cam, shadow, x, y, W, H }, size = this.over / 2) {
     const dark = shadow.w
-      ? wider(shadow, x + X - shadow.x, y + Y - shadow.y, W * size, H * size, size)
+      ? wider(shadow, x + this.X - shadow.x, y + Y - shadow.y, W * size, H * size, size)
       : new Float32Array(W * size * H * size);
     return this.dog.fur.frame(cam, this.over / size, dark, this.place.tint);
   }
@@ -211,7 +214,7 @@ export class PixelClip {
   }
   /** One more picture, as Films.paint() gives it. */
   add({ paper, cam, pose, controls, shadow, x, y }) {
-    const { over } = this.films;
+    const { X, over } = this.films;
     const picture = small(paper, cam, over);
     const { w, h, cover } = picture;
     const k = this.numbers.picture(picture);

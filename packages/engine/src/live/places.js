@@ -63,8 +63,8 @@ const OUT = `gl_FragColor.rgb+=0.;
   #include <colorspace_fragment>
   gl_FragColor.rgb+=(ign(gl_FragCoord.xy+3.)-.5)/255.;`;
 
-// for filming the dog on its own: how much darker it makes the ground, as a see-through shadow
-export const MATTE = /* glsl */ `
+// for a dog without its place: how much darker it makes the ground, as a see-through shadow
+const MATTE = /* glsl */ `
   vec3 shown(vec3 c){return linearToOutputTexel(vec4(toneMapping(c),1.)).rgb;}
   vec4 shade(vec3 before,vec3 after,float k){vec3 b=shown(before),a=shown(after),q=a/max(b,vec3(.004));float o=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);o=max(o-.012,0.)/.988;return vec4(max(a-(1.-o)*b,vec3(0.)),o)*k;}`;
 
@@ -182,7 +182,7 @@ export class Stage {
   }
   /** Leave the place out and keep only the dog and its shadow, on a see-through picture. */
   matte() {
-    this.alone = true;
+    this.cutout = true;
     this.floor.material = this.lit(
       {},
       LIT +
@@ -294,7 +294,7 @@ export class Stage {
     const P = PLACES[name];
     const u = this.u;
     for (const k in this.walls) this.walls[k].visible = false;
-    this.wall(name).visible = !this.alone;
+    this.wall(name).visible = !this.cutout;
     this.name = name;
     this.place = P;
     for (const k of ['wide', 'near_', 'dim', 'sky']) u[k].value = t[k];

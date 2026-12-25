@@ -1,6 +1,7 @@
 // The stage for one dog, whichever look it has: filmed, in pixels, drawn or live 3D. Loads only the parts that look needs,
 // goes from one look to the next without a gap, and takes a lighter look when one does not work on this computer. A home-made
 // dog has to be painted once before it can be filmed or in pixels: that happens here too, while it is on the stage.
+import { PAPER } from './dogs/names.js';
 import { fiveOf, known } from './dogs/own.js';
 import { TRICKS } from './dogs/tricks.js';
 import { canPlay, isPainted } from './films.js';
@@ -84,6 +85,8 @@ export class DogStage {
    * @param {'auto' | 'light' | 'full'} [options.quality] how much fur a live dog has
    * @param {'auto' | 'later' | 'never'} [options.paint] whether home-made dogs are painted on this computer; that takes a few
    *   minutes, once for each dog. later: it goes on when this is 'auto' again. never: they are drawn
+   * @param {boolean} [options.cutout] no place behind the dog: it stands on the lower edge of the element, with its shadow, and
+   *   what is behind the element can be seen
    * @param {object} [options.on] what to call: busy(text or null) while it loads, ready(dog, look), trick(name or null, the
    *   one that is over), painting(how far a home-made dog is, or null for a dog that needs no painting: { state: 'on',
    *   'waiting' for another window, 'paused' or 'done', share: from 0 to 1, minutes: how long it still takes, or null,
@@ -91,8 +94,13 @@ export class DogStage {
    *   not come, 'all' when no look works here)
    * @param {object} [options.test] for tests only: quiet dogs do not greet, and the stage can be found as box.stage
    */
-  constructor(box, { look = 'auto', quality = 'auto', paint = 'auto', on = {}, test } = {}) {
+  constructor(
+    box,
+    { look = 'auto', quality = 'auto', paint = 'auto', cutout = false, on = {}, test } = {},
+  ) {
     this.box = box;
+    this.cutout = cutout;
+    box.classList.toggle('wander-cutout', cutout);
     this.look = look;
     this.quality = quality;
     this.paint = paint;
@@ -136,6 +144,11 @@ export class DogStage {
     return isPainted && this.paint !== 'never' && !this.#bad.has('still');
   }
 
+  /** How a dog is painted: a home-made one that is shown without its place is painted on paper. */
+  #painted(dog) {
+    return this.cutout && !fiveOf(dog) ? { ...dog, place: PAPER } : dog;
+  }
+
   /** Which look this dog gets now. */
   async #pick(dog, draft) {
     const { look } = this;
@@ -144,7 +157,10 @@ export class DogStage {
     if (look !== 'drawn' && look !== 'live' && !draft) {
       for (const name of this.#isSmall ? ['pixel', 'film'] : ['film', 'pixel']) {
         if (!works(name)) continue;
-        const [there, plays] = await Promise.all([isPainted(dog, name), PLAYS[name]()]);
+        const [there, plays] = await Promise.all([
+          isPainted(this.#painted(dog), name),
+          PLAYS[name](),
+        ]);
         if (there && plays) return name;
       }
     }
@@ -175,6 +191,7 @@ export class DogStage {
       try {
         make = await LOAD[look](this.box, this.#ears(look), {
           quality: this.quality,
+          cutout: this.cutout,
           test: this.test,
         });
       } catch (error) {
@@ -199,13 +216,13 @@ export class DogStage {
     }
     this.#last = wanted;
     if (draft) this.#rest();
-    await this.view.show(dog, rough);
+    await this.view.show(look === 'drawn' || look === 'live' ? dog : this.#painted(dog), rough);
     if (job === this.#job && !draft) await this.#paint(dog);
   }
 
   /** Has a home-made dog painted, if there is something left to paint. */
   async #paint(dog) {
-    const key = this.#paints && !fiveOf(dog) ? reelKey(dog) : null;
+    const key = this.#paints && !fiveOf(dog) ? reelKey(this.#painted(dog)) : null;
     if (key !== this.#key) this.#rest();
     if (this.paint !== 'auto') this.#stop();
     this.#key = key;
@@ -232,7 +249,7 @@ export class DogStage {
       this.on.instead('paint');
       void this.show(dog);
     };
-    this.#studio = new Studio(dog, { films, failed });
+    this.#studio = new Studio(this.#painted(dog), { films, failed });
   }
 
   /** News about a dog that is being painted, here or in another window. */
@@ -288,6 +305,11 @@ export class DogStage {
     this.view = null;
   }
 
+  #rise() {
+    this.#curtain?.rise();
+    this.#curtain = null;
+  }
+
   /** This look did not work, or was too slow: show the dog in another one. */
   #instead(look, { dog, ...options }, why = look) {
     this.#bad.add(look);
@@ -305,12 +327,14 @@ export class DogStage {
         if (this.view?.kind === look) return call(...args);
       };
     return {
-      busy: mine((text) => this.on.busy(text)),
+      busy: mine((text) => {
+        if (!text && this.view.now) this.#rise(); // there is something to see
+        this.on.busy(text);
+      }),
       trick: mine((...args) => this.on.trick(...args)),
       ready: mine((dog) => {
-        this.#curtain?.rise();
-        this.#curtain = null;
-        return this.on.ready(dog, look);
+        this.#rise();
+        return this.on.ready(dog.place === PAPER ? this.#last.dog : dog, look);
       }),
       fail: mine((why) =>
         why === 'dog' ? this.on.fail('dog') : void this.#instead(look, this.#last),
@@ -387,7 +411,7 @@ export class DogStage {
     this.#watch.disconnect();
     this.#takeDown(false);
     this.box.querySelectorAll('.wander-curtain').forEach((e) => e.remove());
-    this.box.classList.remove('wander-stage');
+    this.box.classList.remove('wander-stage', 'wander-cutout');
     delete this.box.dataset.look;
   }
 }

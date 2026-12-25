@@ -2,24 +2,33 @@
 // One unit is as wide as the distance to the dog; the camera is the one every dog was filmed with.
 import { asset } from './assets.js';
 import { SPAN } from './clips.js';
-import { PAWS, footOf } from './routine.js';
+import { LOWEST, PAWS, footOf } from './routine.js';
 
 const { min, max, tan, PI } = Math;
 const WIDE = tan((14.2 * PI) / 180);
 const TALL = tan((15 * PI) / 180);
 
-/** Hang a picture of how it looks now over the scene. What is changed behind it is not seen until it rises. */
-export function curtain(scene, draw, ms = 320) {
+/** Hang a picture of how it looks now over the scene. What is changed behind it is not seen until it rises.
+ * draw(context, scale, x): x is where the left edge of the picture is, in points from that of the scene. */
+export function curtain(scene, draw) {
   const w = scene.clientWidth;
   const h = scene.clientHeight;
   if (!w || !h) return null;
   const c = document.createElement('canvas');
   const k = min(devicePixelRatio || 1, 2);
   const end = () => c.remove();
+  // without a place one can see the new dog behind the old one, so that must be over sooner; and the box may be another now
+  const isCutout = scene.classList.contains('wander-cutout');
+  const ms = isCutout ? 120 : 320;
+  const more = isCutout ? h : 0; // on each side, for a shadow that leaves the box
+  if (isCutout) {
+    const at = { inset: 'auto auto 0 50%', translate: '-50%' };
+    Object.assign(c.style, { ...at, width: `${w + 2 * more}px`, height: `${h}px` });
+  }
   c.className = 'wander-curtain';
-  c.width = Math.round(w * k);
+  c.width = Math.round((w + 2 * more) * k);
   c.height = Math.round(h * k);
-  draw(c.getContext('2d'), k);
+  draw(c.getContext('2d'), k, -more);
   scene.querySelectorAll('.wander-curtain').forEach((e) => e.remove());
   scene.append(c);
   return {
@@ -34,11 +43,16 @@ export function curtain(scene, draw, ms = 320) {
   };
 }
 
+/** Where the middle of a dog is that stands alone on the lower edge of its scene, in points from the top. */
+export const groundLine = (scene, h, unit) => h - footOf(scene) - LOWEST * unit;
+
 export class Scenery {
-  constructor(scene, look) {
-    // look: which set of still pictures, 'still' or 'paint'
+  /** look: which set of still pictures, 'still' or 'paint'; cutout: there is only the dog, and no picture behind it. */
+  constructor(scene, look, cutout = false) {
     this.scene = scene;
     this.look = look;
+    this.cutout = cutout;
+    this.edge = cutout ? Infinity : SPAN.x[1]; // so far to each side the picture goes
     this.box = document.createElement('div');
     this.box.className = 'wander-set';
     this.back = [new Image(), new Image()];
@@ -69,6 +83,7 @@ export class Scenery {
   async set(place) {
     if (place === this.place) return;
     this.place = place;
+    if (this.cutout) return;
     const [a, b] = this.back;
     b.src = asset(`img/${place}-${this.look}.webp`);
     await b.decode().catch(() => {});
@@ -82,7 +97,7 @@ export class Scenery {
   frame({ zoom, y, shift = 0, points = 0 }) {
     this.zoom = zoom;
     this.eyeY = y;
-    this.shift = shift;
+    this.shift = this.cutout ? 0 : shift;
     this.points = points;
     this.measure();
   }
@@ -119,6 +134,7 @@ export class Scenery {
   follow(x) {
     const room = max(this.w / this.unit / 2 - 0.2, 0.02);
     const over = max(Math.abs(x) - room, 0) * Math.sign(x);
+    if (this.cutout) return over; // no picture that could end
     const most = SPAN.x[1] - this.w / this.unit / 2;
     return max(-most - this.shift, min(most - this.shift, over));
   }
@@ -128,6 +144,7 @@ export class Scenery {
     this.low = low;
     this.up = up;
     const { h, unit } = this;
+    if (this.cutout) return this.stand();
     const middle = h / 2 + this.eyeY * unit - h * 0.012;
     const level = max(
       this.points ? min(middle, h - this.foot - low * unit) : middle,
@@ -137,16 +154,23 @@ export class Scenery {
     this.cy = max(min(level + up * unit, SPAN.y[1] * unit), level);
     this.world.style.transform = `translate(${this.cx - pan * this.unit}px, ${this.cy}px)`;
   }
+  /** A dog alone stands on the lower edge, and stays on this line whatever it does. */
+  stand() {
+    this.above = Infinity; // it may leap out of the picture
+    this.cy = groundLine(this.scene, this.h, this.unit);
+    this.world.style.transform = `translate(${this.cx - this.pan * this.unit}px, ${this.cy}px)`;
+  }
   /** The camera is about to go along with the dog: then the place is kept ready as one picture that only has to be pushed. */
   travel(on) {
     this.world.classList.toggle('wander-travels', on);
   }
   /** The picture of the place, painted on another canvas: s points per point on the page, from x, y. */
   paper(g, s, x, y) {
+    g.setTransform(s, 0, 0, s, -x * s, -y * s);
+    if (this.cutout) return;
     const b = this.back[0];
     const w = parseFloat(b.style.width);
     const h = parseFloat(b.style.height);
-    g.setTransform(s, 0, 0, s, -x * s, -y * s);
     g.drawImage(
       b,
       this.cx + (SPAN.x[0] - this.shift - this.pan) * this.unit,

@@ -1,6 +1,7 @@
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
+import { LOOKS } from '@wander-pets/assets';
 import { wanderPets } from '@wander-pets/assets/vite';
 import { defaultClientConditions, defineConfig } from 'vite';
 
@@ -24,7 +25,7 @@ const chromeFiles = {
 export default defineConfig({
   root,
   base: './',
-  plugins: [react(), wanderPets({ to: '' }), chromeFiles],
+  plugins: [react(), wanderPets({ to: '', looks: LOOKS }), chromeFiles],
   // the packages of this repository are used as they are written, not as they are built for npm
   resolve: { conditions: ['source', ...defaultClientConditions] },
   build: {

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { expect, it } from 'vitest';
 import { CLIPS } from '../../engine/src/clips.js';
-import { DOGS, LOOKS, copyTo, filesFor, folder } from '../index.js';
+import { DOGS, PARTS, copyTo, filesFor, folder } from '../index.js';
 
 /** With the slashes that a web address has, also on Windows. */
 const plain = (path) => path.replaceAll(sep, '/');
@@ -12,7 +12,7 @@ const list = async (look, dog) =>
 
 it('knows every file it holds', async () => {
   const kept = await Promise.all(
-    ['film', 'pixel', 'img'].map(async (part) =>
+    ['film', 'cutout', 'pixel', 'img'].map(async (part) =>
       (await readdir(join(folder, part), { recursive: true, withFileTypes: true }))
         .filter((entry) => entry.isFile())
         .map((entry) => plain(join(entry.parentPath, entry.name).slice(folder.length + 1))),
@@ -30,12 +30,16 @@ it('gives only what a choice needs', () => {
   expect(files).toContain('img/rusty-tricks.webp');
   expect(files).not.toContain('img/tiger-tricks.webp');
   expect(filesFor({ dogs: ['rusty'], looks: ['film'] })).toContain('film/see-through.webm');
+  const alone = filesFor({ dogs: ['rusty'], looks: ['cutout'] });
+  expect(alone).toContain('cutout/rusty/wag.webm');
+  expect(alone).toContain('film/see-through.webm');
+  expect(alone.join()).not.toMatch(/still|film.rusty/);
   expect(() => filesFor({ dogs: ['garfield'] })).toThrow('garfield');
   expect(() => filesFor({ looks: ['vhs'] })).toThrow('vhs');
 });
 
-it.each(DOGS)('has every clip of %s, filmed and in pixels', async (dog) => {
-  for (const look of ['film', 'pixel']) {
+it.each(DOGS)('has every clip of %s, filmed, without its place and in pixels', async (dog) => {
+  for (const look of ['film', 'cutout', 'pixel']) {
     const { clips } = await list(look, dog);
     expect(Object.keys(clips).toSorted()).toEqual(Object.keys(CLIPS).toSorted());
   }
@@ -57,5 +61,5 @@ it('copies them to a server', async () => {
   } finally {
     await rm(target, { recursive: true });
   }
-  expect(LOOKS).toContain('pixel');
+  expect(PARTS).toContain('pixel');
 });

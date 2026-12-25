@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PICTURES } from '../src/clips.js';
+import { PAPER } from '../src/dogs/names.js';
 import { startFrom } from '../src/dogs/own.js';
 import { Films, PixelClip } from '../src/painter/films.js';
 import { Painter, Stills, asText, palette, squeeze } from '../src/painter/index.js';
@@ -97,6 +98,15 @@ describe('the clips of a dog', { timeout: 60_000 }, () => {
     const bones = (row) => films.pose('stand', row).V;
     const far = (a, b) => a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
     expect(far(bones(stand.at(-1)), bones(wag[0]))).toBeLessThan(2); // centimetres
+  });
+
+  it('may be wider without a place, where no picture ends', () => {
+    const right = ({ box: [x, , w] }) => x + w;
+    const { length } = films.stage.clip('run').rows;
+    const some = [0.2, 0.5, 0.8].map((share) => Math.round(length * share));
+    expect(right(films.plan('run', some))).toBeCloseTo(0.9);
+    const alone = new Films(films.dog, PAPER, { over: 2 });
+    expect(right(alone.plan('run', some))).toBeGreaterThan(0.95);
   });
 
   it('come out as small pictures and as what a page has to know about them', async () => {

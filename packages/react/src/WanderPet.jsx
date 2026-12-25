@@ -21,6 +21,7 @@ export function WanderPet({
   mood = 'free',
   headphones = false,
   draft = false,
+  cutout = false,
   label,
   onBusy,
   onReady,
@@ -55,6 +56,7 @@ export function WanderPet({
       look,
       quality,
       paint,
+      cutout,
       test,
       on: {
         busy: (text) => calls.current.onBusy?.(text),
@@ -72,7 +74,7 @@ export function WanderPet({
     };
     // look, quality and paint are followed by the next effect, and test is only read once
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [cutout]);
 
   useEffect(() => {
     const now = stage.current;
@@ -82,10 +84,10 @@ export function WanderPet({
     if (!draft) return void now.show(shown);
     const timer = setTimeout(() => now.show(shown, { draft, rough: 1.6 }), REST);
     return () => clearTimeout(timer);
-  }, [shown, look, quality, paint, draft]);
+  }, [shown, look, quality, paint, draft, cutout]);
 
-  useEffect(() => stage.current.feel(mood), [mood]);
-  useEffect(() => stage.current.hears(headphones), [headphones]);
+  useEffect(() => stage.current.feel(mood), [mood, cutout]);
+  useEffect(() => stage.current.hears(headphones), [headphones, cutout]);
   useVisitor(() => stage.current?.there());
 
   useImperativeHandle(

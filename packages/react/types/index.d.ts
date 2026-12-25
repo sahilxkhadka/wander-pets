@@ -92,6 +92,11 @@ export interface WanderPetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   headphones?: boolean;
   /** The dog is still being changed: it stands still, as a painted picture, and every change shows at once. */
   draft?: boolean;
+  /**
+   * Without its place: the dog stands on the lower edge of its box, with its shadow, and the page can be seen behind it. A
+   * dog that leaps or walks away may leave the box, unless the page cuts it off with `overflow`.
+   */
+  cutout?: boolean;
   /** For screen readers. */
   label?: string;
   /** A text while the dog is loading, null when it is there. */

@@ -16,7 +16,7 @@ export class FilmedView extends Routine {
   constructor(scene, on, opt = {}) {
     super(on, opt.test);
     this.kind = 'film';
-    this.set = new Scenery(scene, 'still');
+    this.set = new Scenery(scene, 'still', opt.cutout);
     this.cast = document.createElement('div');
     this.cast.className = 'wander-reels';
     this.set.world.append(this.cast);
@@ -62,7 +62,7 @@ export class FilmedView extends Routine {
     this.dog = dog;
     const slow = setTimeout(() => this.on.busy(`Calling ${info.name}`), 350);
     try {
-      const come = async () => ({ film: await filmOf(dog), info });
+      const come = async () => ({ film: await filmOf(dog, this.set), info });
       if (await this.change(`${lookKey(dog)}|${info.set}`, come)) this.on.ready(this.dog);
     } catch (e) {
       console.error('Wander Pets:', e);
@@ -251,6 +251,7 @@ export class FilmedView extends Routine {
         this.set.w / this.set.unit / 2,
         this.set.shift,
         this.goal,
+        this.set.edge,
       ));
     }
     const { at } = clip;
@@ -325,7 +326,7 @@ export class FilmedView extends Routine {
   curtain() {
     if (!this.now || !this.front) return null;
     const { e, clip } = this.seenNow;
-    return curtain(this.set.scene, (g, k) => this.set.picture(g, k, 0, 0, e, clip.box));
+    return curtain(this.set.scene, (g, k, x) => this.set.picture(g, k, x, 0, e, clip.box));
   }
   setQuality() {
     return false;

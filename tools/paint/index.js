@@ -6,10 +6,11 @@ import { STRIPS } from '@wander-pets/engine/painter';
 import { Crew } from './crew.js';
 import { ALL, FIVE } from './dogs.js';
 import { portrait } from './faces.js';
-import { films } from './films.js';
+import { cutouts, films } from './films.js';
 import { group } from './group.js';
 import { look } from './look.js';
-import { ASSETS, ROOT, VSCODE } from './paths.js';
+import { FUR, WAITING, onPaper } from './paper.js';
+import { ASSETS, ROOT, VSCODE, WEB } from './paths.js';
 import { place } from './places.js';
 import { poses } from './poses.js';
 import { strips } from './strips.js';
@@ -21,12 +22,14 @@ const HELP = `Paints the dogs. No graphics card is needed.
     --per <8>  --width <220>          so many pictures of a clip, and how wide each is
     --strips                          the clips and the camera of VS Code
   npm run paint films <dogs>          the dog for the web page, the React package and Chrome: packages/assets
+  npm run paint cutouts <dogs>        the dog for a page that shows it without its place: packages/assets/cutout
   npm run paint strips <dogs>         the dog for VS Code: extensions/vscode/pictures
     --clips <clips>                   only these, in the colours that the dog has
   npm run paint faces <dogs>          portraits, for the lists of dogs and the notifications
   npm run paint tricks <dogs>         the dog in each of its tricks, small, for the buttons
   npm run paint places <places>       the places in pixels, out of their still pictures
-  npm run paint group                 all five dogs in one picture, for the web page and Chrome
+  npm run paint group                 all five dogs in one picture, for Chrome
+  npm run paint page                  the dogs that wait at the top of the web page, and how one gets its fur
 
   --to <file or folder>               writes somewhere else
 
@@ -63,6 +66,13 @@ const COMMANDS = {
       each.map((dog) => films(crew, dog, { clips: only, to: resolve(to), done: say })),
     );
   },
+  async cutouts([dogs], { clips, to = ASSETS }) {
+    const only = clips && namesIn(clips, 'clip', CLIPS);
+    const each = namesIn(dogs, 'dog', FIVE);
+    await Promise.all(
+      each.map((dog) => cutouts(crew, dog, { clips: only, to: resolve(to), done: say })),
+    );
+  },
   async strips([dogs], { clips, to = join(VSCODE, 'pictures') }) {
     const only = clips && namesIn(clips, 'clip', STRIPS);
     const each = namesIn(dogs, 'dog', ALL);
@@ -82,6 +92,11 @@ const COMMANDS = {
     const each = namesIn(places, 'place', Object.values(HOMES));
     const folder = resolve(to);
     await Promise.all(each.map(async (name) => say(await crew.do(place, { name, folder }))));
+  },
+  async page(_, { to = join(WEB, 'src/images/dogs') }) {
+    const folder = resolve(to);
+    const each = [...WAITING, ...FUR];
+    await Promise.all(each.map(async (job) => say(await crew.do(onPaper, { ...job, folder }))));
   },
   group: (_, { to = join(ROOT, 'packages/ui/src/images/group.webp') }) => group(resolve(to)),
 };

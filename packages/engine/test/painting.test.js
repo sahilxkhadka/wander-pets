@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DogStage } from '../src/dog-stage.js';
 import { PICTURES } from '../src/clips.js';
+import { PAPER } from '../src/dogs/names.js';
 import { startFrom } from '../src/dogs/own.js';
 import { openNews, reelKey } from '../src/shelf.js';
 
@@ -209,4 +210,19 @@ it('is drawn where it cannot be painted', async () => {
   stage.remove();
   await come({ paint: 'never' }).show(pepper);
   expect(ready).toEqual(['drawn']);
+});
+
+it('is painted on paper when its place is not wanted, and keeps the place it has', async () => {
+  const brought = [];
+  await come({ cutout: true }).show(pepper);
+  expect(stage.view.now.dog.place).toBe(PAPER);
+  expect(studio().dog).toMatchObject({ ...pepper, place: PAPER });
+  expect(document.body.classList.contains('wander-cutout')).toBe(true);
+  stage.on.ready = (dog) => brought.push(dog);
+  await stage.show({ ...pepper, coat: 'black' });
+  expect(brought[0]).toMatchObject({ coat: 'black', place: pepper.place });
+
+  stage.choose('drawn');
+  await stage.show(pepper);
+  expect(stage.view.now.dog.place).toBe(pepper.place); // a dog that is not painted takes its light from there
 });

@@ -1,6 +1,5 @@
 // The live parts of each place: grass that bends under the paws, leaves on the ground and in the air, snowflakes, dust in the light, paw prints.
 import * as THREE from 'three';
-import { MATTE } from './places.js';
 const { sin, cos, abs, sqrt, min, max, PI, floor } = Math;
 const lerp = (a, b, t) => a + (b - a) * t;
 const seeded = (a) => () => {
@@ -54,12 +53,12 @@ export function grass(stage, n) {
     #include <bsdfs>
     #include <lights_pars_begin>
     #include <shadowmap_pars_fragment>
-    uniform sampler2D near_,dim;varying vec2 vUv2;varying vec3 vK;vec3 dec(vec3 c){c=pow(c,vec3(2.2));return c/(1.02-c);}${stage.alone ? 'uniform vec3 centre;' + MATTE : ''}
+    uniform sampler2D near_,dim;varying vec2 vUv2;varying vec3 vK;vec3 dec(vec3 c){c=pow(c,vec3(2.2));return c/(1.02-c);}
     void main(){vec3 a=dec(mix(textureLod(near_,vUv2,2.).rgb,textureLod(near_,vUv2,4.5).rgb,.6)),b=min(dec(textureLod(dim,vUv2,2.5).rgb),a);float s=1.;
     #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
       vec4 c=vDirectionalShadowCoord[0];if(c.x>0.&&c.x<1.&&c.y>0.&&c.y<1.&&c.z<1.)s=texture(directionalShadowMap[0],vec3(c.xy,c.z-.002));
     #endif
-      vec3 blade=mix(.5,1.42,vK.x)*vK.z*vec3(1.,mix(1.,1.05,vK.x),1.),col=(b*vK.y+(a-b)*s)*blade;${stage.alone ? 'float d=distance(vec2(vUv2.x-.5,.5-vUv2.y)*480.,centre.xz);gl_FragColor=shade(a*blade,col,smoothstep(128.,84.,d));}' : `gl_FragColor=vec4(col,1.);${END}}`}`,
+      vec3 blade=mix(.5,1.42,vK.x)*vK.z*vec3(1.,mix(1.,1.05,vK.x),1.),col=(b*vK.y+(a-b)*s)*blade;gl_FragColor=vec4(col,1.);${END}}`,
     /* glsl */ `#include <common>
     #include <shadowmap_pars_vertex>
     attribute vec4 iA,iB;uniform vec4 paw[4];uniform vec4 ball[22];uniform float time;varying vec2 vUv2;varying vec3 vK;
@@ -383,11 +382,11 @@ export function dressStage(stage, level) {
       if (!E[k]) stage.scene.add((E[k] = make()));
       E[k].visible = true;
     };
-    if (P.grass) on('grass', () => grass(stage, level.grass));
-    if (stage.alone) {
+    if (stage.cutout) {
       u.marks.value = 0;
       return;
     }
+    if (P.grass) on('grass', () => grass(stage, level.grass));
     if (P.leaves) on('leaves', () => leaves(stage));
     if (P.flakes) {
       on('flakes', () =>
@@ -424,7 +423,7 @@ export function dressStage(stage, level) {
   };
   stage.tick = (actor, dt) => {
     stage.follow(actor, dt);
-    if (stage.alone) return;
+    if (stage.cutout) return;
     if (stage.place.leaves && E.leaves) E.leaves.userData.tick(dt);
     if (stage.place.prints && stage.prints) stage.prints.tick(actor, stage, dt);
   };

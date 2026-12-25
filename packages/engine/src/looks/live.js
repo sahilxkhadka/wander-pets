@@ -47,7 +47,7 @@ export class DogView {
     const r = (this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: !!opt.alone,
+      alpha: !!opt.cutout,
       powerPreference: 'low-power',
     }));
     r.toneMapping = THREE.CustomToneMapping;
@@ -56,7 +56,7 @@ export class DogView {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 6, 9000);
     this.stage = new Stage(r, this.scene);
-    if (opt.alone) this.stage.matte();
+    if (opt.cutout) this.stage.matte();
     this.props = new Props(this.scene);
     dressStage(this.stage, { grass: GRASS });
     this.orbit = new OrbitControls(this.camera, canvas);
@@ -89,10 +89,8 @@ export class DogView {
     this.seen = 0;
     this.pointer();
     this.size();
-    if (!opt.alone) {
-      this.watch = new ResizeObserver(() => this.size());
-      this.watch.observe(canvas.parentElement);
-    }
+    this.watch = new ResizeObserver(() => this.size());
+    this.watch.observe(canvas.parentElement);
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       if (this.over) return;
@@ -199,7 +197,7 @@ export class DogView {
     const dip = this.dip(g, rig);
     const actor = new Actor(rig, info);
     const d = { info, rig, look, actor, place: PLACES[info.set], count: g.count, rough: 1 };
-    actor.sink = d.place.sink;
+    actor.sink = this.stage.cutout ? 0 : d.place.sink;
     actor.dip = dip;
     actor.turn = (a) => play(actor, 'turnTo', a);
     actor.wish = (n) => {
@@ -478,9 +476,10 @@ export class DogView {
 
   curtain() {
     return this.now && !this.lost
-      ? curtain(this.canvas.parentElement, (g, k) => {
+      ? curtain(this.canvas.parentElement, (g, k, x) => {
           this.draw();
-          g.drawImage(this.canvas, 0, 0, this.canvas.clientWidth * k, this.canvas.clientHeight * k);
+          const { clientWidth: w, clientHeight: h } = this.canvas;
+          g.drawImage(this.canvas, -x * k, 0, w * k, h * k);
         })
       : null;
   }

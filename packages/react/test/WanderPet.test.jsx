@@ -47,6 +47,18 @@ it('shows one of the five', () => {
   expect(screen.getByTitle('My dog').className).toBe('wander-pets mine');
 });
 
+it('can leave the place out, and makes a new stage when that changes', () => {
+  const { rerender } = render(<WanderPet dog="rusty" mood="rest" />);
+  const first = theStage();
+  expect(first.cutout).toBe(false);
+  rerender(<WanderPet dog="rusty" mood="rest" cutout />);
+  expect(first.remove).toHaveBeenCalledOnce();
+  expect(theStage()).not.toBe(first);
+  expect(theStage().cutout).toBe(true);
+  expect(theStage().show).toHaveBeenCalledExactlyOnceWith('rusty');
+  expect(theStage().feel).toHaveBeenCalledWith('rest');
+});
+
 it('takes one of the five to another place', () => {
   render(<WanderPet dog="rusty" place="beach" />);
   expect(theStage().show.mock.lastCall[0]).toEqual({

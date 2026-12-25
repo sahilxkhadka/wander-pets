@@ -9,6 +9,8 @@ export const folder = dirname(fileURLToPath(import.meta.url));
 
 export const DOGS = ['shadow', 'bodhi', 'rusty', 'tiger', 'toffee'];
 export const LOOKS = ['film', 'pixel', 'drawn', 'live'];
+/** What there is for them: the looks, and the films for `<WanderPet cutout />`, which shows a dog without its place. */
+export const PARTS = [...LOOKS, 'cutout'];
 
 // what a look needs of every place, as the ends of the names in img/
 const PLACES = {
@@ -16,6 +18,7 @@ const PLACES = {
   pixel: ['pixel'],
   drawn: ['paint'],
   live: ['wide', 'near', 'dim', 'sky', 'sun'],
+  cutout: [],
 };
 
 /**
@@ -23,9 +26,9 @@ const PLACES = {
  * @param {{ dogs?: string[], looks?: string[] }} [choice] everything, unless told otherwise
  * @returns {string[]}
  */
-export function filesFor({ dogs = DOGS, looks = LOOKS } = {}) {
+export function filesFor({ dogs = DOGS, looks = PARTS } = {}) {
   for (const dog of dogs) if (!DOGS.includes(dog)) throw Error(`There is no dog called ${dog}.`);
-  for (const look of looks) if (!LOOKS.includes(look)) throw Error(`There is no look ${look}.`);
+  for (const look of looks) if (!PARTS.includes(look)) throw Error(`There is no look ${look}.`);
   const ends = looks.flatMap((look) => PLACES[look]);
   const pictures = readdirSync(join(folder, 'img')).filter((file) => {
     const [name, end] = file.replace('.webp', '').split('-');
@@ -33,7 +36,7 @@ export function filesFor({ dogs = DOGS, looks = LOOKS } = {}) {
     return DOGS.includes(name) || ends.includes(end); // the editor for home-made dogs shows all five faces
   });
   const clips = looks
-    .filter((look) => look === 'film' || look === 'pixel')
+    .filter((look) => ['film', 'pixel', 'cutout'].includes(look))
     .flatMap((look) =>
       dogs.flatMap((dog) => [
         `${look}/${dog}.json`,
@@ -41,7 +44,8 @@ export function filesFor({ dogs = DOGS, looks = LOOKS } = {}) {
       ]),
     );
   // with this one the page finds out whether a browser can play films that one can see through
-  const test = looks.includes('film') ? ['film/see-through.webm'] : [];
+  const hasFilms = looks.includes('film') || looks.includes('cutout');
+  const test = hasFilms ? ['film/see-through.webm'] : [];
   return [...pictures.map((file) => `img/${file}`), ...clips, ...test];
 }
 

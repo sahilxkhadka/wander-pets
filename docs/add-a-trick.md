@@ -47,9 +47,10 @@ This paints a few pictures of the clip side by side into `look.png`, in seconds,
 
 ```sh
 npm run paint -- films all --clips nod
+npm run paint -- cutouts all --clips nod
 ```
 
-This adds the clip to all five dogs, as a film and in pixels. It takes about half a minute for all of them on four cores. Home-made dogs learn it by themselves: their painter goes through the same list of clips.
+This adds the clip to all five dogs, as a film, in pixels, and as a film without the place. It takes about a minute for all of them on four cores. Home-made dogs learn it by themselves: their painter goes through the same list of clips.
 
 The buttons show the dog in the middle of the trick. Say in `MOMENTS` of [`tools/paint/poses.js`](../tools/paint/poses.js) when and from which side it can be recognised best, then `npm run paint tricks all`.
 

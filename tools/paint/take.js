@@ -51,8 +51,9 @@ export class Take {
   }
 
   /** Makes the small film, and gives its size in bytes. every: there is a whole picture at least so often, all others say only
-   * what is new in them; isLong: the dog has long hair, that takes more care. */
-  async save(to, { width, height, isLong, every }) {
+   * what is new in them; isLong: the dog has long hair, that takes more care; rough: how
+   * roughly the others may be drawn, from 0 to 63. */
+  async save(to, { width, height, isLong, rough, every }) {
     this.recorder.stdin.end();
     await this.recorder.ended;
     const size = `scale=${even(width)}:${even(height)}:flags=lanczos`;
@@ -66,7 +67,7 @@ export class Take {
       await ffmpeg(film, twice, words('-pass 1 -f null'), devNull).ended;
       await ffmpeg(film, twice, words('-pass 2'), to).ended;
     } else {
-      await ffmpeg(film, words('-crf 40 -cpu-used 1'), to).ended;
+      await ffmpeg(film, words(`-crf ${rough} -cpu-used 1`), to).ended;
     }
     return (await stat(to)).size;
   }

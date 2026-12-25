@@ -2,6 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PICTURES } from '../src/clips.js';
+import { PAPER } from '../src/dogs/names.js';
 import { startFrom } from '../src/dogs/own.js';
 
 const pepper = { ...startFrom('tiger'), name: 'Pepper', coat: 'gold' };
@@ -74,6 +75,14 @@ it('throws away what was painted of dogs that are gone, with all their clips', a
   await expect(shelf.keepClip(a, 'wag', files(), about)).rejects.toThrow('thrown away');
   await shelf.forget();
   expect(await shelf.reelOf(b)).toBeNull();
+});
+
+it('keeps a dog that was painted without its place, as long as the dog is there', async () => {
+  const alone = await begin({ ...pepper, place: PAPER });
+  await shelf.keepOnly([pepper]);
+  expect(await shelf.reelOf(alone)).not.toBeNull();
+  await shelf.keepOnly([]);
+  expect(await shelf.reelOf(alone)).toBeNull();
 });
 
 it('has room for twelve painted dogs, and the one not seen for longest goes first', async () => {

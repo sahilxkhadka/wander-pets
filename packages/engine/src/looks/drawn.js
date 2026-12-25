@@ -44,7 +44,7 @@ export class DrawnView {
     this.on = on;
     this.test = opt.test || {};
     this.still = matchMedia('(prefers-reduced-motion: reduce)');
-    this.set = new Scenery(scene, 'paint');
+    this.set = new Scenery(scene, 'paint', opt.cutout);
     const layer = () => {
       const c = document.createElement('canvas');
       c.className = 'wander-cast';
@@ -932,7 +932,7 @@ export class DrawnView {
     });
   }
   curtain() {
-    return this.now ? curtain(this.set.scene, (g, k) => this.layers(g, k, 0, 0)) : null;
+    return this.now ? curtain(this.set.scene, (g, k, x) => this.layers(g, k, x, 0)) : null;
   }
   setQuality() {
     return false;

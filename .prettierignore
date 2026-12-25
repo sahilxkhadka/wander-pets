@@ -1,5 +1,6 @@
 dist
 package-lock.json
+packages/assets/cutout
 packages/assets/film
 packages/assets/pixel
 extensions/vscode/test/heard

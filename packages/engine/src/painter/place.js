@@ -1,4 +1,4 @@
-// The five places as the painter sees them: their light and their ground.
+// The places as the painter sees them: their light and their ground.
 //
 // The still pictures of the places (packages/assets/img/<place>-still.webp) were made with a camera that looks at a spot
 // 27 cm above the ground, from 218 cm away. A dog is painted with the same camera, so its paws are where the ground is;
@@ -50,6 +50,13 @@ export const PLACES = {
     ...{ keep: [0.42, 0.5, 0.64], ground: '#cdb086' },
     ...{ lamp: [48, 40], lampc: [0.95, 0.88, 0.77], rimc: [1.1, 0.88, 0.64] },
     sky: { low: [0.52, 0.45, 0.36] },
+  },
+  // no place, but what is behind the dog on somebody's page: its shadow darkens that, whatever colour it has
+  paper: {
+    ...{ el: 7, far: 212, sun: [106, 38, 6], sink: 0 },
+    ...{ keep: [0.45, 0.45, 0.45], ground: '#ffffff' },
+    ...{ lamp: [48, 44], lampc: [1, 0.96, 0.9], rimc: [1, 0.94, 0.84] },
+    sky: { low: [0.52, 0.5, 0.47] },
   },
 };
 
@@ -160,6 +167,7 @@ export class Place {
 
   /** Takes away from a large picture what is below the grass, the leaves or the snow. */
   hides(paint, cam) {
+    if (!this.about.sink) return;
     const { W, H, o, r, u, f, k } = cam;
     const far = new Float32Array(paint.buffer, paint.byteOffset, paint.length);
     const highest = this.about.sink + 3;

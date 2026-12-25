@@ -1,6 +1,7 @@
 // The browser's own database keeps what takes long to make: dogs that have been grown, and the painted clips of home-made
 // dogs.
 import { PICTURES } from './clips.js';
+import { PAPER } from './dogs/names.js';
 import { lookKey } from './dogs/own.js';
 
 const VERSION = 3; // raise it when the dogs change, so that old ones are made again
@@ -150,7 +151,7 @@ async function dropReel(key) {
 
 /** Throws away what was painted of all home-made dogs but these. */
 export async function keepOnly(dogs) {
-  const wanted = new Set(dogs.map(reelKey));
+  const wanted = new Set(dogs.flatMap((dog) => [reelKey(dog), reelKey({ ...dog, place: PAPER })]));
   for (const key of await look('reels', (reels) => reels.getAllKeys(), [])) {
     if (!wanted.has(key)) await dropReel(key);
   }

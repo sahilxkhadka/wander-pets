@@ -48,7 +48,9 @@ export default {
 npx wander-pets-assets public/wander-pets --dogs rusty,bodhi --looks film,pixel
 ```
 
-Leave out `dogs` and `looks` and you get everything, which is 45 MB. If the files are somewhere else, say so before the first dog: `configure({ assets: 'https://cdn.example.com/wander-pets/' })`.
+With `cutout`, the dog without its place, add `cutout` to the looks. Then it has films without grass or snow over its paws.
+
+Leave out `dogs` and `looks` and you get everything, which is 72 MB. If the files are somewhere else, say so before the first dog: `configure({ assets: 'https://cdn.example.com/wander-pets/' })`.
 
 On a server that renders pages, the box comes empty and the dog arrives in the browser. The package says `'use client'` by itself.
 
@@ -64,6 +66,7 @@ On a server that renders pages, the box comes empty and the dog arrives in the b
 | `label`      | What a screen reader says. Default: `Rusty, a dog`                                                        |
 | `quality`    | How much fur a dog in live 3D has: `auto`, `light` or `full`                                              |
 | `paint`      | Whether a home-made dog is painted now (`auto`), when you say so (`later`), or `never`                    |
+| `cutout`     | Without its place: the dog stands on your page, with its shadow                                           |
 | `draft`      | The dog is being changed: it stands still and shows every change at once                                  |
 | `children`   | Shown over the dog                                                                                        |
 

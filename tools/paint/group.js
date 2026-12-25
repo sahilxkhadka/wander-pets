@@ -1,4 +1,4 @@
-// All five dogs in one picture, on the beach: for the web page, and for the first page of the Chrome extension.
+// All five dogs in one picture, on the beach: for the first page of the Chrome extension.
 import { placeAt, image, lay } from './canvas.js';
 import { filmsOf } from './dogs.js';
 import { SPAN } from '@wander-pets/engine';
