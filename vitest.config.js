@@ -17,5 +17,6 @@ export default defineConfig({
   test: {
     include: ['{apps,extensions,packages,tools}/*/test/**/*.test.{js,jsx}', 'tools/test/*.test.js'],
     restoreMocks: true,
+    testTimeout: 30_000, // to paint a few pictures takes a small computer a while
   },
 });
