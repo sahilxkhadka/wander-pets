@@ -6,12 +6,12 @@
 .looks legend {
   margin-bottom: 10px;
   padding: 0;
-  font-weight: 700;
+  font-weight: 650;
 }
 .looks > div {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px;
 }
 .looks label {
   position: relative;
@@ -28,44 +28,49 @@
 }
 .looks span {
   display: grid;
-  gap: 7px;
-  padding: 3px 3px 7px;
-  border: 1.5px solid var(--edge);
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 var(--lip) 0 var(--edge);
-  font-size: max(13px, 0.9em);
-  font-weight: 600;
-  line-height: 1.1;
+  gap: 9px;
+  color: var(--soft);
+  font-size: max(13px, 0.94em);
+  font-weight: 500;
+  line-height: 1.2;
   text-align: center;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease,
-    border-color 0.15s ease;
+  transition: color 0.16s ease;
+}
+.looks b {
+  font-weight: inherit;
 }
 .looks i {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--sheet) 0 0 / 500% 100% no-repeat;
+  transition: box-shadow 0.18s ease;
 }
-.looks label:hover span {
-  border-color: var(--deep);
-}
+.looks label:hover span,
 .looks input:checked + span {
-  border-color: var(--deep);
-  background: var(--accent);
-  box-shadow: 0 0 0 var(--deep);
-  color: var(--on-accent);
-  transform: translateY(var(--lip));
+  color: var(--ink);
+}
+.looks label:hover i {
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 4.5px color-mix(in oklab, var(--ink) 30%, var(--paper));
+}
+.looks input:checked + span i {
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5.5px var(--strong);
+}
+.looks input:checked + span b {
+  font-weight: 650;
 }
 .looks input:focus-visible + span {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  border-radius: 8px;
+  outline: 2px solid var(--ink);
+  outline-offset: 8px;
 }
 .looks p {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 @media (forced-colors: active) {
   .looks input:checked + span {

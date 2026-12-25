@@ -1,0 +1,47 @@
+.panel {
+  --photo: max(46px, 14%); /* six in a row */
+  display: grid;
+  gap: 44px;
+}
+.panel h2,
+.panel legend {
+  margin-bottom: 18px;
+  font: 640 1.45rem/1 var(--title);
+  letter-spacing: -0.025em;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.tricks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+@media (min-width: 940px) and (max-width: 1240px) {
+  .panel fieldset {
+    column-gap: 10px;
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 480px) {
+  .panel {
+    gap: 36px;
+  }
+  .panel fieldset {
+    column-gap: 8px;
+    font-size: 0.89rem;
+  }
+  .panel fieldset > div {
+    gap: 10px;
+  }
+  .tricks {
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+  .panel p {
+    font-size: 1rem;
+  }
+}

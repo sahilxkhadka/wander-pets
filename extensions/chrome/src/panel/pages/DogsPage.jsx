@@ -77,7 +77,6 @@ export function DogsPage({ state, faces, painting, onEdit }) {
       <div className="row">
         <button type="button" className="main" onClick={() => onEdit(null)}>
           Make your own dog
-          <Icon name="plus" />
         </button>
         <button ref={paste} type="button" aria-expanded={hasForm} onClick={() => setForm(!hasForm)}>
           Add from a code

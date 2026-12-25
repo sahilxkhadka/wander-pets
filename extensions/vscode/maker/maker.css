@@ -56,6 +56,8 @@ p {
   --accent: var(--wander-accent);
   --on-accent: var(--wander-on-accent);
   --deep: var(--wander-deep);
+  --strong: var(--wander-accent);
+  --on-strong: var(--wander-on-accent);
   position: relative;
   margin: 0;
 }

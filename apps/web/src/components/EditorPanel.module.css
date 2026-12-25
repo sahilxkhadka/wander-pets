@@ -1,75 +1,39 @@
 .panel {
-  --below: 250px;
   display: grid;
   gap: 28px;
-  max-width: 760px;
-  padding: 0 var(--side) 32px;
+  padding-bottom: 8px;
 }
 .panel header {
   position: sticky;
   z-index: 2;
-  top: var(--below);
+  top: var(--below-stage);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 20px;
-  padding-block: 18px 14px;
-  background: var(--page);
+  gap: 12px;
+  margin-block: -12px;
+  padding-block: 12px 14px;
+  background: var(--paper);
 }
 .panel header h2 {
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
   overflow-wrap: anywhere;
 }
 .panel header div {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 10px;
 }
 .name {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  font-weight: 600;
 }
 .name input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 12px;
-  border: 1px solid var(--soft);
-  border-radius: 4px;
-  background: none;
-}
-.papers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.papers legend {
-  margin-bottom: 8px;
-  padding: 0;
-  font-weight: 700;
-}
-.papers input {
-  width: 56px;
-  height: 40px;
-  margin: 0;
-  border-radius: 4px;
-  cursor: pointer;
-  appearance: none;
-}
-.papers input:checked {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-.papers input:focus-visible {
-  outline-offset: 5px;
+  min-height: 50px;
+  font-size: 1.15rem;
 }
 .remove {
   justify-self: start;
-  color: var(--danger);
-}
-@media (width >= 900px), (width >= 640px) and (aspect-ratio >= 1) {
-  .panel {
-    --below: 0px;
-    padding-inline: clamp(28px, 4vw, 64px);
-  }
 }

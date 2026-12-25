@@ -5,7 +5,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fromCode, startFrom, toCode } from '@wander-pets/react';
 import { App } from '../src/App.jsx';
 import { MOST_DOGS } from '../src/hooks/useKennel.js';
-import { PAPERS } from '../src/papers.js';
 
 const stage = vi.hoisted(() => ({
   play: vi.fn(() => true),
@@ -35,14 +34,12 @@ vi.mock(import('@wander-pets/react'), async (load) => {
 const pepper = { ...startFrom('rusty'), name: 'Pepper', coat: 'grey', place: 'beach' };
 const linkTo = (dog) => `#${new URLSearchParams({ dog: toCode(dog) })}`;
 const theDog = () => screen.getByTestId('dog').textContent;
-const radio = (name) => screen.getByRole('radio', { name });
-const waiting = () => within(screen.getByRole('group', { name: 'Dogs' }));
+const kennel = () => within(screen.getByRole('group', { name: 'Choose a dog' }));
 const button = (name) => screen.getByRole('button', { name });
 const kept = (what = 'wander-pets') => JSON.parse(localStorage.getItem(what));
 
 beforeEach(() => {
   localStorage.clear();
-  document.head.innerHTML = '<meta name="theme-color" />';
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
@@ -50,15 +47,13 @@ afterEach(() => {
   history.replaceState(null, '', '/');
 });
 
-it('brings the dog that is chosen, on paper of its colour', async () => {
+it('brings the dog that is chosen, and the colours of its place', async () => {
   render(<App />);
   expect(theDog()).toBe('Shadow auto');
-  await userEvent.click(radio('Tiger'));
-  await userEvent.click(radio('Pixel art'));
+  await userEvent.click(kennel().getByRole('radio', { name: 'Tiger' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Pixel art' }));
   expect(theDog()).toBe('Tiger pixel');
-  const [, colour] = PAPERS.room;
-  expect(document.documentElement.style.getPropertyValue('--paper')).toBe(colour);
-  expect(document.querySelector('meta').content).toBe(colour);
+  expect(document.documentElement.dataset.place).toBe('room');
 
   cleanup();
   render(<App />);
@@ -69,31 +64,7 @@ it('asks for tricks', async () => {
   render(<App />);
   await userEvent.click(button('High five'));
   expect(stage.play).toHaveBeenCalledWith('five');
-});
-
-it('shows a dog alone or in the place where it lives', async () => {
-  render(<App />);
-  expect(stage.told.cutout).toBe(true);
-  await userEvent.click(radio('Snowy pines'));
-  expect(stage.told.cutout).toBe(false);
-  await userEvent.click(radio('Rusty'));
-  expect(radio('Autumn woods').checked).toBe(true);
-
-  await userEvent.click(button('New dog'));
-  expect(stage.told.cutout).toBe(true); // there one chooses its paper
-});
-
-it('lets the dogs wait that are not in front', async () => {
-  const { container } = render(<App />);
-  const pictures = () => container.querySelectorAll('img[data-spot]');
-  expect(pictures()).toHaveLength(4);
-  expect(waiting().getAllByRole('radio')).toHaveLength(5);
-  expect(waiting().getByRole('radio', { name: 'Shadow' }).checked).toBe(true);
-  cleanup();
-
-  history.replaceState(null, '', linkTo(pepper));
-  render(<App />);
-  expect(document.querySelectorAll('img[data-spot]')).toHaveLength(5);
+  expect(screen.getByText('High five!')).toBeTruthy();
 });
 
 it('makes, changes and removes a dog', async () => {
@@ -103,13 +74,13 @@ it('makes, changes and removes a dog', async () => {
   expect(kept().own).toEqual([]); // it needs a name
 
   await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Salt');
-  await userEvent.click(radio('White'));
+  await userEvent.click(screen.getByRole('radio', { name: 'White' }));
   await userEvent.click(button('Save'));
   expect(theDog()).toBe('Salt shadow snow auto');
   expect(kept().own).toMatchObject([{ name: 'Salt', base: 'shadow', coat: 'white' }]);
 
   await userEvent.click(button('Change Salt'));
-  await userEvent.click(radio('Salmon'));
+  await userEvent.click(screen.getByRole('radio', { name: 'Living room' }));
   await userEvent.click(button('Cancel'));
   expect(theDog()).toBe('Salt shadow snow auto');
 
@@ -148,7 +119,8 @@ it('takes a portrait of a dog somebody has made, and a new one after a change', 
   render(<App />);
   const [{ id }] = kept().own;
   const comes = () => act(() => stage.told.onReady(kept().own[0], 'still'));
-  const face = () => radio('Pepper').parentElement.querySelector('img');
+  const face = () =>
+    kennel().getByRole('radio', { name: 'Pepper' }).parentElement.querySelector('img');
   expect(face()).toBeNull();
   await comes();
   expect(face().src).toMatch(/^data:image/);
@@ -157,7 +129,7 @@ it('takes a portrait of a dog somebody has made, and a new one after a change', 
   expect(Object.keys(kept('wander-pets-faces'))).toEqual([id]);
 
   await userEvent.click(button('Change Pepper'));
-  await userEvent.click(radio('White'));
+  await userEvent.click(screen.getByRole('radio', { name: 'White' }));
   await userEvent.click(button('Save'));
   expect(face()).toBeNull();
   await comes();
@@ -184,7 +156,7 @@ it('brings a dog along with a link, once', async () => {
   expect(theDog()).toBe('Pepper rusty beach auto');
   expect(location.hash).toBe('');
 
-  await userEvent.click(radio('Bodhi'));
+  await userEvent.click(kennel().getByRole('radio', { name: 'Bodhi' }));
   act(() => {
     history.replaceState(null, '', linkTo(pepper));
     window.dispatchEvent(new Event('hashchange'));

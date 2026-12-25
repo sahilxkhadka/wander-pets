@@ -9,8 +9,7 @@ import { portrait } from './faces.js';
 import { cutouts, films } from './films.js';
 import { group } from './group.js';
 import { look } from './look.js';
-import { FUR, WAITING, onPaper } from './paper.js';
-import { ASSETS, ROOT, VSCODE, WEB } from './paths.js';
+import { ASSETS, ROOT, VSCODE } from './paths.js';
 import { place } from './places.js';
 import { poses } from './poses.js';
 import { strips } from './strips.js';
@@ -28,8 +27,7 @@ const HELP = `Paints the dogs. No graphics card is needed.
   npm run paint faces <dogs>          portraits, for the lists of dogs and the notifications
   npm run paint tricks <dogs>         the dog in each of its tricks, small, for the buttons
   npm run paint places <places>       the places in pixels, out of their still pictures
-  npm run paint group                 all five dogs in one picture, for Chrome
-  npm run paint page                  the dogs that wait at the top of the web page, and how one gets its fur
+  npm run paint group                 all five dogs in one picture, for the web page and Chrome
 
   --to <file or folder>               writes somewhere else
 
@@ -92,11 +90,6 @@ const COMMANDS = {
     const each = namesIn(places, 'place', Object.values(HOMES));
     const folder = resolve(to);
     await Promise.all(each.map(async (name) => say(await crew.do(place, { name, folder }))));
-  },
-  async page(_, { to = join(WEB, 'src/images/dogs') }) {
-    const folder = resolve(to);
-    const each = [...WAITING, ...FUR];
-    await Promise.all(each.map(async (job) => say(await crew.do(onPaper, { ...job, folder }))));
   },
   group: (_, { to = join(ROOT, 'packages/ui/src/images/group.webp') }) => group(resolve(to)),
 };

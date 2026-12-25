@@ -3,9 +3,10 @@
   justify-items: start;
   gap: 9px;
   padding: 13px 14px 16px;
-  border: 1.5px solid var(--edge);
+  border: 1px solid var(--edge);
   border-radius: 16px;
   background: var(--card);
+  box-shadow: var(--near);
 }
 .card b {
   font-size: 1.07rem;
@@ -14,18 +15,18 @@
 }
 .card progress {
   width: 100%;
-  height: 13px;
+  height: 6px;
   overflow: hidden;
-  border: 1.5px solid var(--edge);
-  border-radius: 7px;
-  background: var(--paper);
+  border: 0;
+  border-radius: 3px;
+  background: var(--edge);
   appearance: none;
 }
 .card progress::-webkit-progress-bar {
-  background: var(--paper);
+  background: var(--edge);
 }
 .card progress::-webkit-progress-value {
-  border-right: 2px solid var(--deep);
-  background: var(--accent);
+  border-radius: 3px;
+  background: var(--strong);
   transition: width 0.5s linear;
 }

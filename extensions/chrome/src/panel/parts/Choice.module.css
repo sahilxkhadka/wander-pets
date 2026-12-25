@@ -7,7 +7,7 @@
 .choice legend {
   margin-bottom: 8px;
   padding: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 .choice > div {
   display: grid;
@@ -15,9 +15,8 @@
   grid-auto-flow: column;
   gap: 0;
   padding: 3px;
-  border: 1.5px solid var(--edge);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--edge) 45%, var(--paper));
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ink) 7%, var(--paper));
 }
 .choice label {
   position: relative;
@@ -36,21 +35,22 @@
   display: grid;
   place-items: center;
   min-height: 34px;
-  padding: 4px 8px 2px;
+  padding: 4px 8px;
   border-radius: 9px;
-  font-weight: 600;
+  color: var(--soft);
+  font-weight: 550;
 }
 .choice label:hover span {
-  color: var(--deep);
+  color: var(--ink);
 }
 .choice input:checked + span {
   background: var(--card);
   box-shadow:
-    0 0 0 1.5px var(--deep),
-    0 2px 0 1.5px var(--deep);
+    var(--near),
+    0 0 0 1px var(--edge);
   color: var(--ink);
 }
 .choice input:focus-visible + span {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }

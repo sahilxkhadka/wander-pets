@@ -28,8 +28,7 @@ On four processor cores one dog takes about five minutes as films and pixels, an
 | `faces`   | The portraits in `packages/assets/img` and `extensions/chrome/icons`                           |
 | `tricks`  | The sixteen tricks as small pictures for buttons: `packages/assets/img/*-tricks.webp`          |
 | `places`  | The five places in pixels (`packages/assets/img/*-pixel.webp`), from their still pictures      |
-| `group`   | All five dogs on the beach, for Chrome                                                         |
-| `page`    | The see-through dogs that wait on the web page, and Shadow with no hair, some and all of it    |
+| `group`   | All five dogs on the beach, for the web page and Chrome                                        |
 
 ## How a dog is painted
 

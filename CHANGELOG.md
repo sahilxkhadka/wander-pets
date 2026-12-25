@@ -12,25 +12,19 @@ The dogs have a name of their own now, and everything has a new look.
 - A new logo: a W that walks. All icons are made from it.
 - The extensions are new ones to Chrome and VS Code because of the name. Remove Good Dog when you install Wander Pets, or you have two dogs. Copy the codes of your own dogs first: they do not move over by themselves.
 
-**The web page**
+**The web page and Chrome**
 
-- New from the ground up. The dogs stand on plain coloured paper, as in a photo studio, and the others wait behind the one in front. Click one and it comes forward.
-- The tricks are words that you click.
-- With "Background" you see a dog in the place where it lives.
-
-**Chrome**
-
-- New from the ground up: paper in the colours of the place where the dog is, by day and by night, with new type and new icons.
-- Buttons are keys now. They stand above the page and go down when you press them.
-- The buttons for tricks show your dog doing the trick.
-- You choose a dog by its photo, and a look by a picture of what it does to the dog.
-- Chrome 123 or newer is needed.
+- A new look, in the colours of the place where the dog is, by day and by night.
+- The dog is a large photo that moves. The other dogs are portraits beside it, and a ring goes around the one that is there.
+- Every trick button shows the dog in the middle of that trick, on its own shadow.
+- The panel of Chrome has a line between the dog and the page that grows while the time runs.
+- Both need a browser from 2024 or newer (Chrome 123).
 
 **React**
 
 - New: `cutout` shows the dog alone, on whatever your page has behind it. It works with every look and with home-made dogs.
 - New: `<TrickPicture />`, the dog in the middle of a trick, for buttons.
-- `places.css` has colours for the night, too, and three more: `--wander-edge`, `--wander-deep` and `--wander-on-accent`.
+- `places.css` has colours for the night, too, and five more: `--wander-edge`, `--wander-deep`, `--wander-on-accent`, and `--wander-strong` with `--wander-on-strong` for a main button. The living room is green now instead of purple.
 
 ## 1.4.0
 

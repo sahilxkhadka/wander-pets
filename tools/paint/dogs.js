@@ -17,9 +17,7 @@ let now = {}; // the dog that was painted last, because getting one ready takes 
 /** A dog for the painter. There is room for one at a time. */
 export async function paintedDog(name, hairs = 120000) {
   painter ??= Painter.load(await file('painter/fur.wasm'), await file('painter/model'));
-  if (now.name !== name || now.hairs !== hairs) {
-    now = { name, hairs, dog: (await painter).dog(dogOf(name), { hairs }) };
-  }
+  if (now.name !== name) now = { name, dog: (await painter).dog(dogOf(name), { hairs }) };
   return now.dog;
 }
 
@@ -27,8 +25,8 @@ export async function paintedDog(name, hairs = 120000) {
 const FINE = { over: 4, sky: 48 };
 
 /** A dog on the stage of its films, at home or somewhere else. */
-export async function filmsOf(name, place = HOMES[name], hairs = undefined) {
-  const dog = await paintedDog(name, hairs);
+export async function filmsOf(name, place = HOMES[name]) {
+  const dog = await paintedDog(name);
   if (now.films?.place.name !== place) now.films = new Films(dog, place, FINE);
   return now.films;
 }

@@ -8,11 +8,9 @@
   top: 50%;
   left: 50%;
   width: min(150px, 42%);
-  padding: 7px 7px 20px;
-  border-radius: 6px;
-  background: #fffefb;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
-  transform: translate(-50%, -62%) rotate(-2deg);
+  border-radius: 24%;
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.4);
+  transform: translate(-50%, -62%);
 }
 .header {
   position: absolute;
@@ -20,10 +18,12 @@
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  padding: 10px 11px 0 14px;
+  padding: 11px 12px 48px 15px;
+  text-shadow: 0 0 10px rgb(10 16 12 / 0.55);
+  /* a little shade behind the name, whatever is on the picture */
+  background: linear-gradient(rgb(10 16 12 / 0.52), rgb(10 16 12 / 0.3) 45%, transparent);
   pointer-events: none;
 }
-/* the name on a strip of paper */
 .header > div {
   flex: 1;
   min-width: 0;
@@ -37,44 +37,40 @@
   white-space: nowrap;
 }
 .header h1 {
-  padding: 0 0.16em 0.06em 0.12em;
-  color: #fffdf5;
-  font-size: 1.95rem;
-  font-weight: 820;
+  color: #fff;
+  font: 640 1.6rem/1.15 var(--title);
   letter-spacing: -0.03em;
-  line-height: 1.12;
-  -webkit-text-stroke: 0.2em #16231b;
-  paint-order: stroke fill;
 }
 .header p {
-  margin-top: 1px;
-  padding: 3px 9px 1px;
-  border-radius: 8px;
-  background: #16231b;
-  color: #fffdf5;
+  color: #fff;
   font-size: 0.93rem;
-  font-weight: 600;
   line-height: 1.3;
 }
 .header button {
+  border-color: transparent;
+  background: rgb(16 24 19 / 0.42);
+  box-shadow: none;
+  color: #fff;
   pointer-events: auto;
 }
+.header button:enabled:hover {
+  background: rgb(16 24 19 / 0.66);
+}
 
-/* What the trainer calls out: thick letters, cut out of paper */
+/* What the trainer calls out */
 .cue {
   position: absolute;
   top: 50%;
   right: 0;
   left: 0;
   padding: 0 14px;
-  color: #fffdf5;
-  font-size: 2.5rem;
-  font-weight: 850;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  color: #fff;
+  font: 640 2.2rem/1 var(--title);
+  letter-spacing: -0.04em;
   text-align: center;
-  -webkit-text-stroke: 0.2em #16231b;
-  paint-order: stroke fill;
+  text-shadow:
+    0 1px 2px rgb(10 16 12 / 0.5),
+    0 2px 22px rgb(10 16 12 / 0.7);
   pointer-events: none;
 }
 .cue span {
@@ -84,17 +80,16 @@
 @keyframes call {
   0% {
     opacity: 0;
-    transform: translateY(12px) rotate(-5deg) scale(0.8);
-    animation-timing-function: cubic-bezier(0.2, 1.7, 0.5, 1);
+    transform: translateY(10px);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
   }
   14%,
   82% {
     opacity: 1;
-    transform: rotate(-3deg);
+    transform: none;
   }
   100% {
     opacity: 0;
-    transform: rotate(-3deg) scale(0.94);
   }
 }
 .busy {
@@ -104,20 +99,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 15px 7px 11px;
-  border-radius: 13px;
-  background: #16231b;
-  color: #fffdf5;
-  font-weight: 600;
+  padding: 9px 15px 9px 12px;
+  border-radius: 12px;
+  background: rgb(16 24 19 / 0.88);
+  color: #fdfcf8;
+  font-weight: 500;
   white-space: nowrap;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 .busy i {
-  width: 18px;
-  height: 18px;
-  border: 3px solid rgb(255 250 240 / 0.3);
-  border-top-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(255 255 255 / 0.28);
+  border-top-color: #fff;
   border-radius: 50%;
   animation: turn 0.9s linear infinite;
 }
@@ -132,13 +127,13 @@
     grid-row: 1 / -1;
   }
   .header {
-    padding: 18px 18px 0 22px;
+    padding: 18px 18px 60px 22px;
   }
   .header h1 {
-    font-size: 3rem;
+    font-size: 2.6rem;
   }
   .cue {
-    font-size: 4.4rem;
+    font-size: 3.8rem;
   }
 }
 @media (max-height: 620px) {

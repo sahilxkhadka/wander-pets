@@ -4,9 +4,10 @@
   display: flex;
   align-items: stretch;
   gap: 7px;
-  padding: 0 0 25px 11px;
+  padding: 0 0 12px 12px;
 }
 .bar button {
+  --line: transparent;
   font-size: 0.87rem;
 }
 .treat {
@@ -15,13 +16,13 @@
   flex-direction: column;
   gap: 1px;
   width: 62px;
-  padding: 6px 4px 8px;
-  border-radius: 15px;
+  padding: 6px 4px 9px;
+  border-radius: 16px;
 }
 .bar .treat:enabled {
-  --face: var(--accent);
-  --rim: light-dark(var(--deep), color-mix(in srgb, var(--accent) 45%, #000));
-  color: var(--on-accent);
+  --face: var(--strong);
+  --line: var(--strong);
+  color: var(--on-strong);
 }
 .treat :global(.icon) {
   width: 34px;
@@ -34,10 +35,11 @@
   top: -7px;
   right: -7px;
   min-width: 24px;
-  padding: 5px 6px 3px;
+  padding: 5px 6px;
   border-radius: 12px;
-  background: #16231b;
-  color: #fffdf5;
+  background: #131b16;
+  color: #fff;
+  font-weight: 600;
   font-size: 0.87rem;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -55,8 +57,8 @@
   width: 76px;
 }
 .tricks button span {
-  width: 64px;
-  margin-block: -3px 4px;
+  width: 66px;
+  margin-block: -3px -4px;
 }
 @media (min-width: 780px) {
   .bar {

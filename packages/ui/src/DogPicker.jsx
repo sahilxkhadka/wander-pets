@@ -1,9 +1,10 @@
 import { DOGS, assetUrl } from '@wander-pets/react';
+import { Icon } from './Icon.jsx';
 import css from './DogPicker.module.css';
 
 const FIVE = Object.entries(DOGS).map(([id, name]) => ({ id, name }));
 
-/** All dogs as small photos, to pick one. own: the home-made ones, faces: their portraits, onMake: brings a new one. */
+/** All dogs as portraits, to pick one. own: the home-made ones, faces: their portraits, onMake: brings a new one. */
 export function DogPicker({ own, faces, chosen, onChoose, onMake }) {
   const dogs = [
     ...FIVE.map((dog) => ({ ...dog, face: assetUrl(`img/${dog.id}-face.webp`) })),
@@ -33,7 +34,9 @@ export function DogPicker({ own, faces, chosen, onChoose, onMake }) {
       ))}
       {onMake && (
         <button type="button" className={css.new} onClick={onMake}>
-          <i aria-hidden="true">+</i>
+          <i aria-hidden="true">
+            <Icon name="plus" />
+          </i>
           New dog
         </button>
       )}

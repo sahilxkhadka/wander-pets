@@ -1,0 +1,134 @@
+.use {
+  display: grid;
+  gap: 40px;
+  padding-top: var(--apart);
+}
+.words {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+.words h2 {
+  margin-bottom: 4px;
+}
+.words p {
+  max-width: 50ch;
+  color: var(--soft);
+}
+.words table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.words caption {
+  caption-side: bottom;
+  padding-top: 14px;
+  color: var(--soft);
+  font-size: 0.92rem;
+  text-align: left;
+}
+.words th,
+.words td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+  font-weight: 450;
+  text-align: right;
+}
+.words td {
+  font-weight: 600;
+}
+.words tbody th {
+  text-align: left;
+}
+.words :is(td, th) + :is(td, th) {
+  padding-left: 14px;
+}
+.words thead :is(th, td) {
+  padding-top: 0;
+  color: var(--soft);
+}
+.words .install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: none;
+  padding: 7px 8px 7px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--near);
+  color: var(--ink);
+}
+.install code {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.install button {
+  flex: none;
+  width: 42px;
+  padding: 0;
+}
+.words .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding-top: 8px;
+  color: var(--ink);
+}
+/* A window of an editor, dark by day and by night. */
+.code {
+  color-scheme: dark;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #131b16;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 48px 80px -40px rgb(22 35 27 / 0.45);
+  color: #f1efe8;
+}
+.code header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 28px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  color: #a9b5ab;
+  font-size: 0.95rem;
+}
+.code header button {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: #f1efe8;
+}
+.code header button:enabled:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+.code pre {
+  padding: 26px 28px 32px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+.word {
+  color: #95a398;
+}
+.text {
+  color: #e8c27c;
+}
+.tag {
+  color: #a8cbd9;
+}
+@media (min-width: 940px) {
+  .use {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(48px, 7vw, 112px);
+  }
+}

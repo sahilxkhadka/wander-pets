@@ -165,8 +165,9 @@ It is 76 pixels wide, and as wide as you like with `style={{ width: 60 }}`. A ho
 | `--wander-bg`, `--wander-raise`         | The page, and what lies on it                     |
 | `--wander-ink`, `--wander-soft`         | Words, and words that matter less                 |
 | `--wander-edge`                         | Lines and edges                                   |
-| `--wander-accent`, `--wander-on-accent` | The button that matters most, and the words on it |
-| `--wander-deep`                         | Links, and the edge of whatever is chosen         |
+| `--wander-strong`, `--wander-on-strong` | The button that matters most, and the words on it |
+| `--wander-accent`, `--wander-on-accent` | A lighter colour of the place, and words on it    |
+| `--wander-deep`                         | Links, and lines that shall be seen               |
 | `--wander-chosen`                       | Words on a ground of `--wander-ink`               |
 
 A page has them by day. It follows the system if its styles say `:root { color-scheme: light dark }`.

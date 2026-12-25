@@ -7,6 +7,11 @@
   --wander-ink: light-dark(#16231b, #f6f1e6);
   --wander-chosen: light-dark(#fffdf7, #16231b); /* words on ink */
   --wander-on-accent: #16231b; /* words on the accent */
+  --wander-strong: light-dark(
+    var(--wander-deep),
+    var(--wander-accent)
+  ); /* a main button, what is chosen */
+  --wander-on-strong: light-dark(#fff, var(--wander-on-accent));
 }
 [data-place='snow'] {
   --wander-bg: light-dark(#e6eff4, #101a21);
@@ -36,18 +41,18 @@
   --wander-deep: light-dark(#98471c, #f3b185);
 }
 [data-place='room'] {
-  --wander-bg: light-dark(#f0ebf7, #18141e);
-  --wander-raise: light-dark(#fefdff, #251f2f);
-  --wander-edge: light-dark(#d0c4e1, #453b57);
-  --wander-soft: light-dark(#594f6d, #bfb3d0);
-  --wander-accent: #b9a2e2;
-  --wander-deep: light-dark(#5f3f9d, #cbb8ee);
+  --wander-bg: light-dark(#e4efea, #0f1a17);
+  --wander-raise: light-dark(#fbfefd, #1a2a25);
+  --wander-edge: light-dark(#bbd3ca, #344b43);
+  --wander-soft: light-dark(#485f57, #a8c0b7);
+  --wander-accent: #7fbca7;
+  --wander-deep: light-dark(#1d6351, #97d2bd);
 }
 [data-place='beach'] {
-  --wander-bg: light-dark(#fbece7, #201615);
+  --wander-bg: light-dark(#f8ebe5, #1f1614);
   --wander-raise: light-dark(#fffcfa, #2f2222);
   --wander-edge: light-dark(#e6c4ba, #58413f);
   --wander-soft: light-dark(#6c514c, #d5bab5);
-  --wander-accent: #f0998a;
-  --wander-deep: light-dark(#a23c2f, #f8b3a6);
+  --wander-accent: #eb9681;
+  --wander-deep: light-dark(#9a3f2c, #f6b5a3);
 }

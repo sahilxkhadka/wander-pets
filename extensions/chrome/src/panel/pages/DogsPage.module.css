@@ -1,9 +1,9 @@
 .dogs {
-  --photo: 60px;
-  gap: 18px;
+  --photo: 52px;
+  gap: 20px;
 }
 .dogs fieldset:first-child {
-  gap: 14px 7px;
+  gap: 14px 10px;
 }
 .code {
   display: flex;

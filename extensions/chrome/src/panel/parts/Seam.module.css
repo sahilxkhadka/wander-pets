@@ -1,59 +1,31 @@
 .seam {
   position: absolute;
   z-index: 2;
-  inset: -13px 0 auto;
-  height: 14px;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--edge);
   pointer-events: none;
 }
-.seam svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.seam polygon {
-  fill: var(--paper);
-  transition: fill 0.5s ease;
-}
-.seam polyline {
-  fill: none;
-  stroke: var(--edge);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-/* the part of the way that lies behind */
-.seam svg + svg {
-  clip-path: inset(-6px calc(100% - 100% * var(--done)) -6px 0);
-}
-.seam svg + svg polyline {
-  stroke: var(--deep);
-  stroke-width: 4px;
-}
 .seam i {
-  display: none;
+  display: block;
+  height: 100%;
+  background: var(--strong);
+  transform: scaleX(var(--done));
+  transform-origin: 0 50%;
 }
 @media (min-width: 780px) {
   .seam {
-    inset: 0 auto 0 -4px;
-    width: 5px;
+    inset: 0 auto 0 0;
+    width: 3px;
     height: auto;
-    background: var(--edge);
-  }
-  .seam svg {
-    display: none;
   }
   .seam i {
-    display: block;
-    height: 100%;
-    background: var(--deep);
     transform: scaleY(var(--done));
     transform-origin: 50% 0;
   }
 }
 @media (forced-colors: active) {
-  .seam svg + svg polyline {
-    stroke: CanvasText;
+  .seam i {
+    background: CanvasText;
   }
 }

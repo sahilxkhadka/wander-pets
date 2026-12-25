@@ -1,3 +1,42 @@
-.chrome {
-  border: 1px solid var(--line);
+.extensions {
+  display: grid;
+  gap: 48px;
+  padding-top: var(--apart);
+}
+.extensions article {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.extensions img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+  aspect-ratio: 1500 / 1067;
+  filter: drop-shadow(0 0 1px rgb(22 35 27 / 0.3)) drop-shadow(0 16px 22px rgb(22 35 27 / 0.12));
+}
+.extensions p {
+  max-width: 50ch;
+  color: var(--soft);
+}
+.extensions article div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding-top: 10px;
+}
+.extensions article span {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+@media (min-width: 760px) {
+  .extensions {
+    grid-template-columns: 1fr 1fr;
+    gap: 52px clamp(28px, 4vw, 56px);
+  }
+  .extensions h2 {
+    grid-column: 1 / -1;
+    max-width: 16ch;
+  }
 }

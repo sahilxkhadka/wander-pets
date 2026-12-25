@@ -1,20 +1,19 @@
-import { Logo } from '@wander-pets/ui/logo';
+import { Logo } from '@wander-pets/ui';
 import { REPO } from '../links.js';
 import css from './Header.module.css';
 
 export function Header() {
   return (
     <header className={css.header}>
-      <Logo className={css.logo} />
+      <a className={css.name} href="#top">
+        <Logo />
+      </a>
       <nav aria-label="On this page">
         <a className={css.wide} href="#react">
           React
         </a>
-        <a className={css.wide} href="#chrome">
-          Chrome
-        </a>
-        <a className={css.wide} href="#vscode">
-          VS Code
+        <a className={css.wide} href="#extensions">
+          Extensions
         </a>
         <a href={REPO}>GitHub</a>
       </nav>

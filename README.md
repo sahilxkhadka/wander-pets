@@ -36,7 +36,7 @@ import '@wander-pets/react/style.css';
 | **[Engine](packages/engine)**                   | The dogs themselves, without a framework: bodies, tricks, four ways to show them, and the painter that lays every hair                                                   |
 | **[Films and pictures](packages/assets)**       | The five dogs, painted: 145 short films with see-through backgrounds, the same in pixels, and the five places. With a plugin for Vite, and a command for everything else |
 | **[Commands that paint the dogs](tools/paint)** | For everybody who wants to change a dog, teach it a trick or add a new one. They need no graphics card                                                                   |
-| **[Buttons, type and colours](packages/ui)**    | The logo, and what the Chrome extension is made of                                                                                                                       |
+| **[Buttons, type and colours](packages/ui)**    | What the web app and the Chrome extension share, so that they look alike                                                                                                 |
 | **[Logo](brand)**                               | The walking W, in every size and colour that you may need                                                                                                                |
 
 <p>

@@ -1,214 +1,69 @@
-/* The page as a whole: one typeface, black on white or white on black, and paper in the colour of the dog. */
-@font-face {
-  font-family: 'Schibsted Grotesk Variable';
-  font-weight: 400 900;
-  font-display: swap;
-  src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2')
-    format('woff2');
-}
-@property --paper {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #efb431;
-}
+/* The page as a whole. Colours, type, buttons and fields come from packages/ui. */
 :root {
-  --page: light-dark(#fff, #121212);
-  --ink: light-dark(#111, #f2f2f0);
-  --soft: light-dark(#666, #a3a3a0);
-  --line: light-dark(#d4d4d4, #3a3a3a);
-  --danger: light-dark(#b3261e, #ff9a8f);
-  --side: clamp(18px, 3vw, 48px);
-  --wander-ink: var(--ink);
-  --wander-raise: var(--page);
-  --wander-edge: var(--line);
-  --wander-soft: var(--soft);
-  --wander-accent: var(--ink);
-  --wander-on-accent: var(--page);
-  --wander-deep: var(--ink);
-  color-scheme: light dark;
-  background: var(--page);
-  transition: --paper 0.6s ease;
-}
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+  --side: clamp(18px, 4vw, 48px);
+  --apart: clamp(88px, 11vw, 160px); /* between the parts of the page */
+  scroll-behavior: smooth;
+  scroll-padding-top: 32px;
+  background: var(--paper);
+  transition: background-color 0.5s ease;
 }
 body {
   min-width: 300px;
-  margin: 0;
   overflow-x: clip;
-  color: var(--ink);
-  font:
-    400 1.125rem/1.5 'Schibsted Grotesk Variable',
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  text-size-adjust: 100%;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+main,
+body > #root > header {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--side);
+}
+main p {
+  text-wrap: pretty;
 }
 h1,
 h2,
-h3,
-p,
-fieldset,
-figure {
-  margin: 0;
-  padding: 0;
-  border: 0;
+h3 {
+  font-family: var(--title);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.75rem, 1.5rem + 4.1vw, 4.9rem);
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
 }
 h2 {
-  font-size: clamp(2rem, 1.3rem + 2.3vw, 3.25rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-size: clamp(2.1rem, 1.5rem + 2vw, 3.1rem);
+  font-weight: 660;
+  letter-spacing: -0.038em;
+  line-height: 1;
 }
 h3 {
-  font-size: 1em;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
-p {
-  max-width: 36em;
-  text-wrap: pretty;
-}
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-a {
+main a:not(.button),
+footer a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  font-weight: 550;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 0.16s ease;
 }
-a:hover {
-  text-decoration-thickness: 2px;
-}
-button,
-input {
-  color: inherit;
-  font: inherit;
-}
-button {
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  text-decoration: underline 1px;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-button:hover {
-  text-decoration-thickness: 2px;
-}
-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-button.main {
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--page);
-  font-weight: 500;
-  text-decoration: none;
-}
-:focus-visible {
-  border-radius: 2px;
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+main a:hover,
+footer a:hover {
+  text-decoration-color: currentColor;
 }
 code {
   font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 }
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-/* A part of the page: what it is about on the left, and the rest on the right. */
-.part {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px 40px;
-  padding: clamp(56px, 8vw, 112px) var(--side) 0;
-}
-.part > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-content: start;
-  justify-items: start;
-  min-width: 0;
-}
-@media (width >= 900px) {
-  .part {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  }
-}
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-}
-
-/* The editor for home-made dogs comes from @wander-pets/react. Here its choices are flat. */
-.wander-editor {
-  gap: 28px;
-}
-.wander-chips {
-  gap: 6px;
-}
-.wander-chips label > span {
-  border-width: 1px;
-  border-radius: 4px;
-  box-shadow: none;
-  font-weight: 400;
-  transition: none;
-}
-.wander-chips input:checked + span {
-  box-shadow: none;
-  transform: none;
-}
-.wander-chips span img {
-  border-radius: 2px;
-}
-.wander-chips span i {
-  box-shadow: 0 0 0 1px rgb(128 128 128 / 0.6);
-}
-.wander-slider input::-webkit-slider-runnable-track {
-  height: 2px;
-  border: 0;
-  border-radius: 0;
-  background: var(--soft);
-}
-.wander-slider input::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  margin-top: -9px;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: none;
-}
-.wander-slider input::-moz-range-track {
-  height: 2px;
-  border: 0;
-  background: var(--soft);
-}
-.wander-slider input::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: none;
-}
 @media (prefers-reduced-motion: reduce) {
   :root {
-    transition: none;
+    scroll-behavior: auto;
   }
 }

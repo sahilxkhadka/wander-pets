@@ -11,13 +11,13 @@ body,
 }
 body {
   font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 h2 {
-  font-size: 1.25rem;
-  font-weight: 720;
-  letter-spacing: -0.015em;
+  font-family: var(--title);
+  font-size: 1.3rem;
+  font-weight: 640;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 ul,
@@ -30,16 +30,8 @@ button {
   padding-inline: 14px;
 }
 .main {
-  --lip: 3px;
   min-height: 42px;
   padding-inline: 18px;
-  border-radius: 21px;
-}
-.main > .icon {
-  width: 28px;
-  height: 28px;
-  margin-right: -12px;
-  padding: 6px;
 }
 .round {
   width: 38px;

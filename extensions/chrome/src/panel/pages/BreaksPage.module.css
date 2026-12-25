@@ -1,18 +1,19 @@
 /* One sheet of card, with a line between two things. */
 .list {
-  border: 1.5px solid var(--edge);
-  border-radius: 17px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
   background: var(--card);
+  box-shadow: var(--near);
 }
 .list li {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 62px;
-  padding: 7px 10px 9px 9px;
+  padding: 8px 10px;
 }
 .list li + li {
-  border-top: 1.5px solid var(--edge);
+  border-top: 1px solid var(--edge);
 }
 .list li > p:first-child {
   padding-left: 6px;
@@ -25,7 +26,7 @@
   height: 46px;
   overflow: hidden;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 38%, var(--card));
+  background: var(--tint);
   color: var(--deep);
 }
 .picture > span {
@@ -34,7 +35,6 @@
 .picture :global(.icon) {
   width: 30px;
   height: 30px;
-  fill: color-mix(in srgb, var(--accent) 60%, var(--card));
 }
 .list p {
   flex: 1;
@@ -44,7 +44,7 @@
 .list b {
   display: block;
   font-size: 1.04rem;
-  font-weight: 680;
+  font-weight: 550;
 }
 .list small {
   color: var(--soft);
@@ -52,12 +52,12 @@
 }
 .list select {
   min-height: 38px;
-  padding: 5px 28px 4px 11px;
+  padding: 5px 28px 5px 11px;
 }
 .volume {
   display: grid;
   grid-template-columns: 4.6em 1fr;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
+  font-weight: 550;
 }

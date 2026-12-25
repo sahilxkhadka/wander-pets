@@ -1,16 +1,11 @@
 import { useImperativeHandle, useRef, useState } from 'react';
-import { DOGS, HOMES, PLACES, WanderPet } from '@wander-pets/react';
+import { CUES, DOGS, HOMES, PLACES, WanderPet } from '@wander-pets/react';
+import { Icon } from '@wander-pets/ui';
 import { useFlash } from '../hooks/useFlash.js';
-import { PAPERS } from '../papers.js';
 import css from './Stage.module.css';
 
-const COATS = {
-  shadow: 'Black and tan, long coat',
-  bodhi: 'Tan and white, curled tail',
-  rusty: 'Red-brown, white blaze',
-  tiger: 'Brindle, short coat',
-  toffee: 'Fawn, brown nose',
-};
+const nameOf = (dog) => (typeof dog === 'string' ? DOGS[dog] : dog.name || 'Your dog');
+
 const INSTEAD = {
   live: 'Live 3D does not work here, so this is a lighter dog.',
   film: 'The film does not play here, so this is a lighter dog.',
@@ -20,18 +15,7 @@ const INSTEAD = {
   slow: 'This computer is busy, so your dog is pixel art for now.',
 };
 
-/** The see-through picture of a dog, on paper of this colour. */
-async function onPaper(blob, colour) {
-  const picture = await createImageBitmap(blob);
-  const canvas = new OffscreenCanvas(picture.width, picture.height);
-  const g = canvas.getContext('2d');
-  g.fillStyle = colour;
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  g.drawImage(picture, 0, 0);
-  return canvas.convertToBlob();
-}
-
-function save(blob, name) {
+function savePhoto(blob, name) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `${name.replace(/[^\p{L}\p{N} -]/gu, '') || 'dog'}.png`;
@@ -39,52 +23,35 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-/**
- * The dog in front, on paper or, with isHome, in the place where it lives. What stands on the stage besides it goes inside.
- */
-export function Stage({
-  ref,
-  dog,
-  isHome,
-  draft,
-  onReady,
-  onPainting,
-  className,
-  children,
-  ...rest
-}) {
+/** A photo that moves: the dog in its place, and what the trainer calls out. Below it the name, and a button for a photo. */
+export function Stage({ ref, dog, onReady, onPainting, ...rest }) {
   const handle = useRef(null);
   const [busy, setBusy] = useState(null);
   const [here, setHere] = useState(false);
+  const [cue, callOut] = useFlash(1500);
   const [note, tell] = useFlash(6000);
-  const isOwn = typeof dog !== 'string';
-  const name = isOwn ? dog.name || 'Your dog' : DOGS[dog];
-  const place = isOwn ? dog.place : HOMES[dog];
-  const cutout = !isHome || draft;
+  const name = nameOf(dog);
+  const place = PLACES[typeof dog === 'string' ? HOMES[dog] : dog.place];
 
   useImperativeHandle(
     ref,
     () => ({
-      play: (trick) => handle.current.play(trick),
+      play(trick) {
+        if (handle.current.play(trick)) callOut(CUES[trick]);
+      },
       portrait: () => handle.current.portrait(),
     }),
-    [],
+    [callOut],
   );
 
-  const takePhoto = async () => {
-    const photo = await handle.current.photo();
-    save(cutout ? await onPaper(photo, PAPERS[place][1]) : photo, name);
-  };
-
   return (
-    <div className={`${css.stage} ${cutout ? '' : css.home} ${className}`}>
+    <figure className={css.photo}>
       <WanderPet
         ref={handle}
-        className={css.pet}
+        className={css.stage}
         {...rest}
-        {...{ dog, draft, cutout }}
+        dog={dog}
         label={`${name}. Click to pet.`}
-        aria-busy={!!busy}
         test={window.wanderPetsTest}
         onBusy={setBusy}
         onPainting={(news) => {
@@ -103,25 +70,37 @@ export function Stage({
               : 'This browser cannot show the dog moving.',
           )
         }
-      />
-      {children}
-      {!draft && (
-        <footer className={css.caption}>
-          <div>
-            <h2>{name}</h2>
-            <p>
-              {isOwn ? `Yours, made from ${DOGS[dog.base]}` : COATS[dog]}
-              {!cutout && `. ${PLACES[place]}`}
-            </p>
-          </div>
-          <p className={css.note} role="status">
-            {busy ?? note?.text}
+      >
+        {cue && (
+          <p key={cue.turn} className={css.cue} aria-live="polite">
+            {cue.text}
           </p>
-          <button type="button" disabled={!here} onClick={takePhoto}>
-            Save a photo
-          </button>
-        </footer>
-      )}
-    </div>
+        )}
+        {busy && (
+          <p className={css.busy} role="status">
+            <i />
+            {busy}
+          </p>
+        )}
+        {note && (
+          <p className={css.note} role="status">
+            {note.text}
+          </p>
+        )}
+      </WanderPet>
+      <figcaption>
+        <h2>{name}</h2>
+        <span className="aside">{place}</span>
+        <button
+          type="button"
+          disabled={!here}
+          title="Save a photo"
+          aria-label={`Save a photo of ${name}`}
+          onClick={async () => savePhoto(await handle.current.photo(), name)}
+        >
+          <Icon name="camera" />
+        </button>
+      </figcaption>
+    </figure>
   );
 }

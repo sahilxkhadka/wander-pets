@@ -15,8 +15,7 @@ flowchart TD
 
   engine --> react
   react --> ui
-  react --> web
-  ui -->|logo| web
+  ui --> web
   ui --> chrome
   react -->|dog maker| vscode
   engine -->|painter| vscode
@@ -71,10 +70,10 @@ Three components and a hook around the engine, in five small files. `WanderPet.j
 
 ## packages/ui
 
-The logo, and what the Chrome extension is made of. It is not published.
+What the web app and the Chrome extension share, so that they look alike. It is not published.
 
 - `ui.css` has type, colours, buttons and fields. The colours come from `places.css` of the React package, so a page takes on those of the place where the dog is, by day and by night.
-- Buttons are keys: a face on a rim, and `--lip` says how far the face stands above the page. `main` is for the one button that matters most on a page, with its icon on a round badge; `round` for a button with only an icon; `quiet` for one that is no more than words.
+- Buttons have a fine line around them and give a little when you press them. `main` is for the one button that matters most on a page, in the colour of the place (`--strong`); `round` for a button with only an icon; `quiet` for one that is no more than words.
 - `DogPicker`, `LookPicker` and `TrickButton` choose with pictures of the dogs instead of words alone.
 - `mark.js` has the outlines of the logo. `npm run brand` makes all icons from them, see [brand](../brand).
 
@@ -85,8 +84,6 @@ The films, the pixel pictures and the places, 72 MB, with a plugin for Vite and 
 ## apps/web
 
 A React page like any other: `App.jsx` holds the state, `components/` what is on the page, `hooks/` what is kept in the browser. It has no router and no state library because it does not need them.
-
-It looks like a photo studio, and that is all its design: `papers.js` has the colour of the paper for every dog, `styles.css` one typeface and black and white for the rest. The dog in front is a `<WanderPet cutout />`. Those that wait are pictures from `npm run paint page`, so there is never more than one film. What makes something a button here is the word on it. Please leave it that plain.
 
 ## extensions/chrome
 

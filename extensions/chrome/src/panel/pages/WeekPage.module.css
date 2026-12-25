@@ -6,14 +6,16 @@
 .sum p {
   display: grid;
   gap: 3px;
-  padding: 14px 14px 12px;
-  border: 1.5px solid var(--edge);
-  border-radius: 17px;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
   background: var(--card);
+  box-shadow: var(--near);
 }
 .sum strong {
+  font-family: var(--title);
   font-size: 1.95rem;
-  font-weight: 790;
+  font-weight: 640;
   letter-spacing: -0.035em;
   line-height: 1;
 }
@@ -30,7 +32,7 @@
   grid-template-columns: repeat(7, 1fr);
   height: 142px;
   margin-bottom: 28px;
-  border-bottom: 1.5px solid var(--edge);
+  border-bottom: 1px solid var(--edge);
 }
 .chart li {
   position: relative;
@@ -46,16 +48,12 @@
 }
 .chart i {
   width: min(28px, 64%);
-  border-top: 3px solid var(--deep);
-  border-radius: 5px 5px 0 0;
-  background: var(--accent);
-}
-.chart i[style='height: 0px;'] {
-  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--strong);
 }
 .chart li b {
   font-size: 0.9rem;
-  font-weight: 650;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   white-space: nowrap;
@@ -69,13 +67,13 @@
 }
 .chart li:last-child span {
   color: var(--ink);
-  font-weight: 720;
+  font-weight: 600;
 }
 .tip {
   position: absolute;
   z-index: 3;
   top: -6px;
-  padding: 8px 12px 6px;
+  padding: 8px 12px;
   border-radius: 11px;
   background: var(--ink);
   color: var(--on-ink);
@@ -99,14 +97,14 @@
   padding: 8px 2px 7px;
 }
 .counts div + div {
-  border-top: 1.5px solid var(--edge);
+  border-top: 1px solid var(--edge);
 }
 .counts dt {
   flex: 1;
 }
 .counts dd {
   font-size: 1.2rem;
-  font-weight: 720;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 @media (forced-colors: active) {

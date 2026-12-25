@@ -1,0 +1,45 @@
+.head span {
+  white-space: nowrap;
+}
+.word,
+.word:enabled:active {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.08em;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.055em;
+  text-underline-offset: 0.12em;
+  text-decoration-skip-ink: auto;
+  transform: none;
+  transition: text-decoration-color 0.16s ease;
+}
+.word:enabled:hover {
+  text-decoration-color: var(--ink);
+}
+.lead {
+  display: grid;
+  gap: 26px;
+}
+.lead p {
+  max-width: 40ch;
+  color: var(--soft);
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.lead div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lead :global(.button) {
+  min-height: 48px;
+  padding-inline: 20px;
+}

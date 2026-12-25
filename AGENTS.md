@@ -18,7 +18,7 @@ npm run paint look rusty wag,sit     # look at a dog without a browser: look.png
 - `packages/engine/src/painter/fur.wasm` is built from `fur.c` with `npm run build:wasm -w packages/engine`. A test compares them.
 - A trick must begin and end in one of the rests with exactly the same pose. See [docs/add-a-trick.md](docs/add-a-trick.md).
 - Dogs that come from outside go through `clean()` or `fromCode()`.
-- In the Chrome panel buttons, fields, type and colours come from `packages/ui`. Use its classes (`main`, `round`, `quiet`) and variables instead of new ones. The web app has its own `styles.css` and is plainer: one typeface, coloured paper behind the dog, black and white for the rest. In both: no emoji, no gradients, no rows of equal grey pills, no slogans.
+- Buttons, fields, type and colours come from `packages/ui`, for the web app and for the Chrome panel. Use its classes (`main`, `round`, `quiet`) and variables instead of new ones. One main button at a time. No emoji, no tilted cards, no marked words in headlines, no slogans.
 - Icons and logos are made by `npm run brand` from `packages/ui/src/mark.js`. Never edit the files.
 - Look at what you change. Open the page or paint the picture, by day and by night, also at 380 pixels wide and, for VS Code, 120 pixels high.
 - Write comments and texts in plain, short English. A comment says why.

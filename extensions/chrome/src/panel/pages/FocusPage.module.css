@@ -5,9 +5,9 @@
   text-align: center;
 }
 .phase {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  color: var(--soft);
+  font-size: 1.06rem;
+  font-weight: 500;
 }
 .dial {
   display: flex;
@@ -17,8 +17,9 @@
 }
 .dial time {
   padding-top: 0.09em;
+  font-family: var(--title);
   font-size: clamp(4.3rem, 25vw, 6.2rem);
-  font-weight: 800;
+  font-weight: 620;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.055em;
   line-height: 0.82;
@@ -44,7 +45,7 @@
   color: var(--deep);
 }
 .rounds .full :global(.icon) {
-  fill: var(--accent);
+  fill: color-mix(in oklab, var(--accent) 70%, var(--card));
 }
 .rounds .now {
   color: var(--deep);
@@ -58,16 +59,16 @@
   min-height: 44px;
 }
 .controls button:global(.main) {
-  min-height: 52px;
-  padding-inline: 26px;
-  border-radius: 26px;
-  font-size: 1.2rem;
+  min-height: 50px;
+  padding-inline: 24px;
+  border-radius: 14px;
+  font-size: 1.1rem;
 }
 .controls button:global(.main) :global(.icon) {
-  width: 34px;
-  height: 34px;
-  margin-right: -17px;
-  padding: 8px;
+  width: 18px;
+  height: 18px;
+  margin-left: -4px;
+  order: -1;
 }
 .task {
   display: flex;

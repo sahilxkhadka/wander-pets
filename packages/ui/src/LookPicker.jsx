@@ -30,7 +30,7 @@ export function LookPicker({ title, value, onChange }) {
             />
             <span>
               <i style={{ backgroundPosition: `${(n / (NAMES.length - 1)) * 100}% 0` }} />
-              {LOOKS[id][0]}
+              <b>{LOOKS[id][0]}</b>
             </span>
           </label>
         ))}

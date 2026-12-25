@@ -26,17 +26,22 @@ const MOMENTS = {
   walk: ['walk', 0.08, 45],
   run: ['run', 0.089, 78],
 };
-const CELL = { width: 152, height: 124 }; // twice as fine as the buttons show it
-const [ACROSS, EDGE] = [4, 3];
+const CELL = { width: 228, height: 186 }; // twice as fine as the largest buttons show it
+const [ACROSS, EDGE] = [4, 4];
+const FEET = 8; // so far from the lower edge, for the shadow
 const SIDE = 900; // so large is the paper on which a pose is painted
 const FINER = 2;
 const POINTS = 400; // to the unit, on that paper
-const SMALLER = 0.36; // from there to the button, unless a pose is too long for it
-const HIGH = 16; // so high above its shadow is a dog that jumps
-const { width: W, height: H } = CELL;
-const SHADOW = Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><ellipse cx="${W / 2}" cy="${H - 7}" rx="44" ry="5" opacity=".22"/></svg>`,
-);
+const SMALLER = 0.54; // from there to the button, unless a pose is too long for it
+const HIGH = 24; // so high above its shadow is a dog that jumps
+
+/** The soft shadow below a dog that is so wide. One that jumps has a smaller one. */
+function shadow(wide) {
+  const { width: w, height: h } = CELL;
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7 2.4"/></filter><ellipse cx="${w / 2}" cy="${h - 9}" rx="${wide / 2}" ry="5" opacity=".34" filter="url(#soft)"/></svg>`,
+  );
+}
 
 /** Where something was painted: left, top, width, height. */
 function painted(data, side) {
@@ -64,7 +69,7 @@ async function pose(dog, [clip, when, side]) {
   const scale = Math.min(
     SMALLER,
     (CELL.width - 2 * EDGE) / box.width,
-    (CELL.height - 2 * EDGE) / box.height,
+    (CELL.height - EDGE - FEET) / box.height,
   );
   const [width, height] = [box.width, box.height].map((v) => Math.round(v * scale));
   const input = await sharp(data, { raw: { width: SIDE, height: SIDE, channels: 4 } })
@@ -82,11 +87,11 @@ export async function poses({ dog, folder = join(ASSETS, 'img') }) {
     const [column, row] = [n % ACROSS, Math.floor(n / ACROSS)];
     const [left, top] = [column * CELL.width, row * CELL.height];
     const lift = id === 'jump' ? HIGH : 0;
-    if (lift) sheet.push({ input: SHADOW, left, top });
+    sheet.push({ input: shadow(lift ? width * 0.6 : width * 0.94), left, top });
     sheet.push({
       input,
       left: left + Math.round((CELL.width - width) / 2),
-      top: top + CELL.height - EDGE - lift - height,
+      top: top + CELL.height - FEET - lift - height,
     });
   }
   const rows = Math.ceil(TRICKS.length / ACROSS);

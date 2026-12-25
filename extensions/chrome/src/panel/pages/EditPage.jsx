@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { DogEditor, clean } from '@wander-pets/react';
-import { Icon } from '@wander-pets/ui';
 import { useSure } from '../hooks/useSure.js';
 import { newDogId } from '../new-dog-id.js';
 import { RoundButton } from '../parts/RoundButton.jsx';
@@ -34,10 +33,7 @@ export function EditPage({ draft, onChange, onSaved, onBack }) {
       <div className={css.head}>
         <RoundButton icon="back" label="Back without saving" onClick={onBack} />
         <h2>{draft.id ? `Change ${draft.name || 'your dog'}` : 'Make your own dog'}</h2>
-        <button className="main">
-          Save
-          <Icon name="check" />
-        </button>
+        <button className="main">Save</button>
       </div>
       <label className={css.name}>
         <span>Name</span>

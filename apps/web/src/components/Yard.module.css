@@ -1,0 +1,51 @@
+.yard {
+  --stage: clamp(290px, 48svh, 460px);
+  --below-stage: 0px; /* where something can stick to under the stage */
+  display: grid;
+  gap: 28px;
+  padding-top: 14px;
+}
+.yard :is(input, button) {
+  scroll-margin-block: calc(var(--below-stage) + 72px) 20px;
+}
+.stage {
+  height: var(--stage);
+}
+/* The dog stays in sight while you scroll through the tricks, unless it would hide them. */
+@media (min-height: 560px) {
+  .yard {
+    --below-stage: calc(var(--stage) + 10px);
+  }
+  .stage {
+    position: sticky;
+    z-index: 3;
+    top: 10px;
+  }
+}
+@media (min-width: 940px) {
+  .yard {
+    --stage: clamp(460px, calc(100svh - 128px), 800px);
+    --below-stage: 0px;
+    grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1.12fr);
+    align-items: start;
+    gap: 28px clamp(40px, 5.5vw, 88px);
+    padding-top: 6px;
+  }
+  .yard > header {
+    padding-top: 8px;
+  }
+  .yard > header + div {
+    padding-bottom: 20px;
+  }
+  .stage {
+    grid-area: 1 / 2 / span 3;
+    top: 28px;
+  }
+}
+/* On a phone the dog comes right after the headline, and what this is after the buttons. */
+@media (max-width: 939px) {
+  .yard > header + div {
+    order: 1;
+    padding-top: 12px;
+  }
+}

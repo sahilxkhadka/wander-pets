@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { DogEditor } from '@wander-pets/react';
-import { PAPERS } from '../papers.js';
 import css from './EditorPanel.module.css';
 
 export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {
@@ -22,7 +21,7 @@ export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {
         </div>
       </header>
       <label className={css.name}>
-        <b>Name</b>
+        <span>Name</span>
         <input
           ref={name}
           type="text"
@@ -33,29 +32,9 @@ export function EditorPanel({ draft, onChange, onSave, onRemove, onCancel }) {
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
         />
       </label>
-      <DogEditor
-        value={draft}
-        // a dog to start from would bring its own paper
-        onChange={(dog) => onChange({ ...dog, place: draft.place })}
-        places={false}
-      />
-      <fieldset className={css.papers}>
-        <legend>Paper</legend>
-        {Object.entries(PAPERS).map(([place, [title, colour]]) => (
-          <input
-            key={place}
-            type="radio"
-            name="paper"
-            aria-label={title}
-            title={title}
-            style={{ background: colour }}
-            checked={draft.place === place}
-            onChange={() => onChange({ ...draft, place })}
-          />
-        ))}
-      </fieldset>
+      <DogEditor value={draft} onChange={onChange} />
       {draft.id && (
-        <button type="button" className={css.remove} onClick={onRemove}>
+        <button type="button" className={`quiet danger ${css.remove}`} onClick={onRemove}>
           Remove {draft.name || 'this dog'}
         </button>
       )}

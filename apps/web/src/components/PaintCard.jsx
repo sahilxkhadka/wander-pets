@@ -1,4 +1,4 @@
-import css from './Painting.module.css';
+import css from './PaintCard.module.css';
 
 function timeLeft(minutes) {
   if (minutes === null) return '';
@@ -8,7 +8,7 @@ function timeLeft(minutes) {
 }
 
 /** How far a home-made dog is with its fur. onPaint(true) goes on with it, onPaint(false) stops it. */
-export function Painting({ name, painting: { state, share, minutes }, onPaint }) {
+export function PaintCard({ name, painting: { state, share, minutes }, onPaint }) {
   const percent = Math.floor(share * 100);
   const [title, note] = {
     on: [
@@ -22,10 +22,10 @@ export function Painting({ name, painting: { state, share, minutes }, onPaint })
     paused: [`${name} is ${percent}% painted`, 'It goes on from there whenever you like.'],
   }[state];
   return (
-    <section className={css.painting}>
+    <section className={css.card}>
       <h3>{title}</h3>
       <progress max={1} value={share} aria-label={`${name}, painted so far`} />
-      <p>{note}</p>
+      <p className="aside">{note}</p>
       <button type="button" onClick={() => onPaint(state === 'paused')}>
         {state === 'paused' ? 'Go on painting' : 'Stop for now'}
       </button>

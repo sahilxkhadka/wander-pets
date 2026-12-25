@@ -6,7 +6,7 @@
 }
 .guide h2 {
   font-size: 1.95rem;
-  font-weight: 780;
+  font-weight: 640;
   letter-spacing: -0.025em;
   line-height: 1.05;
   text-wrap: balance;
@@ -17,7 +17,7 @@
 }
 .guide .count {
   color: var(--soft);
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .guide button {
@@ -33,14 +33,13 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px dashed color-mix(in srgb, var(--soft) 60%, var(--paper));
+  border: 1px solid var(--edge);
   border-radius: 50%;
 }
 .ring i {
   display: block;
   width: 100%;
   height: 100%;
-  border: 2px solid var(--deep);
   border-radius: 50%;
-  background: var(--accent);
+  background: color-mix(in oklab, var(--accent) 60%, var(--card));
 }

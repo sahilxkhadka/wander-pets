@@ -1,36 +1,29 @@
-/* The dog stands on a strip of ground in the colour of its place. */
+/* The dog stands on a floor in the colour of its place. */
 .trick {
-  --face: light-dark(var(--card), color-mix(in srgb, var(--card), #fff 9%));
-  --ground: color-mix(in srgb, var(--accent) 34%, var(--card));
+  --floor: 22%;
+  --face: color-mix(in oklab, var(--accent) 6%, var(--card));
   flex-direction: column;
-  gap: 0;
+  gap: 10px;
   min-width: 0;
-  padding: 5px 2px 8px;
-  border-radius: 15px;
-  background: var(--face)
-    linear-gradient(transparent calc(100% - 41px), var(--ground) 0 calc(100% - 28px), transparent 0);
-  font-size: 0.95em;
-  font-weight: 600;
+  padding: 10px 4px 11px;
+  border-radius: 16px;
+  background: linear-gradient(
+    var(--face) 30%,
+    color-mix(in oklab, var(--accent) var(--floor), var(--card))
+  );
+  font-size: 0.94em;
+  font-weight: 500;
 }
 .trick span {
-  width: min(92px, 100%);
-  margin-bottom: 6px;
-  transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1);
+  width: min(116px, 100%);
 }
-.trick:enabled:hover span {
-  transform: translateY(-3px);
-}
-.trick:enabled:active span,
-.trick.on span {
-  transform: none;
+.trick:enabled:hover {
+  --floor: 38%;
 }
 .trick.on:enabled {
-  --face: var(--accent);
-  --rim: var(--deep);
-  --ground: color-mix(in srgb, var(--accent) 72%, var(--deep));
-  box-shadow: 0 0 0 var(--rim);
-  color: var(--on-accent);
-  transform: translateY(var(--lip));
+  --floor: 52%;
+  --line: var(--strong);
+  box-shadow: inset 0 0 0 1px var(--strong);
 }
 .trick:disabled span {
   filter: grayscale(1);

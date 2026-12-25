@@ -36,8 +36,7 @@ These two looks build the body in a simpler way. It is another entry in [`dogs/f
 | `packages/engine/src/looks/drawn.js`                                               | `DEEP`: how dark the edge of its coat is when it is drawn                    |
 | `packages/engine/types/own.d.ts`                                                   | Its name in `DogName`                                                        |
 | `packages/assets/index.js`                                                         | Its name in `DOGS`                                                           |
-| `apps/web/src/components/Stage.jsx`, `Waiting.jsx`, `apps/web/src/papers.js`       | Its coat in a few words, its picture, the colour of its paper                |
-| `tools/paint/group.js`, `paper.js`                                                 | Where it stands among the others                                             |
+| `tools/paint/group.js`                                                             | Where it stands among the others                                             |
 | `extensions/vscode/package.json`, `src/view.ts`, `page/pack.js`, `tools/build.mjs` | Its name, where the others are                                               |
 
 `grep -rn toffee packages extensions apps tools --include='*.js' --include='*.ts' --include='*.mjs' --include='package.json'` finds all of them, should this list be out of date.
@@ -50,8 +49,7 @@ npm run paint cutouts pepper                # seven more: the same without its p
 npm run paint strips pepper,pepper-pup      # two more: VS Code, with the puppy
 npm run paint faces pepper
 npm run paint tricks pepper                 # the small pictures on the buttons
-npm run paint group                         # all of them together, for Chrome
-npm run paint page                          # the dogs that wait on the web page
+npm run paint group                         # all of them together, for the web page and Chrome
 ```
 
 A dog adds about 13 MB of films and 3 MB of pictures. So please paint the final version once, and not every step on the way.

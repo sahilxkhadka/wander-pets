@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Icon } from '@wander-pets/ui';
 import { nameOf } from '../../words.js';
 import { RoundButton } from '../parts/RoundButton.jsx';
 import { Page } from '../parts/Page.jsx';
@@ -117,10 +116,7 @@ export function TodoPage({ state, scene, onFocus }) {
           autoComplete="off"
           onChange={(event) => setText(event.target.value)}
         />
-        <button className="main">
-          Add
-          <Icon name="plus" />
-        </button>
+        <button className="main">Add</button>
       </form>
       {tasks.length > 0 ? (
         <ul className={css.tasks}>

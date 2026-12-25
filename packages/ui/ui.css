@@ -19,29 +19,43 @@
     U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Literata Variable';
-  font-style: italic;
-  font-weight: 200 900;
+  font-family: 'Instrument Sans Variable';
+  font-weight: 400 700;
   font-display: swap;
-  src: url('@fontsource-variable/literata/files/literata-latin-wght-italic.woff2') format('woff2');
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
 :root {
   --ink: var(--wander-ink);
   --on-ink: var(--wander-chosen);
-  --paper: var(--wander-bg);
-  --card: var(--wander-raise);
-  --edge: var(--wander-edge);
+  --paper: color-mix(in oklab, var(--wander-bg) 82%, light-dark(#fff, #0b0d0c));
+  --card: light-dark(#fff, var(--wander-raise));
+  --edge: color-mix(in oklab, var(--ink) 13%, var(--paper));
   --soft: var(--wander-soft);
   --accent: var(--wander-accent);
   --on-accent: var(--wander-on-accent);
   --deep: var(--wander-deep);
+  --strong: var(--wander-strong); /* what matters most, and what is chosen */
+  --on-strong: var(--wander-on-strong);
+  --tint: color-mix(in oklab, var(--accent) 17%, var(--card));
   --danger: light-dark(#a3301f, #ffb1a1);
 
-  --sans: 'League Spartan Variable', ui-rounded, system-ui, sans-serif;
-  --aside: italic 500 1.02em/1.4 'Literata Variable', Georgia, serif;
+  --title: 'League Spartan Variable', ui-rounded, system-ui, sans-serif;
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
 
-  --lip: 3px; /* so far a button stands above the page */
+  --near: 0 1px 2px light-dark(rgb(22 35 27 / 0.07), rgb(0 0 0 / 0.3));
   color-scheme: light dark;
 }
 
@@ -54,6 +68,7 @@
 body {
   color: var(--ink);
   font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 .unseen {
   position: absolute;
@@ -64,7 +79,7 @@ body {
 }
 .aside {
   color: var(--soft);
-  font: var(--aside);
+  font: 450 0.95em/1.45 var(--sans);
   text-wrap: pretty;
 }
 .icon {
@@ -73,158 +88,141 @@ body {
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.1;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* ---- Buttons are keys: they stand above the page on a rim, rise when you point at them, and go down when you press. */
+/* ---- Buttons: a fine line around them, and they give a little when you press. */
 button,
 .button {
   --face: var(--card);
-  --rim: var(--edge);
+  --line: var(--edge);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 42px;
-  padding: 7px 16px 5px;
-  border: 1.5px solid var(--rim);
-  border-radius: 13px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: var(--face);
-  box-shadow: 0 var(--lip) 0 var(--rim);
+  box-shadow: var(--near);
   color: var(--ink);
-  font: 650 1em/1.1 var(--sans);
+  font: 550 1em/1.15 var(--sans);
+  letter-spacing: -0.006em;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease,
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
 }
 button:enabled:hover,
 .button:hover {
-  --rim: var(--deep);
-  box-shadow: 0 calc(var(--lip) + 1px) 0 var(--rim);
-  transform: translateY(-1px);
+  --line: color-mix(in oklab, var(--ink) 38%, var(--paper));
 }
 button:enabled:active,
-.button:active,
-button[aria-pressed='true']:enabled {
-  box-shadow: 0 0 0 var(--rim);
-  transform: translateY(var(--lip));
+.button:active {
+  transform: scale(0.975);
 }
 button[aria-pressed='true'] {
-  --face: var(--accent);
-  --rim: var(--deep);
-  color: var(--on-accent);
+  --face: var(--strong);
+  --line: var(--strong);
+  color: var(--on-strong);
 }
 button:disabled {
+  box-shadow: none;
   color: color-mix(in srgb, var(--soft) 75%, var(--card));
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-/* the one that matters most on a page, with its sign on a round badge */
+/* the one that matters most on a page */
 .main {
-  --face: var(--accent);
-  --rim: light-dark(var(--deep), color-mix(in srgb, var(--accent) 45%, #000));
-  --lip: 4px;
-  min-height: 50px;
+  --face: var(--strong);
+  --line: var(--strong);
+  min-height: 48px;
   padding-inline: 22px;
-  border-radius: 25px;
-  color: var(--on-accent) !important;
-  font-weight: 750;
+  color: var(--on-strong) !important;
+  font-weight: 600;
 }
 button.main:enabled:hover,
 .button.main:hover {
-  --rim: light-dark(var(--deep), color-mix(in srgb, var(--accent) 45%, #000));
-  --face: color-mix(in srgb, var(--accent), #fff 14%);
-}
-.main > .icon {
-  width: 32px;
-  height: 32px;
-  margin-right: -13px;
-  padding: 7px;
-  border-radius: 50%;
-  background: var(--on-accent);
-  color: var(--accent);
-  stroke-width: 2.5;
+  --face: color-mix(in oklab, var(--strong), light-dark(#000, #fff) 14%);
+  --line: var(--face);
 }
 .round {
   flex: none;
   width: 42px;
   padding: 0;
   border-radius: 50%;
-  font-size: 1.4em;
+  font-size: 1.3em;
+  font-weight: 450;
 }
 /* no more than words */
 .quiet {
-  --lip: 0px;
   min-height: 38px;
   padding: 6px 2px;
   border: 0;
   border-radius: 6px;
   background: none;
+  box-shadow: none;
   color: var(--soft);
-  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--edge);
-  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 .quiet:enabled:hover {
-  box-shadow: none;
   color: var(--ink);
   text-decoration-color: currentColor;
-  transform: none;
 }
 .danger,
 .danger:enabled:hover {
   color: var(--danger);
 }
 
-/* ---- Fields are the opposite of buttons: they are cut into the page. */
+/* ---- Fields */
 input[type='text'],
 input[type='number'],
 select {
   min-width: 0;
   min-height: 44px;
   padding: 6px 13px;
-  border: 1.5px solid var(--edge);
+  border: 1px solid var(--edge);
   border-radius: 12px;
   background: var(--card);
-  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--edge) 55%, transparent);
   color: inherit;
   font: 500 1em/1.2 var(--sans);
-  transition: border-color 0.15s ease;
+  transition: border-color 0.16s ease;
 }
 input[type='text']:hover,
 input[type='number']:hover,
 select:hover {
-  border-color: var(--deep);
+  border-color: color-mix(in oklab, var(--ink) 38%, var(--paper));
 }
 :is(input[type='text'], input[type='number'], select):focus-visible {
-  border-color: var(--deep);
+  border-color: var(--ink);
+  outline-width: 1px;
   outline-offset: 0;
 }
 select {
   padding-right: 34px;
   background:
-    linear-gradient(45deg, transparent 50%, var(--soft) 50%) right 17px top 54% / 6px 6px no-repeat,
-    linear-gradient(-45deg, transparent 50%, var(--soft) 50%) right 12px top 54% / 6px 6px no-repeat,
+    linear-gradient(45deg, transparent 50%, var(--soft) 50%) right 17px top 54% / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--soft) 50%) right 12px top 54% / 5px 5px no-repeat,
     var(--card);
   text-overflow: ellipsis;
   cursor: pointer;
   appearance: none;
 }
-/* a groove, and a key that slides in it */
 input[type='range'] {
   height: 30px;
   background: none;
@@ -232,34 +230,30 @@ input[type='range'] {
   appearance: none;
 }
 input[type='range']::-webkit-slider-runnable-track {
-  height: 10px;
-  border: 1.5px solid var(--edge);
-  border-radius: 5px;
-  background: var(--card);
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink) 22%, var(--paper));
 }
 input[type='range']::-moz-range-track {
-  height: 7px;
-  border: 1.5px solid var(--edge);
-  border-radius: 5px;
-  background: var(--card);
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink) 22%, var(--paper));
 }
 input[type='range']::-webkit-slider-thumb {
-  width: 26px;
+  width: 24px;
   height: 24px;
   margin-top: -10px;
-  border: 1.5px solid var(--deep);
-  border-radius: 9px;
-  background: var(--accent);
-  box-shadow: 0 3px 0 var(--deep);
+  border: 7px solid var(--strong);
+  border-radius: 50%;
+  background: var(--on-strong);
   appearance: none;
 }
 input[type='range']::-moz-range-thumb {
-  width: 24px;
-  height: 22px;
-  border: 1.5px solid var(--deep);
-  border-radius: 9px;
-  background: var(--accent);
-  box-shadow: 0 3px 0 var(--deep);
+  width: 10px;
+  height: 10px;
+  border: 7px solid var(--strong);
+  border-radius: 50%;
+  background: var(--on-strong);
 }
 ::placeholder {
   color: var(--soft);

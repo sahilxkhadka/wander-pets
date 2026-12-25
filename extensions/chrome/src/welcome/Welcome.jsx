@@ -1,4 +1,4 @@
-import { Icon, Logo } from '@wander-pets/ui';
+import { Logo } from '@wander-pets/ui';
 import group from '@wander-pets/ui/group.webp';
 import { useEffect, useState } from 'react';
 
@@ -31,16 +31,12 @@ export function Welcome() {
           width="1600"
           height="900"
         />
-        <figcaption className="aside">
-          Rusty, Bodhi, Tiger, Toffee and Shadow. One of them comes with you.
-        </figcaption>
       </figure>
       <div>
         <h1>Your dog waits in the side panel</h1>
         <p>It lies down while you focus, gets you up for breaks, and does tricks when you ask.</p>
         <button type="button" className="main" onClick={open}>
           Open the panel
-          <Icon name="dogs" />
         </button>
         {hasFailed && (
           <p role="status">

@@ -1,17 +1,53 @@
 .footer {
   display: grid;
-  gap: 16px 40px;
-  margin-top: clamp(72px, 10vw, 140px);
-  padding: 24px var(--side) 40px;
-  border-top: 1px solid var(--line);
+  padding-top: var(--apart);
 }
-.footer p:last-child {
+/* half of the photo lies on the page, half on the ground below */
+.footer > img {
+  z-index: 1;
+  display: block;
+  width: min(1320px - 2 * var(--side), 100% - 2 * var(--side));
+  height: auto;
+  margin: 0 auto calc(-1 * clamp(80px, 20vw, 300px));
+  border-radius: 24px;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.ground {
+  --logo-ear: var(--accent);
+  padding: calc(clamp(80px, 20vw, 300px) + 64px) var(--side) 56px;
+  background: #131b16;
+  color: #f1efe8;
+}
+.ground > div {
+  display: grid;
+  gap: 24px;
+  max-width: calc(1320px - 2 * var(--side));
+  margin-inline: auto;
+}
+.ground svg {
+  width: auto;
+  height: 40px;
+}
+.ground p {
+  max-width: 46ch;
+  color: #a9b5ab;
+}
+.ground p:last-child {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 26px;
+  gap: 10px 28px;
+  max-width: none;
+  color: #f1efe8;
 }
-@media (width >= 900px) {
-  .footer {
-    grid-template-columns: minmax(0, 1fr) auto;
+@media (min-width: 900px) {
+  .ground > div {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 28px 40px;
+  }
+  .ground svg {
+    grid-column: 1 / -1;
   }
 }

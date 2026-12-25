@@ -23,7 +23,7 @@ const credits = {
 export default defineConfig({
   // GitHub Pages serves the page from a folder: BASE=/wander-pets/ npm run build
   base: process.env.BASE ?? '/',
-  plugins: [react(), wanderPets(), credits],
+  plugins: [react(), wanderPets({ looks: ['film', 'pixel', 'drawn', 'live'] }), credits],
   // the packages of this repository are used as they are written, not as they are built for npm
   resolve: { conditions: ['source', ...defaultClientConditions] },
   build: {
