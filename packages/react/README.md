@@ -134,7 +134,39 @@ Take `draft` away when they are done. Then the browser paints the dog, hair by h
 - `clean(anything)` gives a proper dog or `null`. Use it for dogs from storage or from others.
 - `keepOnly(dogs)` throws away what was painted of all others, `forget()` everything.
 
-The editor is dark on light, or light on dark where your page says `color-scheme: dark`. To give it your own colours, set `--wander-ink`, `--wander-chosen`, `--wander-raise`, `--wander-soft` and `--wander-accent`.
+The editor is dark on light, or light on dark where your page says `color-scheme: dark`. To give it your own colours, set `--wander-ink`, `--wander-soft`, `--wander-raise`, `--wander-edge`, `--wander-accent`, `--wander-on-accent` and `--wander-deep`, or take those of a [place](#colours).
+
+## Pictures of the tricks
+
+`<TrickPicture />` shows the dog in the middle of a trick, for the button that asks for it:
+
+```jsx
+{
+  TRICKS.map(([trick, name]) => (
+    <button key={trick} onClick={() => dog.current.play(trick)}>
+      <TrickPicture dog="rusty" trick={trick} />
+      {name}
+    </button>
+  ));
+}
+```
+
+It is 76 pixels wide, and as wide as you like with `style={{ width: 60 }}`. A home-made dog with a coat of its own is shown as a shape in that colour.
+
+## Colours
+
+`import '@wander-pets/react/places.css'` gives you the colours of the five places, by day and by night. Set `data-place="woods"` on an element, and use them there and inside of it:
+
+| Colour                                  | For                                               |
+| --------------------------------------- | ------------------------------------------------- |
+| `--wander-bg`, `--wander-raise`         | The page, and what lies on it                     |
+| `--wander-ink`, `--wander-soft`         | Words, and words that matter less                 |
+| `--wander-edge`                         | Lines and edges                                   |
+| `--wander-accent`, `--wander-on-accent` | The button that matters most, and the words on it |
+| `--wander-deep`                         | Links, and the edge of whatever is chosen         |
+| `--wander-chosen`                       | Words on a ground of `--wander-ink`               |
+
+A page has them by day. It follows the system if its styles say `:root { color-scheme: light dark }`.
 
 ## What it costs
 

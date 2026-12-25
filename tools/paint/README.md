@@ -24,6 +24,7 @@ On four processor cores one dog takes about five minutes as films and pixels, an
 | `films`  | `packages/assets/film` and `packages/assets/pixel`                                             |
 | `strips` | `extensions/vscode/pictures`; the build of the extension packs them. Also puppies: `bodhi-pup` |
 | `faces`  | The portraits in `packages/assets/img` and `extensions/chrome/icons`                           |
+| `tricks` | The sixteen tricks as small pictures for buttons: `packages/assets/img/*-tricks.webp`          |
 | `places` | The five places in pixels (`packages/assets/img/*-pixel.webp`), from their still pictures      |
 | `group`  | All five dogs on the beach, for the web page and Chrome                                        |
 

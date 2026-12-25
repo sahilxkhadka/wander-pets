@@ -2,6 +2,29 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.5.0
+
+The dogs have a name of their own now, and everything has a new look.
+
+**For everybody**
+
+- This was "Good Dog", and it is **Wander Pets** now: the packages, both extensions, the web page and the repository. Dog codes from before can still be used.
+- A new logo: a W that walks. All icons are made from it.
+- The extensions are new ones to Chrome and VS Code because of the name. Remove Good Dog when you install Wander Pets, or you have two dogs. Copy the codes of your own dogs first: they do not move over by themselves.
+
+**The web page and Chrome**
+
+- New from the ground up: paper in the colours of the place where the dog is, by day and by night, with new type and new icons.
+- Buttons are keys now. They stand above the page and go down when you press them.
+- The buttons for tricks show your dog doing the trick.
+- You choose a dog by its photo, and a look by a picture of what it does to the dog.
+- Chrome 123 or newer is needed.
+
+**React**
+
+- New: `<TrickPicture />`, the dog in the middle of a trick, for buttons.
+- `places.css` has colours for the night, too, and three more: `--wander-edge`, `--wander-deep` and `--wander-on-accent`.
+
 ## 1.4.0
 
 The first open-source version. Everything is in one repository now, written anew in React where there is something to click.
@@ -34,4 +57,4 @@ The first open-source version. Everything is in one repository now, written anew
 
 ## Before
 
-Wander Pets for Chrome 1.0 to 1.2 and Wander Pets for VS Code 1.0 to 1.3 came before this repository.
+Good Dog for Chrome 1.0 to 1.2 and Good Dog for VS Code 1.0 to 1.3 came before this repository.

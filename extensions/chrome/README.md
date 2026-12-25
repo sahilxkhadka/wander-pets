@@ -1,8 +1,8 @@
-# Wander Pets for Chrome
+<h1><img src="icons/48.png" alt="" width="32"> Wander Pets for Chrome</h1>
 
 A lifelike dog in the side panel. It rests while you focus, gets you up for breaks, and does tricks when you ask.
 
-![Two side panels: Bodhi bows above a to-do list, and Shadow as pixel art with a Santa hat above the list of dogs](../../apps/web/src/images/chrome.webp)
+![Three side panels: Rusty waves above the focus timer, Bodhi bows above a to-do list, and by night Shadow gives a high five above the photos of all dogs](../../apps/web/src/images/chrome.webp)
 
 ## What it does
 
@@ -35,7 +35,7 @@ Then:
 
 1. Open `chrome://extensions` and turn on "Developer mode" at the top right.
 2. Click "Load unpacked" and choose the folder.
-3. Click the paw in the toolbar.
+3. Click the walking W in the toolbar. It may hide behind the puzzle piece.
 
 While you work on it, `npm run dev -w wander-pets-chrome` builds again after every change. Close the panel and open it again to see the difference. Only for the manifest or the background you have to press the round arrow at `chrome://extensions`.
 

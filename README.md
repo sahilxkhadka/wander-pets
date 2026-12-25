@@ -1,10 +1,22 @@
-# Wander Pets
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-night.svg">
+    <img src="brand/logo.svg" alt="Wander Pets" width="380">
+  </picture>
+</h1>
 
-**Five lifelike dogs for your React app, for Chrome and for VS Code.** They wag, sit, wave, spin and nap, down to single hairs, and cost a computer next to nothing.
+<p align="center">
+  <b>Five lifelike dogs for your React app, for Chrome and for VS Code.</b><br>
+  They wag, sit, wave, spin and nap, down to single hairs, and cost a computer next to nothing.
+</p>
 
 ![Rusty waves in the autumn woods, Bodhi spins on a meadow, Shadow tilts its head in the snow, Toffee gives a high five on the beach, and Tiger bows in the living room](docs/images/dogs.webp)
 
-[![CI](https://github.com/sahilxkhadka/wander-pets/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilxkhadka/wander-pets/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-2f6b3c)](LICENSE)
+<p align="center">
+  <a href="https://github.com/sahilxkhadka/wander-pets/actions/workflows/ci.yml"><img src="https://github.com/sahilxkhadka/wander-pets/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6b3c" alt="MIT License"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/join_in-welcome-c4673f" alt="Join in"></a>
+</p>
 
 ```jsx
 import { WanderPet } from '@wander-pets/react';
@@ -24,9 +36,11 @@ import '@wander-pets/react/style.css';
 | **[Engine](packages/engine)**                   | The dogs themselves, without a framework: bodies, tricks, four ways to show them, and the painter that lays every hair                                                   |
 | **[Films and pictures](packages/assets)**       | The five dogs, painted: 145 short films with see-through backgrounds, the same in pixels, and the five places. With a plugin for Vite, and a command for everything else |
 | **[Commands that paint the dogs](tools/paint)** | For everybody who wants to change a dog, teach it a trick or add a new one. They need no graphics card                                                                   |
+| **[Buttons, type and colours](packages/ui)**    | What the web app and the Chrome extension share, so that they look alike                                                                                                 |
+| **[Logo](brand)**                               | The walking W, in every size and colour that you may need                                                                                                                |
 
 <p>
-  <img src="apps/web/src/images/chrome.webp" width="49%" alt="Wander Pets in Chrome: Bodhi bows above a to-do list, and Shadow as pixel art with a Santa hat above the list of dogs">
+  <img src="apps/web/src/images/chrome.webp" width="49%" alt="Wander Pets in Chrome: three side panels: Rusty waves above the focus timer, Bodhi bows above a to-do list, and by night Shadow gives a high five above the photos of all dogs">
   <img src="apps/web/src/images/vscode.webp" width="49%" alt="Wander Pets in VS Code: Bodhi cooks, Shadow moonwalks, Rusty floats among planets and Toffee herds sheep">
 </p>
 
@@ -69,6 +83,7 @@ npm run dev        # the web app, on http://localhost:5173
 | `npm run build`        | Builds everything                                                                                         |
 | `npm run package`      | Packs both extensions: a `.zip` for Chrome, a `.vsix` for VS Code                                         |
 | `npm run paint`        | Paints dogs, see [tools/paint](tools/paint)                                                               |
+| `npm run brand`        | Makes the logo and all icons again, see [brand](brand)                                                    |
 
 How to try the extensions while you work on them is in the readme of each: [Chrome](extensions/chrome#try-it), [VS Code](extensions/vscode#try-it).
 

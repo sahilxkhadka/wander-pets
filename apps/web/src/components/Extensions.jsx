@@ -9,7 +9,7 @@ const LIST = [
     title: 'In Chrome it keeps you company',
     text: 'A dog in the side panel that rests while you focus and gets you up for breaks. With a timer, a to-do list, reminders and guided stretches.',
     image: chrome,
-    alt: 'Two side panels: Bodhi bows above a to-do list, and Shadow as pixel art with a Santa hat above the list of dogs.',
+    alt: 'Three side panels: Rusty waves above the focus timer, Bodhi bows above a to-do list, and by night Shadow gives a high five above the photos of all dogs.',
     docs: CHROME,
     name: 'Chrome',
   },
@@ -29,7 +29,7 @@ export function Extensions() {
       <h2>The same dogs, where you work</h2>
       {LIST.map(({ title, text, image, alt, docs, name }) => (
         <article key={name}>
-          <img src={image} alt={alt} width="1000" height="720" loading="lazy" />
+          <img src={image} alt={alt} width="1500" height="1073" loading="lazy" />
           <h3>{title}</h3>
           <p>{text}</p>
           <div>

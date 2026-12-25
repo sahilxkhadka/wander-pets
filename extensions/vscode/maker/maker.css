@@ -8,10 +8,12 @@
 }
 body {
   --wander-ink: var(--vscode-foreground);
-  --wander-chosen: var(--vscode-editor-background);
-  --wander-raise: color-mix(in srgb, var(--vscode-foreground) 10%, transparent);
+  --wander-raise: color-mix(in srgb, var(--vscode-foreground) 7%, var(--vscode-editor-background));
+  --wander-edge: color-mix(in srgb, var(--vscode-foreground) 26%, var(--vscode-editor-background));
   --wander-soft: var(--vscode-descriptionForeground);
-  --wander-accent: var(--vscode-focusBorder);
+  --wander-accent: var(--vscode-button-background);
+  --wander-on-accent: var(--vscode-button-foreground);
+  --wander-deep: color-mix(in srgb, var(--vscode-button-background) 72%, var(--vscode-foreground));
   margin: 0;
   padding: 0;
   background: var(--vscode-editor-background);
@@ -50,7 +52,10 @@ p {
 .picture {
   --raise: var(--wander-raise);
   --ink: var(--wander-ink);
-  --chosen: var(--wander-chosen);
+  --edge: var(--wander-edge);
+  --accent: var(--wander-accent);
+  --on-accent: var(--wander-on-accent);
+  --deep: var(--wander-deep);
   position: relative;
   margin: 0;
 }

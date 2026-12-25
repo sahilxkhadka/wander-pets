@@ -12,6 +12,7 @@ This page is for whoever looks after the repository. Everything below needs an a
 
 - **Make it public**, on GitHub under Settings, General, at the bottom. Look through the issues and the history once more before: what has been public stays known.
 - **Let people write in private:** Settings, Advanced Security, "Private vulnerability reporting". `SECURITY.md` and `CODE_OF_CONDUCT.md` lead there.
+- **The name and the logo:** nobody has checked yet whether they are free as trademarks. Look at least into the databases of the countries where you want to use them.
 - **Protect `main`** if others may push: Settings, Rules, and ask for the checks of CI.
 
 ## A new version

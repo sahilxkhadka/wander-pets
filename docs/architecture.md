@@ -7,14 +7,16 @@ flowchart TD
   assets["packages/assets<br>films, pixels, places"]
   engine["packages/engine<br>the dogs, without a framework"]
   react["packages/react<br>WanderPet, DogEditor"]
+  ui["packages/ui<br>buttons, type, colours"]
   web["apps/web"]
   chrome["extensions/chrome"]
   vscode["extensions/vscode"]
   paint["tools/paint"]
 
   engine --> react
-  react --> web
-  react --> chrome
+  react --> ui
+  ui --> web
+  ui --> chrome
   react -->|dog maker| vscode
   engine -->|painter| vscode
   engine -->|painter| paint
@@ -64,7 +66,16 @@ Everything about the dogs that has nothing to do with React.
 
 ## packages/react
 
-Two components and a hook around the engine, in four small files. `WanderPet.jsx` keeps the stage in step with the props; the dog itself never makes React render. In this repository the package is used as it is written, through the exports condition `source`. Other people get `dist/`, built by Vite, with `'use client'` on top.
+Three components and a hook around the engine, in five small files. `WanderPet.jsx` keeps the stage in step with the props; the dog itself never makes React render. In this repository the package is used as it is written, through the exports condition `source`. Other people get `dist/`, built by Vite, with `'use client'` on top.
+
+## packages/ui
+
+What the web app and the Chrome extension share, so that they look alike. It is not published.
+
+- `ui.css` has type, colours, buttons and fields. The colours come from `places.css` of the React package, so a page takes on those of the place where the dog is, by day and by night.
+- Buttons are keys: a face on a rim, and `--lip` says how far the face stands above the page. `main` is for the one button that matters most on a page, with its icon on a round badge; `round` for a button with only an icon; `quiet` for one that is no more than words.
+- `DogPicker`, `LookPicker` and `TrickButton` choose with pictures of the dogs instead of words alone.
+- `mark.js` has the outlines of the logo. `npm run brand` makes all icons from them, see [brand](../brand).
 
 ## packages/assets
 

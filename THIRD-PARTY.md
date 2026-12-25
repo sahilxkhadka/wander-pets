@@ -41,9 +41,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## The letters of the web page
+## The letters of the web page, of the Chrome extension and of the logo
 
-**Nunito**, https://github.com/googlefonts/nunito, Copyright 2014 The Nunito Project Authors, under the SIL Open Font License 1.1: https://openfontlicense.org
+Both are under the SIL Open Font License 1.1: https://openfontlicense.org
+
+- **League Spartan**, https://github.com/theleagueof/league-spartan, Copyright 2020 The League Spartan Project Authors
+- **Literata**, https://github.com/googlefonts/literata, Copyright 2017 The Literata Project Authors
 
 ## The Apache License
 

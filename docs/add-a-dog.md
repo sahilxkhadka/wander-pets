@@ -46,6 +46,7 @@ These two looks build the body in a simpler way. It is another entry in [`dogs/f
 npm run paint films pepper                  # five minutes on four cores
 npm run paint strips pepper,pepper-pup      # two more: VS Code, with the puppy
 npm run paint faces pepper
+npm run paint tricks pepper                 # the small pictures on the buttons
 npm run paint group                         # all of them together, for the web page
 ```
 

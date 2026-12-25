@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+A name of its own.
+
+- "Good Dog" is **Wander Pets** now, with a new icon: a W that walks. Commands and settings begin with `wanderPets`.
+- To VS Code this is another extension. Remove Good Dog, or you have two dogs in the side bar. Your settings and your own dogs do not move over by themselves, but the codes of your dogs still work.
+- The page _Make Your Own Dog_ has new buttons and sliders.
+
 ## 1.4.0
 
 Make your own dog.
