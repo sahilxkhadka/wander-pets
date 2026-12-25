@@ -31,6 +31,7 @@ export const git = (folder, ...args) =>
 export function repository(folder, files) {
   mkdirSync(folder, { recursive: true });
   git(folder, 'init', '-q', '-b', 'main');
+  git(folder, 'config', 'core.autocrlf', 'false'); // git for Windows would change the ends of lines
   if (files) commit(folder, files);
   return folder;
 }
