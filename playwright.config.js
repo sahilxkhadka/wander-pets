@@ -13,7 +13,7 @@ export default defineConfig({
   expect: { timeout: isCI ? 20_000 : 5_000 }, // GitHub's computers are small
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: isCI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}${BASE}`,
     trace: 'retain-on-failure',

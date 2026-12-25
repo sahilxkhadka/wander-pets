@@ -50,6 +50,7 @@ export function Stage({ ref, dog, onReady, onPainting, ...rest }) {
       {...rest}
       dog={dog}
       label={`${name}. Click to pet.`}
+      test={window.goodDogTest}
       onBusy={setBusy}
       onPainting={(news) => {
         if (news?.state === 'done') tell(`${name} knows every trick now.`);

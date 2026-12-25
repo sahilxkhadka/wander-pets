@@ -18,18 +18,23 @@ const LOOKS = { Filmed: 'film', 'Pixel art': 'pixel', Drawn: 'drawn', 'Live 3D':
 for (const [title, look] of Object.entries(LOOKS)) {
   test.describe(title, () => {
     const isLive = look === 'live';
-    // without a graphics card every pixel of the live dog costs time, and a phone has many of them
+    // without a graphics card every pixel and every hair of the live dog costs time
     if (isLive) test.use({ viewport: { width: 320, height: 560 }, deviceScaleFactor: 1 });
 
     test('the dog comes and does a trick', async ({ page }) => {
-      if (isLive) test.slow();
+      if (isLive) {
+        test.slow();
+        await page.addInitScript(() => {
+          window.goodDogTest = { hair: 12_000 };
+        });
+      }
       const timeout = isLive ? LIVE : undefined;
       await page.goto('./');
       await page.getByRole('radio', { name: title }).check({ force: true });
       await dogIsHere(page, look, timeout);
       await page.getByRole('button', { name: 'Spin' }).dispatchEvent('click');
       await page.waitForTimeout(600);
-      await expect.poll(() => movement(page), { timeout }).toBeGreaterThan(0.02);
+      await expect.poll(() => movement(page, { isLive }), { timeout }).toBeGreaterThan(0.02);
     });
   });
 }

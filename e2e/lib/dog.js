@@ -25,10 +25,21 @@ export async function dogIsHere(page, look, timeout = 20_000) {
   await expect(page.locator('.gd-curtain')).toHaveCount(0, soon);
 }
 
+const screenshot = async (page) => {
+  const clip = await page.locator('.gd-stage').boundingBox();
+  return (await page.screenshot({ clip })).toString('base64');
+};
+
+/** Without a graphics card a screenshot of the live dog can take minutes, so it is asked for a picture itself. */
+const livePicture = (page) =>
+  page.locator('.gd-stage').evaluate(({ stage: { view } }) => {
+    view.draw();
+    return view.canvas.toDataURL().split(',')[1];
+  });
+
 /** How much of the picture changes within so many milliseconds, from 0 to 1. */
-export async function movement(page, ms = 400) {
-  const box = await page.locator('.gd-stage').boundingBox();
-  const shot = async () => (await page.screenshot({ clip: box })).toString('base64');
+export async function movement(page, { ms = 400, isLive = false } = {}) {
+  const shot = () => (isLive ? livePicture : screenshot)(page);
   const before = await shot();
   await page.waitForTimeout(ms);
   const after = await shot();
