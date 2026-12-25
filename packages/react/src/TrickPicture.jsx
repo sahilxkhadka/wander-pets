@@ -19,7 +19,9 @@ export function TrickPicture({ dog = 'shadow', trick, className = '', style, ...
         .replace(/ +/g, ' ')
         .trim()}
       style={{
-        '--wander-sheet': `url("${assetUrl(`img/${own?.base ?? dog}-tricks.webp`)}")`,
+        // Not as a variable for the style sheet: a relative address would then start from the folder of that sheet.
+        [fur ? 'maskImage' : 'backgroundImage']:
+          `url("${assetUrl(`img/${own?.base ?? dog}-tricks.webp`)}")`,
         '--wander-at': `${place(at % ACROSS)} ${place(Math.floor(at / ACROSS))}`,
         ...(fur && { '--wander-fur': fur }),
         ...style,

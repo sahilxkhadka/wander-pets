@@ -14,11 +14,11 @@
   display: block;
   width: 76px;
   aspect-ratio: 38 / 31;
-  background: var(--wander-sheet) var(--wander-at) / 400% 400% no-repeat;
+  background: var(--wander-at) / 400% 400% no-repeat;
 }
 .wander-shape {
   background: var(--wander-fur);
-  mask: var(--wander-sheet) var(--wander-at) / 400% 400% no-repeat;
+  mask: var(--wander-at) / 400% 400% no-repeat;
 }
 
 /* The editor for home-made dogs. It is dark on light, or light on dark where the page says `color-scheme: dark`. Its
