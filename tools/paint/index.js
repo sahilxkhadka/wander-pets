@@ -12,6 +12,7 @@ import { icon } from './icon.js';
 import { look } from './look.js';
 import { ASSETS, ROOT, VSCODE } from './paths.js';
 import { place } from './places.js';
+import { poses } from './poses.js';
 import { strips } from './strips.js';
 
 const HELP = `Paints the dogs. No graphics card is needed.
@@ -24,6 +25,7 @@ const HELP = `Paints the dogs. No graphics card is needed.
   npm run paint strips <dogs>         the dog for VS Code: extensions/vscode/pictures
     --clips <clips>                   only these, in the colours that the dog has
   npm run paint faces <dogs>          portraits, for the lists of dogs and the notifications
+  npm run paint tricks <dogs>         the dog in each of its tricks, small, for the buttons
   npm run paint places <places>       the places in pixels, out of their still pictures
   npm run paint group                 all five dogs in one picture, for the web page
   npm run paint icon                  the icon of the VS Code extension
@@ -73,6 +75,10 @@ const COMMANDS = {
   async faces([dogs]) {
     const each = namesIn(dogs, 'dog', FIVE);
     await Promise.all(each.map(async (dog) => say(await crew.do(portrait, { dog }))));
+  },
+  async tricks([dogs]) {
+    const each = namesIn(dogs, 'dog', FIVE);
+    await Promise.all(each.map(async (dog) => say(await crew.do(poses, { dog }))));
   },
   async places([places], { to = join(ASSETS, 'img') }) {
     const each = namesIn(places, 'place', Object.values(HOMES));
