@@ -110,7 +110,7 @@ export function canPlay() {
       video.currentTime = 0.2;
     };
     video.src = asset('film/see-through.webm');
-    setTimeout(no, 3000);
+    setTimeout(no, 6000); // a computer that is very busy takes a while
   });
   return plays;
 }
