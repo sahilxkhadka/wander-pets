@@ -95,13 +95,13 @@ The tricks: `wag`, `sit`, `wave`, `spin`, `five`, `down`, `roll`, `dead`, `belly
 
 ## Looks
 
-| `look`  |                                                                                                                             |
-| ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `film`  | Up to 120,000 painted hairs, as short films over a still place                                                              |
-| `pixel` | The same dog in small pixels. The lightest of all, with a hat on holidays                                                   |
-| `drawn` | Drawn while it moves, in an earlier style                                                                                   |
-| `live`  | Real 3D, and you can drag to look around it. Loads three.js, and wants a good graphics card                                 |
-| `auto`  | `film`, or `pixel` where the computer is weak or busy, or where the browser cannot play films with a see-through background |
+| `look`  |                                                                                                                                                      |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `film`  | Up to 120,000 painted hairs, as short films over a still place                                                                                       |
+| `pixel` | The same dog in small pixels. The lightest of all, with a hat on holidays                                                                            |
+| `drawn` | Drawn while it moves, in an earlier style                                                                                                            |
+| `live`  | Real 3D, and you can drag to look around it. Loads three.js, and wants a good graphics card                                                          |
+| `auto`  | `film`, or `pixel` where the computer is weak or busy, or where the browser cannot play the films: they need Chrome or Edge, Firefox, or Safari 16.4 |
 
 ## Dogs that people make
 

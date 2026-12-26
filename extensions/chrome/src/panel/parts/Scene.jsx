@@ -13,7 +13,7 @@ const INSTEAD = {
   pixel: 'The pixel dog does not work here, so here is another one.',
   drawn: 'Drawing does not work here, so this dog is live.',
   paint: 'Your dog cannot be painted on this computer, so it is drawn.',
-  slow: 'This computer is busy, so your dog is pixel art for now. You can choose under Dogs.',
+  slow: 'This computer is busy, so this is a lighter dog for now. You can choose under Dogs.',
 };
 
 /** What the dog does, or null if there is nothing to say about it. */

@@ -8,8 +8,8 @@ People have a dog open beside their work, the whole day. So what counts is not o
 2. **Notice when nobody is there.** 25 seconds after the last sign of somebody, the dog only moves now and then: every 22 to 42 seconds. After two and a half minutes it goes to sleep. Then it takes a breath or two every half minute.
 3. **Stop when out of sight.** Scrolled away, in another tab or in a closed panel, it does nothing at all.
 4. **Load late.** Every look is a file of its own, and a clip is fetched when the dog wants to play it.
-5. **Take the lighter way when it is too much.** With the look `auto`, a weak or busy computer gets pixels instead of films.
-6. **Respect other work.** Painting a home-made dog uses one core. In VS Code it runs at the lowest priority of all.
+5. **Take the lighter way when it is too much.** With the look `auto`, a weak or busy computer gets pixels instead of films. The looks that are drawn while they move get coarser before they give up.
+6. **Respect other work.** Painting a home-made dog in a browser uses half of the cores at most, and never more than three, or two on a phone. In VS Code it uses one, at the lowest priority of all.
 7. **Hold still for people who want that.** If the system asks for less motion, nothing moves by itself.
 
 ## The numbers
@@ -40,5 +40,8 @@ It opens the panel in a browser window of its own and adds up all processes of t
 
 - A CSS animation that never ends keeps the browser drawing, however small it is.
 - `backdrop-filter`, large blurs and shadows over a video are worked out again for every picture of it.
+- Colours from `light-dark()` or variables in a `transition` are mixed anew for everything on the page, picture by picture. The page changes them at once when the dog goes to another place.
+- A canvas that is copied to another one waits for the graphics card. The curtain between two looks is a copy of the elements, not of what they show.
+- A video that somebody waits for with `requestVideoFrameCallback` must not be emptied: Firefox then draws nothing more on the whole page. `player/video.js` calls everything off first.
 - `setInterval` wakes the processor also when there is nothing to do. The routine sets one timer, for the moment when something happens next.
 - Moving the camera while a film plays costs as much as the film. It moves only when a dog comes near the edge of the picture.

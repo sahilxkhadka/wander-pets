@@ -12,7 +12,7 @@ const INSTEAD = {
   pixel: 'Pixel art does not work here, so this is another look.',
   drawn: 'Drawing does not work here, so this dog is live.',
   paint: 'Your dog cannot be painted here, so it is drawn.',
-  slow: 'This computer is busy, so your dog is pixel art for now.',
+  slow: 'This device is busy, so this is a lighter dog for now.',
 };
 
 function savePhoto(blob, name) {

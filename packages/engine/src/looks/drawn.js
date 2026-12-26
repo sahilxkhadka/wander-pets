@@ -8,7 +8,7 @@ import { Actor } from '../moves/motion.js';
 import { play } from '../moves/tricks.js';
 import { Moods } from '../moves/moods.js';
 import { PLACES } from '../dogs/places.js';
-import { Scenery, curtain } from '../scenery.js';
+import { Scenery, copyOf, curtain } from '../scenery.js';
 import { Raster, ink } from './raster.js';
 import { Calm, upTo } from '../routine.js';
 
@@ -26,6 +26,8 @@ const NEAR = 1e4;
 const WHITE = 0xffffffff;
 const BORED = 240;
 const FPS = { trick: 24, idle: 12, nap: 6 };
+const LONG = 12; // milliseconds: a picture that takes longer is painted with fewer points from then on
+const FEWER = 0.75;
 const V1 = new THREE.Vector3();
 const V2 = new THREE.Vector3();
 const M1 = new THREE.Matrix4();
@@ -55,6 +57,8 @@ export class DrawnView {
     this.dim.canvas.style.opacity = 0.52;
     this.canvas = layer();
     this.r = new Raster(this.canvas);
+    this.fine = 1; // less on a computer that takes too long
+    this.takes = 0;
     this.set.resized = () => this.fit();
     this.fit();
     this.now = null;
@@ -75,7 +79,8 @@ export class DrawnView {
     const { w, h } = this.set;
     if (!w) return;
     const ratio = (this.ratio =
-      fixed || min((devicePixelRatio || 1) > 1.3 ? 2.5 : 2, max(sqrt(16e5 / (w * h)), 1.25)));
+      fixed ||
+      this.fine * min((devicePixelRatio || 1) > 1.3 ? 2.5 : 2, max(sqrt(16e5 / (w * h)), 1.25)));
     this.r.resize(round(w * ratio), round(h * ratio));
     this.dim.canvas.width = Math.ceil(w / 4);
     this.dim.canvas.height = Math.ceil(h / 4);
@@ -336,7 +341,9 @@ export class DrawnView {
       this.tick(h);
       left -= h;
     }
+    const start = performance.now();
     this.draw();
+    this.adapt(performance.now() - start);
     if (this.mood === 'free' && !a.busy) {
       this.quietFor += dt;
       if (this.quietFor > BORED) {
@@ -344,6 +351,15 @@ export class DrawnView {
         play(a, 'nap');
       }
     }
+  }
+
+  /** Paints with fewer points when that takes too long. ms: how long the last picture took. */
+  adapt(ms) {
+    this.takes += (ms - this.takes) * 0.1;
+    if (this.takes < LONG || this.ratio * FEWER < 1) return;
+    this.takes = 0;
+    this.fine *= FEWER;
+    this.fit();
   }
 
   // ---- drawing
@@ -932,7 +948,17 @@ export class DrawnView {
     });
   }
   curtain() {
-    return this.now ? curtain(this.set.scene, (g, k, x) => this.layers(g, k, x, 0)) : null;
+    if (!this.now) return null;
+    const { set } = this;
+    if (set.cutout) return curtain(set.scene, (g, k, x) => this.layers(g, k, x, 0));
+    return set.curtain((sheet) => {
+      for (const { canvas } of [this.dim, this]) {
+        const copy = copyOf(canvas);
+        copy.className = 'wander-cast';
+        copy.style.opacity = canvas.style.opacity;
+        sheet.append(copy);
+      }
+    });
   }
   setQuality() {
     return false;

@@ -32,10 +32,11 @@ const PLANS = {
 };
 const NAP_FPS = 12;
 const GRASS = 14000;
+const CRAWLS = 0.12; // seconds from one picture to the next: that is no movement any more
 const BORED = 240; // after four quiet minutes the dog lies down and the picture slows
 
 export class DogView {
-  /** on: { busy(text|null), ready(dog), trick(name|null), fail(text) } */
+  /** on: { busy(text|null), ready(dog), trick(name|null), fail(text), slow() when this computer cannot keep up } */
   constructor(canvas, on, opt = {}) {
     this.kind = 'live';
     this.canvas = canvas;
@@ -87,6 +88,7 @@ export class DogView {
     this.last = 0;
     this.slow = 0;
     this.seen = 0;
+    this.crawled = 0;
     this.pointer();
     this.size();
     this.watch = new ResizeObserver(() => this.size());
@@ -162,6 +164,12 @@ export class DogView {
       const old = this.now;
       const P = await this.stage.show(info.set);
       if (this.want !== key) return;
+      if (!old) {
+        // the graphics card gets ready for fur and place, and the page goes on meanwhile
+        d.show(true);
+        await this.renderer.compileAsync(this.scene, this.camera);
+        if (this.want !== key) return;
+      }
       if (old) old.show(false);
       this.now = d;
       d.show(true);
@@ -375,14 +383,26 @@ export class DogView {
         play(a, 'nap');
       }
     }
-    if (this.plan === PLANS.auto && raw < 0.4) {
-      this.slow += (raw * cap - this.slow) * 0.05;
-      if (++this.seen > 70 && this.slow > 1.75 && raw > 0.03 && this.level < LEVELS.length - 1) {
-        this.level++;
-        this.seen = 0;
-        this.slow = 1;
-        this.quality();
-      }
+    if (this.plan === PLANS.auto) this.adapt(raw, cap);
+  }
+  /** Draws less when the computer cannot keep up. raw: seconds since the last picture; cap: how many a second there should
+   * be. */
+  adapt(raw, cap) {
+    const last = LEVELS.length - 1;
+    this.crawled = raw > CRAWLS ? this.crawled + 1 : 0;
+    if (this.crawled > (this.level < last ? 2 : 8)) {
+      this.crawled = 0;
+      if (this.level === last) return this.on.slow?.();
+      this.level = last; // step by step it would take minutes
+      return this.quality();
+    }
+    if (this.crawled) return; // one hitch says nothing
+    this.slow += (raw * cap - this.slow) * 0.05;
+    if (++this.seen > 70 && this.slow > 1.75 && raw > 0.03 && this.level < last) {
+      this.level++;
+      this.seen = 0;
+      this.slow = 1;
+      this.quality();
     }
   }
   quality() {

@@ -2,6 +2,7 @@
 // has been painted on this computer.
 import { asset } from './assets.js';
 import { fiveOf } from './dogs/own.js';
+import { VideoPlayer } from './player/video.js';
 import { clipOf, reelKey, reelOf } from './shelf.js';
 
 const lists = new Map(); // what the package contains, by the look and the dog
@@ -95,28 +96,49 @@ export async function pixelsOf(dog) {
   return Object.assign(own, { bytes: async (name) => unpack((await own.file(name)).stream()) });
 }
 
-let plays;
+let found;
 
-/** Can this browser play films that one can see through? Safari plays them, but in front of black. */
-export function canPlay() {
-  plays ??= new Promise((ok) => {
-    const video = document.createElement('video');
-    if (!video.canPlayType('video/webm; codecs="vp9"')) return ok(false);
-    // the left half of this tiny film is solid, and nothing is in its right half
-    const no = () => ok(false);
-    Object.assign(video, { muted: true, playsInline: true, preload: 'auto', onerror: no });
-    video.onloadeddata = () => {
-      video.onseeked = () => {
-        const canvas = Object.assign(document.createElement('canvas'), { width: 16, height: 16 });
-        const brush = canvas.getContext('2d', { willReadFrequently: true });
-        brush.drawImage(video, 0, 0);
-        const solid = (x) => brush.getImageData(x, 8, 1, 1).data[3] > 127;
-        ok(solid(3) && !solid(12));
-      };
-      video.currentTime = 0.2;
-    };
-    video.src = asset('film/see-through.webm');
-    setTimeout(no, 6000); // a computer that is very busy takes a while
-  });
-  return plays;
+/** Can films that one can see through be played this way here? The left half of a tiny one is solid, the right half empty. */
+async function works(Player) {
+  const player = new Player();
+  const test = async () => {
+    await player.open(asset('film/see-through.webm'));
+    await player.play(); // some people allow no video to start by itself
+    player.pause();
+    await player.seek(0.2);
+    const canvas = Object.assign(document.createElement('canvas'), { width: 16, height: 16 });
+    const brush = canvas.getContext('2d', { willReadFrequently: true });
+    brush.drawImage(player.element, 0, 0);
+    const isSolid = (x) => brush.getImageData(x, 8, 1, 1).data[3] > 127;
+    return isSolid(3) && !isSolid(12);
+  };
+  const tooLate = new Promise((ok) => setTimeout(ok, 6000, false)); // a computer that is very busy takes a while
+  try {
+    return await Promise.race([test(), tooLate]);
+  } catch {
+    return false;
+  } finally {
+    player.shut();
+  }
 }
+
+/** What plays films that one can see through in this browser: a class of player/, or null if nothing does. */
+export function playerHere() {
+  found ??= (async () => {
+    const ways = [
+      async () => VideoPlayer,
+      async () => (await import('./player/canvas.js')).CanvasPlayer,
+    ];
+    // Apple's browsers show such a video in front of black, and an iPhone that saves power takes seconds to say so
+    if (navigator.vendor?.startsWith('Apple')) ways.reverse();
+    for (const load of ways) {
+      const Player = await load();
+      if (await works(Player)) return Player;
+    }
+    return null;
+  })();
+  return found;
+}
+
+/** Can this browser play films that one can see through? */
+export const canPlay = async () => (await playerHere()) !== null;

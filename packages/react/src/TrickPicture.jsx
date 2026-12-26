@@ -12,6 +12,7 @@ export function TrickPicture({ dog = 'shadow', trick, className = '', style, ...
   const at = TRICKS.findIndex(([name]) => name === trick);
   const place = (n) => `${(n / (ACROSS - 1)) * 100}%`;
   const fur = own && COAT[own.coat]?.[1];
+  const sheet = `url("${assetUrl(`img/${own?.base ?? dog}-tricks.webp`)}")`;
   return (
     <span
       aria-hidden="true"
@@ -20,8 +21,9 @@ export function TrickPicture({ dog = 'shadow', trick, className = '', style, ...
         .trim()}
       style={{
         // Not as a variable for the style sheet: a relative address would then start from the folder of that sheet.
-        [fur ? 'maskImage' : 'backgroundImage']:
-          `url("${assetUrl(`img/${own?.base ?? dog}-tricks.webp`)}")`,
+        ...(fur
+          ? { WebkitMaskImage: sheet, maskImage: sheet } // Chrome had only the first one until version 120
+          : { backgroundImage: sheet }),
         '--wander-at': `${place(at % ACROSS)} ${place(Math.floor(at / ACROSS))}`,
         ...(fur && { '--wander-fur': fur }),
         ...style,

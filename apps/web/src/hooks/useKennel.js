@@ -32,7 +32,9 @@ export function useKennel() {
       const others = own.filter((d) => d.id !== saved.id);
       if (others.length >= MOST_DOGS) return false;
       const at = own.findIndex((d) => d.id === saved.id);
-      setKennel({ own: others.toSpliced(at < 0 ? others.length : at, 0, saved), chosen: saved.id });
+      if (at < 0) others.push(saved);
+      else others.splice(at, 0, saved); // where it was before
+      setKennel({ own: others, chosen: saved.id });
       setFaces(({ [saved.id]: _, ...rest }) => rest); // it may look different now
       return true;
     },

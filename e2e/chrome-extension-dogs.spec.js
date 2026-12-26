@@ -63,7 +63,7 @@ for (const [look, kind] of [
 
 test('the dog can be shown in every look', async ({ open }) => {
   test.slow();
-  const page = await open('panel.html', { quiet: true, hair: 12_000 });
+  const page = await open('panel.html', { quiet: true, hair: 12_000, patient: true });
   await page.setViewportSize({ width: 320, height: 560 });
   await tab(page, 'Dogs').click();
   for (const [title, look] of [

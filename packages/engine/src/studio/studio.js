@@ -3,9 +3,9 @@
 // painted, so another studio can go on from where this one was stopped.
 import { PICTURES } from '../clips.js';
 import { keepReel, openNews, reelKey, reelOf, shareOf } from '../shelf.js';
-import { canRecord } from './record.js';
 
-const MOST = 3; // workers at most, and never more than half of what the computer has
+// workers at most, and never more than half of what the computer has; a phone has few fast cores, and the page needs one
+const MOST = matchMedia('(pointer: coarse)').matches ? 2 : 3;
 const OFTEN = 500; // milliseconds between two pieces of news
 const ONE = 'wander-pets-paint'; // the name of the lock: one window paints at a time
 const ALL = Object.values(PICTURES).reduce((sum, pictures) => sum + pictures, 0);
@@ -51,7 +51,7 @@ export class Studio {
    * time, { key, clip } for every clip that is there now, and { key, isDone } at the end.
    * @param {object} dog a home-made dog
    * @param {object} options
-   * @param {boolean} options.films also films, if this browser can make them; otherwise only small pictures
+   * @param {boolean} options.films also films, in a browser that can make and play them; otherwise only small pictures
    * @param {(why: Error) => void} options.failed
    */
   constructor(dog, { films, failed }) {
@@ -81,7 +81,7 @@ export class Studio {
     const work = async () => {
       signal.throwIfAborted();
       this.isWaiting = false;
-      await this.#paint(dog, this.films && (await canRecord()));
+      await this.#paint(dog, this.films);
       this.#tell({ isDone: true });
     };
     await (locks ? locks.request(ONE, { signal }, work) : work());

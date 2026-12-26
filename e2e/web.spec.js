@@ -25,7 +25,7 @@ for (const [title, look] of Object.entries(LOOKS)) {
       if (isLive) {
         test.slow();
         await page.addInitScript(() => {
-          window.wanderPetsTest = { hair: 12_000 };
+          window.wanderPetsTest = { hair: 12_000, patient: true };
         });
       }
       const timeout = isLive ? LIVE : undefined;
@@ -39,6 +39,51 @@ for (const [title, look] of Object.entries(LOOKS)) {
     });
   });
 }
+
+test('in Safari, which has no see-through videos, the films play on a canvas', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'vendor', { get: () => 'Apple Computer, Inc.' });
+  });
+  await page.goto('./');
+  await dogIsHere(page, 'film');
+  await expect(page.locator('.wander-reels video')).toHaveCount(0);
+  await expect(page.locator('.wander-reels canvas[aria-hidden]:visible')).toBeVisible();
+  await page.getByRole('button', { name: 'Spin', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(600);
+  await expect.poll(() => movement(page)).toBeGreaterThan(0.02);
+  // the place can be seen beside the dog, and the dog is solid
+  const [side, middle] = await page.evaluate(() => {
+    const film = [...document.querySelectorAll('.wander-reels canvas[aria-hidden]')].find(
+      ({ style }) => style.visibility === 'visible',
+    );
+    const { width, height } = film;
+    const copy = new OffscreenCanvas(width, height).getContext('2d');
+    copy.drawImage(film, 0, 0);
+    const { data } = copy.getImageData(0, 0, width, height);
+    const solid = (x, y) => data[(Math.round(y * height) * width + Math.round(x * width)) * 4 + 3];
+    return [solid(0.02, 0.02), Math.max(...[0.3, 0.4, 0.5].map((x) => solid(x, 0.5)))];
+  });
+  expect(side).toBe(0);
+  expect(middle).toBeGreaterThan(250);
+});
+
+test('the page takes on the colours of another place in one go', async ({ page }) => {
+  await page.goto('./');
+  await dogIsHere(page);
+  const seen = await page.evaluate(async () => {
+    const root = document.documentElement;
+    const before = root.dataset.place;
+    const other = [...document.querySelectorAll('input[type=radio]')].find(
+      ({ value }) => value === 'tiger',
+    );
+    other.click();
+    while (root.dataset.place === before) await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const fades = document.getAnimations().filter((fade) => fade instanceof CSSTransition);
+    return fades.map((fade) => `${fade.transitionProperty} of ${fade.effect.target.className}`);
+  });
+  expect(seen).toEqual([]);
+});
 
 test('nothing of the 3D part is loaded for a filmed dog', async ({ page }) => {
   const scripts = [];
@@ -102,7 +147,6 @@ for (const colorScheme of ['light', 'dark']) {
     for (const dog of ['Shadow', 'Bodhi', 'Rusty', 'Tiger', 'Toffee']) {
       await page.getByRole('radio', { name: dog }).check({ force: true });
       await expect(page.getByRole('heading', { name: dog, exact: true })).toBeVisible();
-      await page.waitForTimeout(500); // the colours change softly
       await expectNoFlaws(page, `${dog}, ${when}`);
     }
   });

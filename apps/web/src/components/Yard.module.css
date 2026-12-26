@@ -30,9 +30,7 @@
     position: absolute;
     z-index: -1;
     inset: -10px calc(-1 * var(--side)) calc(-1 * var(--fade));
-    background: var(--paper);
-    mask-image: linear-gradient(to top, transparent, #000 var(--fade));
-    transition: background-color 0.5s ease; /* as the page does it */
+    background: linear-gradient(to top, transparent, var(--paper) var(--fade));
   }
 }
 @media (min-width: 940px) {

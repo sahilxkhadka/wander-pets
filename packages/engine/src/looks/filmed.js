@@ -3,7 +3,7 @@
 import { dogOf, lookKey } from '../dogs/own.js';
 import { filmOf } from '../films.js';
 import { Routine, aim, ease, lowOf, now, upOf } from '../routine.js';
-import { Scenery, curtain } from '../scenery.js';
+import { Scenery } from '../scenery.js';
 
 const { min, max, floor, abs } = Math;
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -12,7 +12,8 @@ const CUT = 0.3;
 const REST = 6; // seconds: flowing on where the end of a clip is not quite the start of the next, breaking off, and until a video that is over goes
 
 export class FilmedView extends Routine {
-  /** scene: the element to fill. on: as for the live view, and slow() when this computer cannot keep up. */
+  /** scene: the element to fill. on: as for the live view, and slow() when this computer cannot keep up. opt.Player: what
+   * plays films here, see films.js. */
   constructor(scene, on, opt = {}) {
     super(on, opt.test);
     this.kind = 'film';
@@ -20,20 +21,14 @@ export class FilmedView extends Routine {
     this.cast = document.createElement('div');
     this.cast.className = 'wander-reels';
     this.set.world.append(this.cast);
+    this.Player = opt.Player;
     this.reels = [0, 1].map(() => {
-      const v = document.createElement('video');
-      Object.assign(v, {
-        muted: true,
-        playsInline: true,
-        preload: 'auto',
-        disablePictureInPicture: true,
-        tabIndex: -1,
-      });
-      v.setAttribute('aria-hidden', 'true');
-      v.style.visibility = 'hidden';
-      v.addEventListener('ended', () => this.poke());
-      this.cast.append(v);
-      return { v, name: null, clip: null, url: null };
+      const v = new this.Player();
+      v.element.setAttribute('aria-hidden', 'true');
+      v.element.style.visibility = 'hidden';
+      v.onend = () => this.poke();
+      this.cast.append(v.element);
+      return { v, name: null, clip: null };
     });
     this.card = document.createElement('canvas');
     this.card.hidden = true;
@@ -76,7 +71,7 @@ export class FilmedView extends Routine {
     // another dog, perhaps in another place
     const old = this.now;
     const up = old && this.curtain();
-    await this.set.set(info.set);
+    const place = this.set.set(info.set);
     this.now = { film, info };
     this.first(old ? ['stand-sit', 'tilt'] : ['wag']);
     this.set.move(0, lowOf(this.queue[0] ?? this.rest), 0);
@@ -88,10 +83,10 @@ export class FilmedView extends Routine {
     if (!old) this.lay();
     const first = this.queue[0] ?? this.rest;
     const r = this.reels[0];
-    await this.load(r, first);
+    await Promise.all([this.load(r, first), place]);
     this.place(r);
     this.set.move(this.aims(r.clip, 0));
-    r.v.style.visibility = 'visible';
+    r.v.element.style.visibility = 'visible';
     this.front = r;
     this.clip = first;
     this.fresh = true;
@@ -104,43 +99,19 @@ export class FilmedView extends Routine {
   async load(r, name) {
     const { film } = this.now;
     const url = await film.url(name);
-    const { v } = r;
-    if (r.url !== url) {
-      r.url = url;
-      r.ready = new Promise((ok, no) => {
-        v.onloadeddata = ok;
-        v.onerror = () => {
-          r.url = null;
-          no(Error(v.error ? v.error.message : 'the video did not open'));
-        };
-      });
-      v.src = url;
-    }
     r.name = name;
     r.clip = film.clips[name];
-    await r.ready;
-    if (v.currentTime) await this.seek(v, 0);
-  }
-  seek(v, t) {
-    return new Promise((ok) => {
-      v.onseeked = ok;
-      v.currentTime = t;
-      setTimeout(ok, 1500);
-    });
+    await r.v.open(url);
   }
   empty(r) {
-    r.v.style.visibility = 'hidden';
-    if (!r.url) return;
-    r.v.onerror = r.v.onloadeddata = null;
-    r.v.pause();
-    r.v.removeAttribute('src');
-    r.v.load();
-    r.url = r.name = null;
+    r.v.element.style.visibility = 'hidden';
+    r.v.shut();
+    r.name = null;
   }
   async perform(name, cut) {
     const old = this.front;
     const joined = !!this.now.film.about.joined;
-    const again = old.name === name && old.url && (this.fresh || (joined && !cut));
+    const again = old.name === name && old.v.isOpen && (this.fresh || (joined && !cut));
     const r = again ? old : this.reels.find((r) => r !== old);
     const { v } = r;
     this.stop();
@@ -149,23 +120,21 @@ export class FilmedView extends Routine {
     if (this.coming || this.over) return;
     const long = r.clip.n / r.clip.fps;
     const from = name === 'calm' ? this.phase() : 0;
-    if (from > 0.06) await this.seek(v, from);
+    if (from > 0.06) await v.seek(from);
     const fade = r === old ? 0 : cut ? CUT : joined ? 0 : SOFT;
     this.place(r);
     if (fade) {
-      v.style.opacity = 0;
+      v.element.style.opacity = 0;
       this.cast.classList.add('wander-mix');
     }
-    v.style.visibility = 'visible';
+    v.element.style.visibility = 'visible';
     const began = new Promise((ok) => {
-      v.requestVideoFrameCallback(ok);
+      v.next(ok);
       setTimeout(ok, 500);
     });
-    const before = v.getVideoPlaybackQuality();
+    const { lost } = v;
     const t0 = now();
-    await v.play().catch((e) => {
-      if (e.name !== 'AbortError') throw e;
-    });
+    await v.play();
     this.front = r;
     this.track(r);
     if (r !== old || !this.card.hidden) {
@@ -173,15 +142,15 @@ export class FilmedView extends Routine {
       if (fade) {
         const o = { duration: fade * 1000, fill: 'both' };
         const both = [
-          v.animate([{ opacity: 0 }, { opacity: 1 }], o),
-          old.v.animate([{ opacity: 1 }, { opacity: 0 }], o),
+          v.element.animate([{ opacity: 0 }, { opacity: 1 }], o),
+          old.v.element.animate([{ opacity: 1 }, { opacity: 0 }], o),
         ];
         await Promise.race([
           Promise.all(both.map((a) => a.finished)).catch(() => {}),
           wait(fade * 1000 + 120),
         ]);
-        v.style.opacity = 1;
-        old.v.style.visibility = 'hidden';
+        v.element.style.opacity = 1;
+        old.v.element.style.visibility = 'hidden';
         both.forEach((a) => a.cancel());
         this.cast.classList.remove('wander-mix');
       }
@@ -203,14 +172,12 @@ export class FilmedView extends Routine {
         if (!this.away && !this.over) await v.play().catch(() => {});
         continue;
       }
-      const left = end - v.currentTime;
-      if (v.ended || left <= 0.02) break;
+      const left = end - v.time;
+      if (v.isOver || left <= 0.02) break;
       await this.pause(now() + left + (joined ? 0.4 : 0));
     }
     if (this.watched && now() - t0 > long * 0.8) {
-      const q = v.getVideoPlaybackQuality();
-      const lost = q.droppedVideoFrames - before.droppedVideoFrames;
-      this.behind = lost > r.clip.n * 0.3 ? this.behind + 1 : 0;
+      this.behind = v.lost - lost > r.clip.n * 0.3 ? this.behind + 1 : 0;
       if (this.behind > 2) {
         this.behind = 0;
         this.on.slow?.();
@@ -220,7 +187,7 @@ export class FilmedView extends Routine {
   }
   left() {
     const f = this.front;
-    return f.clip.n / f.clip.fps - f.v.currentTime;
+    return f.clip.n / f.clip.fps - f.v.time;
   }
   stop() {
     clearTimeout(this.halt);
@@ -229,10 +196,10 @@ export class FilmedView extends Routine {
   settleDown() {
     const f = this.front;
     const { v } = f;
-    if (!v.videoWidth || !this.card.hidden || this.playing) return;
-    this.card.width = v.videoWidth;
-    this.card.height = v.videoHeight;
-    this.card.getContext('2d').drawImage(v, 0, 0);
+    const [w, h] = v.size;
+    if (!w || !this.card.hidden || this.playing) return;
+    Object.assign(this.card, { width: w, height: h });
+    this.card.getContext('2d').drawImage(v.element, 0, 0);
     this.card.clip = f.clip;
     this.card.hidden = false;
     this.lay();
@@ -268,9 +235,8 @@ export class FilmedView extends Routine {
     const deep = lowOf(r.name);
     let t0 = null;
     this.set.travel(moves);
-    const step = (_, m) => {
+    const step = (t) => {
       if (this.tracked !== turn || this.over) return;
-      const t = m ? m.mediaTime : v.currentTime;
       const dt = t0 === null ? 0.04 : min(abs(t - t0), 0.2);
       const to = this.aims(clip, t);
       const pan = ease(this.set.pan, to, dt, 6);
@@ -280,33 +246,33 @@ export class FilmedView extends Routine {
       if (pan !== this.set.pan || low !== this.set.low || up !== this.set.up) {
         this.set.move(pan, low, up);
       }
-      if (moves || pan !== to || low !== deep || up) v.requestVideoFrameCallback(step);
+      if (moves || pan !== to || low !== deep || up) v.next(step);
     };
-    step();
+    step(v.time);
   }
 
   // ---- where the pictures go
   place(r) {
-    if (r.clip) this.set.put(r.v, r.clip.box);
+    if (r.clip) this.set.put(r.v.element, r.clip.box);
   }
   lay() {
     this.goal = null;
     for (const r of this.reels) this.place(r);
     if (this.card.clip) this.set.put(this.card, this.card.clip.box);
     if (this.front?.clip && this.now) {
-      this.set.move(this.aims(this.front.clip, this.front.v.currentTime || 0));
+      this.set.move(this.aims(this.front.clip, this.front.v.time));
     }
   }
+  /** What the picture is on, a video or a card. */
   get seenNow() {
-    return this.card.hidden
-      ? {
-          e: this.front.v,
-          w: this.front.v.videoWidth,
-          h: this.front.v.videoHeight,
-          clip: this.front.clip,
-        }
-      : { e: this.card, w: this.card.width, h: this.card.height, clip: this.card.clip };
-  } // what the picture is on, a video or a card
+    if (!this.card.hidden) {
+      const { width: w, height: h, clip } = this.card;
+      return { e: this.card, w, h, clip };
+    }
+    const { v, clip } = this.front;
+    const [w, h] = v.size;
+    return { e: v.element, w, h, clip };
+  }
   photo() {
     const { e, clip } = this.seenNow;
     return this.set.photo(e, clip.box);
@@ -325,8 +291,8 @@ export class FilmedView extends Routine {
   } // the dog itself, not its shadow
   curtain() {
     if (!this.now || !this.front) return null;
-    const { e, clip } = this.seenNow;
-    return curtain(this.set.scene, (g, k, x) => this.set.picture(g, k, x, 0, e, clip.box));
+    const { e, w, h, clip } = this.seenNow;
+    return w ? this.set.curtainOf(e, w, h, clip.box) : null;
   }
   setQuality() {
     return false;
@@ -335,20 +301,13 @@ export class FilmedView extends Routine {
   async portrait(px = 160) {
     const { film } = this.now;
     const { box } = film.clips.stand;
-    const v = document.createElement('video');
-    v.muted = true;
-    v.src = await film.url('stand');
-    const comes = (event) =>
-      new Promise((ok, no) => {
-        v[event] = ok;
-        v.onerror = () => no(Error('no portrait'));
-      });
-    await comes('onloadeddata');
-    const sought = comes('onseeked');
-    v.currentTime = 0.05; // a film that never moved has no picture to copy yet
-    await sought;
+    const v = new this.Player();
+    await v.open(await film.url('stand'));
+    await v.seek(0.05); // a film that never moved has no picture to copy yet
     const [x, y, reach] = film.about.face;
-    return this.set.portrait(v, box, [x, y], reach, px);
+    const face = this.set.portrait(v.element, box, [x, y], reach, px);
+    v.shut();
+    return face;
   }
   remove() {
     this.stop();

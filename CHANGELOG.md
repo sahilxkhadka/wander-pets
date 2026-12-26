@@ -6,6 +6,13 @@ One version counts for everything in this repository. The [VS Code extension](ex
 
 - Lighter shadows on the web page: under the photo of the dog, which darkened the buttons below it on a phone, under the code and the pictures of the extensions, and under the small dogs on the buttons.
 - On a phone, nothing shows behind the photo of the dog any more while one scrolls: not above it and not round its corners.
+- The filmed dogs come to iPhone, iPad and Mac. Safari cannot show a video with a see-through background, so only the pixel dogs came there. Now every picture of a film is put together by the page itself, which also works in Low Power Mode. It needs Safari 16.4 or newer.
+- Firefox could stop drawing the whole page after a trick. It does not any more.
+- Going from one dog to the next is smooth on a weak phone: the colours of the page change at once instead of being mixed anew for every picture, and the curtain between two dogs is not painted any more.
+- The first dog is there sooner, and the page answers sooner while it loads.
+- The drawn dog is painted with fewer points on a computer that needs too long for it. The live dog takes its lightest form at once when it hardly moves, and if that is no help a film comes instead.
+- The page has its colours again in browsers from before 2024, such as the last Chrome and the last Firefox for Windows 7 and 8, and the dogs come there too.
+- A home-made dog is painted by two workers at most on a phone, so that the page stays quick meanwhile.
 
 ## 1.5.1
 

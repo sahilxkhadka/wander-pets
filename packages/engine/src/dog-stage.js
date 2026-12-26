@@ -1,11 +1,14 @@
 // The stage for one dog, whichever look it has: filmed, in pixels, drawn or live 3D. Loads only the parts that look needs,
 // goes from one look to the next without a gap, and takes a lighter look when one does not work on this computer. A home-made
 // dog has to be painted once before it can be filmed or in pixels: that happens here too, while it is on the stage.
+import { asset } from './assets.js';
 import { PAPER } from './dogs/names.js';
-import { fiveOf, known } from './dogs/own.js';
+import { dogOf, fiveOf, known } from './dogs/own.js';
 import { TRICKS } from './dogs/tricks.js';
-import { canPlay, isPainted } from './films.js';
+import { canPlay, isPainted, playerHere } from './films.js';
 import { openNews, reelKey, reelOf, shareOf } from './shelf.js';
+
+const canRecord = async () => (await import('./studio/record.js')).canRecord();
 
 /** Every look, from the choice that suits most people to the one that asks most of a computer. */
 export const LOOKS = ['auto', 'film', 'pixel', 'drawn', 'live'];
@@ -15,9 +18,9 @@ const LOAD = {
     const { StillView } = await import('./looks/still.js');
     return () => new StillView(...args);
   },
-  async film(...args) {
-    const { FilmedView } = await import('./looks/filmed.js');
-    return () => new FilmedView(...args);
+  async film(box, on, options) {
+    const [{ FilmedView }, Player] = await Promise.all([import('./looks/filmed.js'), playerHere()]);
+    return () => new FilmedView(box, on, { ...options, Player });
   },
   async pixel(...args) {
     const { PixelView } = await import('./looks/pixel.js');
@@ -92,7 +95,8 @@ export class DogStage {
    *   'waiting' for another window, 'paused' or 'done', share: from 0 to 1, minutes: how long it still takes, or null,
    *   knows: the tricks that are there }), instead(look that did not work, 'paint' or 'slow') and fail('dog' when one did
    *   not come, 'all' when no look works here)
-   * @param {object} [options.test] for tests only: quiet dogs do not greet, and the stage can be found as box.stage
+   * @param {object} [options.test] for tests only: quiet dogs do not greet, patient ones stay in their look however slow it
+   *   is, and the stage can be found as box.stage
    */
   constructor(
     box,
@@ -135,7 +139,8 @@ export class DogStage {
 
   /** Would pixels do for this dog, or are films wanted too? */
   get #isSmall() {
-    return this.look === 'pixel' || (this.look === 'auto' && (isWeak() || this.#bad.has('film')));
+    if (this.look === 'pixel') return true;
+    return this.look !== 'film' && (isWeak() || this.#bad.has('film'));
   }
 
   /** Are home-made dogs painted, as things are now? */
@@ -154,7 +159,7 @@ export class DogStage {
     const { look } = this;
     const works = (name) => !this.#bad.has(name);
     if (look === 'live' && works('live')) return 'live';
-    if (look !== 'drawn' && look !== 'live' && !draft) {
+    if (look !== 'drawn' && !draft) {
       for (const name of this.#isSmall ? ['pixel', 'film'] : ['film', 'pixel']) {
         if (!works(name)) continue;
         const [there, plays] = await Promise.all([
@@ -166,6 +171,18 @@ export class DogStage {
     }
     if (this.#paints && (draft || !fiveOf(dog))) return 'still';
     return ['drawn', 'live'].find(works) ?? null;
+  }
+
+  /** Fetches what the first of the five will need, while the browser is still being tried out: on a slow line it comes half a
+   * second earlier. */
+  #hasten(dog) {
+    if (!fiveOf(dog) || this.look === 'drawn' || this.look === 'live') return;
+    if (this.#isSmall) return void import('./looks/pixel.js').catch(() => {});
+    import('./looks/filmed.js').catch(() => {});
+    if (this.cutout) return;
+    const place = new Image();
+    place.fetchPriority = 'high';
+    place.src = asset(`img/${dogOf(dog).set}-still.webp`);
   }
 
   /**
@@ -182,6 +199,7 @@ export class DogStage {
       console.error('Wander Pets: there is no such dog:', wish);
       return void this.on.fail('dog');
     }
+    if (!this.view && !draft) this.#hasten(dog);
     const look = await this.#pick(dog, draft);
     if (job !== this.#job) return;
     if (!look) return void this.on.fail('all');
@@ -226,7 +244,7 @@ export class DogStage {
     if (key !== this.#key) this.#rest();
     if (this.paint !== 'auto') this.#stop();
     this.#key = key;
-    const films = !this.#isSmall && (await canPlay());
+    const films = !!key && !this.#isSmall && (await canPlay()) && (await canRecord());
     const share = key ? shareOf(await reelOf(key), films ? ['film', 'pixel'] : ['pixel']) : 1;
     if (key !== this.#key) return;
     if (share === 1) {
@@ -341,7 +359,8 @@ export class DogStage {
       ),
       slow: mine(() => {
         const isBusy = this.#studio || this.#last.draft; // that will pass
-        if (this.look === 'auto' && !isBusy) void this.#instead(look, this.#last, 'slow');
+        const isOurs = this.look === 'auto' || look === 'live'; // a film that jerks is what they asked for; 3D would stand still
+        if (isOurs && !isBusy && !this.test?.patient) void this.#instead(look, this.#last, 'slow');
       }),
     };
   }

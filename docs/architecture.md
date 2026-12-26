@@ -36,6 +36,7 @@ Everything about the dogs that has nothing to do with React.
 | `body/`    | A dog as a body: `anatomy.js` its measures, `grow.js` skin and hair, `rig.js` the skeleton                                                                          |
 | `moves/`   | How it moves: `motion.js` the actor with its muscles, feet and breath, `tricks.js` a small script for every trick                                                   |
 | `looks/`   | The ways to show it, one file each: `filmed.js`, `pixel.js`, `drawn.js`, `live.js`, and `still.js` for a painted picture                                            |
+| `player/`  | Plays a film that one can see through: `video.js` with a `<video>`, or `canvas.js` where the browser would show it on black                                         |
 | `live/`    | What only Live 3D needs: fur, places, weather, things                                                                                                               |
 | `painter/` | Lays every single hair and works out its light. `fur.c` is the part that has to be fast; it is compiled to `fur.wasm`                                               |
 | `studio/`  | Has a home-made dog painted in the browser and makes films of it                                                                                                    |
@@ -51,9 +52,9 @@ Everything about the dogs that has nothing to do with React.
 ### What happens when you write `<WanderPet dog="rusty" />`
 
 1. The component makes a `DogStage` in its `<div>` and calls `show('rusty')`.
-2. The stage asks whether this browser can play films with a see-through background, and whether the computer is weak. That decides between `film` and `pixel`.
+2. The stage asks whether the computer is weak, and how this browser can play a film with a see-through background: `playerHere()` in `films.js` tries a tiny one. That decides between `film` and `pixel`.
 3. It loads `looks/filmed.js` and `film/rusty.json`, which says for every clip how long it is and where the dog is in it.
-4. The place comes as one still picture. The first clip comes as a short video that lies on it. The others are fetched when the dog wants to do them.
+4. The place comes as one still picture. The first clip comes as a short video that lies on it. In Safari, which knows no see-through videos, it is a canvas instead: WebCodecs reads the colours and how solid each point is as two films, and WebGL puts them together. The others are fetched when the dog wants to do them.
 5. The clip is over, the video holds its last picture, and nothing runs until the routine has the next wish.
 
 ### And with a home-made dog
@@ -83,7 +84,7 @@ The films, the pixel pictures and the places, 72 MB, with a plugin for Vite and 
 
 ## apps/web
 
-A React page like any other: `App.jsx` holds the state, `components/` what is on the page, `hooks/` what is kept in the browser. It has no router and no state library because it does not need them.
+A React page like any other: `App.jsx` holds the state, `components/` what is on the page, `hooks/` what is kept in the browser. It has no router and no state library because it does not need them. `older.js` gives browsers from before `light-dark()` the colours of the day when the page is built.
 
 ## extensions/chrome
 

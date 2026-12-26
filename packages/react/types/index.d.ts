@@ -108,7 +108,7 @@ export interface WanderPetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** How far a home-made dog is, or null for a dog that needs no painting. */
   onPainting?(painting: Painting | null): void;
   /**
-   * This look does not work here, and another one is shown. `slow`: the computer is busy, so the dog is in pixels.
+   * This look does not work here, and another one is shown. `slow`: the computer is too busy for it.
    * `paint`: a home-made dog cannot be painted here, so it is drawn.
    */
   onFallback?(look: Exclude<Look, 'auto'> | 'slow' | 'paint'): void;

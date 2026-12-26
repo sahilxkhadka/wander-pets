@@ -4,7 +4,7 @@ import { cameraIn } from '../clips.js';
 import { dogOf, lookKey } from '../dogs/own.js';
 import { Easel } from '../painter/easel.js';
 import { PAWS, aim } from '../routine.js';
-import { Scenery, curtain } from '../scenery.js';
+import { Scenery } from '../scenery.js';
 
 const FINEST = 1200; // points to a unit: more than that is not seen
 const FADE = 180; // milliseconds from one picture to the next
@@ -138,7 +138,7 @@ export class StillView {
   curtain() {
     if (!this.now) return null;
     const { canvas, box } = this.now;
-    return curtain(this.set.scene, (g, k, x) => this.set.picture(g, k, x, 0, canvas, box));
+    return this.set.curtainOf(canvas, canvas.width, canvas.height, box);
   }
   async portrait(px = 160) {
     const { dog } = this;

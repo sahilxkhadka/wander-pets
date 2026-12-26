@@ -11,17 +11,19 @@ import { openNews, reelKey } from '../src/shelf.js';
 const pepper = { ...startFrom('tiger'), name: 'Pepper', coat: 'gold' };
 const salt = { ...startFrom('shadow'), name: 'Salt', coat: 'grey' };
 
-const fake = vi.hoisted(() => ({ painted: {}, studios: [], plays: true }));
+const fake = vi.hoisted(() => ({ painted: {}, studios: [], plays: true, records: true }));
 
 vi.mock(import('../src/films.js'), async (load) => ({
   ...(await load()),
   canPlay: async () => fake.plays,
+  playerHere: async () => class {},
   isPainted: async (dog, look) => typeof dog === 'string' || !!fake.painted[look]?.stand,
 }));
 vi.mock(import('../src/shelf.js'), async (load) => ({
   ...(await load()),
   reelOf: async () => ({ film: {}, pixel: {}, ...fake.painted }),
 }));
+vi.mock('../src/studio/record.js', () => ({ canRecord: async () => fake.records }));
 vi.mock('../src/studio/studio.js', () => ({
   Studio: class {
     isWaiting = false;
@@ -85,7 +87,7 @@ const paint = (clip, looks = ['film', 'pixel']) => {
 };
 
 beforeEach(() => {
-  Object.assign(fake, { painted: {}, studios: [], plays: true });
+  Object.assign(fake, { painted: {}, studios: [], plays: true, records: true });
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -193,11 +195,13 @@ it('is only painted in pixels where films would be too much, or do not play', as
   await vi.waitFor(() => expect(ready.at(-1)).toBe('pixel'));
   stage.remove();
 
-  fake.painted = {};
-  fake.plays = false; // as in Safari
-  vi.stubGlobal('navigator', { hardwareConcurrency: 8, deviceMemory: 8 });
-  await come().show(pepper);
-  expect(studio().films).toBe(false);
+  for (const cannot of ['plays', 'records']) {
+    Object.assign(fake, { painted: {}, plays: true, records: true, [cannot]: false });
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8, deviceMemory: 8 });
+    await come().show(pepper);
+    expect(studio().films).toBe(false);
+    stage.remove();
+  }
 });
 
 it('is drawn where it cannot be painted', async () => {

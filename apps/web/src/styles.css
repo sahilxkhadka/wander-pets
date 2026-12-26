@@ -6,7 +6,10 @@
   scroll-behavior: smooth;
   scroll-padding-top: 32px;
   background: var(--paper);
-  transition: background-color 0.5s ease;
+}
+/* while the page takes on the colours of another place, see App.jsx */
+:root[data-turns] * {
+  transition: none !important;
 }
 body {
   min-width: 300px;

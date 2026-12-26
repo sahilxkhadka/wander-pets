@@ -18,9 +18,15 @@ export function App() {
   const [draft, setDraft] = useState(null); // the dog in the editor
   const place = placeOf(draft ?? kennel.dog);
 
-  // The place where the dog is sets the colours of the whole page.
+  // The place where the dog is sets the colours of the whole page. They change in one go: if every button and line faded into
+  // its new colour, a weak phone would paint the whole page anew for each step of that.
   useEffect(() => {
-    document.documentElement.dataset.place = place;
+    const { dataset } = document.documentElement;
+    if (dataset.place === place) return;
+    dataset.turns = '';
+    dataset.place = place;
+    const timer = setTimeout(() => delete dataset.turns, 100);
+    return () => clearTimeout(timer);
   }, [place]);
 
   return (

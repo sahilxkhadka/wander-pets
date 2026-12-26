@@ -8,6 +8,27 @@ const { min, max, tan, PI } = Math;
 const WIDE = tan((14.2 * PI) / 180);
 const TALL = tan((15 * PI) / 180);
 
+/** Hangs an element over the scene. rise() fades it out and takes it away. */
+function hang(scene, sheet, ms) {
+  const end = () => sheet.remove();
+  sheet.className = 'wander-curtain';
+  scene.querySelectorAll('.wander-curtain').forEach((e) => e.remove());
+  scene.append(sheet);
+  return {
+    rise() {
+      sheet
+        .animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: ms,
+          easing: 'ease-in-out',
+          fill: 'forwards',
+        })
+        .finished.then(end, end);
+      setTimeout(end, ms + 400);
+    },
+  };
+}
+const FADE = 320; // milliseconds
+
 /** Hang a picture of how it looks now over the scene. What is changed behind it is not seen until it rises.
  * draw(context, scale, x): x is where the left edge of the picture is, in points from that of the scene. */
 export function curtain(scene, draw) {
@@ -16,31 +37,24 @@ export function curtain(scene, draw) {
   if (!w || !h) return null;
   const c = document.createElement('canvas');
   const k = min(devicePixelRatio || 1, 2);
-  const end = () => c.remove();
   // without a place one can see the new dog behind the old one, so that must be over sooner; and the box may be another now
   const isCutout = scene.classList.contains('wander-cutout');
-  const ms = isCutout ? 120 : 320;
   const more = isCutout ? h : 0; // on each side, for a shadow that leaves the box
   if (isCutout) {
     const at = { inset: 'auto auto 0 50%', translate: '-50%' };
     Object.assign(c.style, { ...at, width: `${w + 2 * more}px`, height: `${h}px` });
   }
-  c.className = 'wander-curtain';
   c.width = Math.round((w + 2 * more) * k);
   c.height = Math.round(h * k);
   draw(c.getContext('2d'), k, -more);
-  scene.querySelectorAll('.wander-curtain').forEach((e) => e.remove());
-  scene.append(c);
-  return {
-    rise() {
-      c.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: ms,
-        easing: 'ease-in-out',
-        fill: 'forwards',
-      }).finished.then(end, end);
-      setTimeout(end, ms + 400);
-    },
-  };
+  return hang(scene, c, isCutout ? 120 : FADE);
+}
+
+/** A canvas with the same on it. */
+export function copyOf(picture, width = picture.width, height = picture.height) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  canvas.getContext('2d').drawImage(picture, 0, 0);
+  return canvas;
 }
 
 /** Where the middle of a dog is that stands alone on the lower edge of its scene, in points from the top. */
@@ -60,6 +74,7 @@ export class Scenery {
       b.alt = '';
       b.className = 'wander-back';
       b.draggable = false;
+      b.fetchPriority = 'high'; // nothing on the page is as large
       b.style.opacity = 0;
     }
     this.world = document.createElement('div');
@@ -181,6 +196,30 @@ export class Scenery {
   }
 
   // ---- a picture of a dog in front of it. box: left, top, width and height, in units from the spot where the dog stands
+  /** A curtain, see curtain(), for a scene with a place. It shows the picture of the place once more instead of copying it: to
+   * unpack that for a canvas holds up a weak phone for more than a tenth of a second. dress(sheet, world): puts on what is in
+   * front of the place; what is in the world goes along with it. */
+  curtain(dress) {
+    if (!this.scene.clientWidth) return null;
+    const sheet = document.createElement('div');
+    const world = this.world.cloneNode();
+    const back = this.back[0].cloneNode();
+    back.decoding = 'sync'; // it must be there at once
+    world.append(back);
+    sheet.append(world);
+    dress(sheet, world);
+    return hang(this.scene, sheet, FADE);
+  }
+  /** The same for one picture of a dog. */
+  curtainOf(dog, w, h, box) {
+    if (this.cutout) return curtain(this.scene, (g, k, x) => this.picture(g, k, x, 0, dog, box));
+    return this.curtain((_, world) => {
+      const picture = copyOf(dog, w, h);
+      picture.className = 'wander-back';
+      this.put(picture, box);
+      world.append(picture);
+    });
+  }
   /** Puts an element of the page there. */
   put(element, [x, y, w, h]) {
     const U = this.unit;
