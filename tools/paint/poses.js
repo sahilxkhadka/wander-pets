@@ -39,7 +39,7 @@ const HIGH = 24; // so high above its shadow is a dog that jumps
 function shadow(wide) {
   const { width: w, height: h } = CELL;
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7 2.4"/></filter><ellipse cx="${w / 2}" cy="${h - 9}" rx="${wide / 2}" ry="5" opacity=".34" filter="url(#soft)"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7 2.4"/></filter><ellipse cx="${w / 2}" cy="${h - 9}" rx="${wide / 2}" ry="5" opacity=".2" filter="url(#soft)"/></svg>`,
   );
 }
 

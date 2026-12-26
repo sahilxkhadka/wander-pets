@@ -13,7 +13,7 @@
   height: auto;
   margin-bottom: 16px;
   aspect-ratio: 1500 / 1067;
-  filter: drop-shadow(0 0 1px rgb(22 35 27 / 0.3)) drop-shadow(0 16px 22px rgb(22 35 27 / 0.12));
+  filter: drop-shadow(0 0 1px rgb(22 35 27 / 0.3)) drop-shadow(0 6px 10px rgb(22 35 27 / 0.05));
 }
 .extensions p {
   max-width: 50ch;

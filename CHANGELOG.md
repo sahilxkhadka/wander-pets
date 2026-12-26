@@ -2,6 +2,10 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## Next
+
+- Lighter shadows on the web page: under the photo of the dog, which darkened the buttons below it on a phone, under the code and the pictures of the extensions, and under the small dogs on the buttons.
+
 ## 1.5.1
 
 - A new spin, learned from real dogs. The dog walks forward on a small circle, bent like a C, with its nose in front and its hind paws under it. Its legs do not cross any more: before, they went right through each other. All looks have it, in Chrome, in VS Code and on the web page.

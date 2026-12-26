@@ -2,6 +2,7 @@
 :root {
   --side: clamp(18px, 4vw, 48px);
   --apart: clamp(88px, 11vw, 160px); /* between the parts of the page */
+  --far: 0 12px 28px -16px rgb(22 35 27 / 0.16); /* under what lies above the page: hardly there */
   scroll-behavior: smooth;
   scroll-padding-top: 32px;
   background: var(--paper);
