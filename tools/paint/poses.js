@@ -12,7 +12,7 @@ const MOMENTS = {
   wag: ['wag', 0.33, 38],
   sit: ['sit', 0.6, 35],
   wave: ['wave', 0.55, 62],
-  spin: ['spin', 0.56, 15],
+  spin: ['spin', 0.37, 15],
   five: ['five', 0.44, 90],
   down: ['down', 0.44, 50],
   roll: ['roll', 0.12, 15],

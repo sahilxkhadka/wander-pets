@@ -19,7 +19,7 @@ interface Pictures {
 }
 
 export const MOST = 12;
-const PAINTER = 1; // raise it when the pictures have to be painted again, because the painter or the page has changed
+const PAINTER = 2; // raise it when the pictures have to be painted again, because the painter or the page has changed
 const PUPS = '-pup';
 const DAY = 86_400_000;
 

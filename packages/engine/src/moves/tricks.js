@@ -319,45 +319,69 @@ export const TRICKS = {
     yield 0.7;
   },
   *spin(d, turns = 2, dir = Math.random() < 0.5 ? 1 : -1) {
+    // A dog that spins does not turn round its middle: it walks forward on a small circle beside it, bent like a C and
+    // with its nose in front. So the paws land one before the other, and no leg has to cross another one.
+    const s = d.s;
     watch(d);
     yield* to(d, 'stand', 0.85);
-    d.go({ py: -2.2, look: 0.25, earU: 0.2, bend: dir * 0.25, nw: dir * 0.3 }, 0.22);
-    yield 0.16;
+    // it looks where it will go
+    d.go({ look: 0.2, earU: 0.2, nw: dir * 0.35, hw: dir * 0.3, bend: dir * 0.3, py: -1.5 }, 0.3);
+    yield 0.18;
     d.go(
       {
-        bend: dir * 0.95,
+        bend: dir * 1.1,
         nw: dir * 0.62,
+        hw: dir * 0.3,
         look: 0,
-        hw: dir * 0.25,
         hp: -0.1,
-        nk: -0.18,
-        pr: -dir * 0.05,
-        py: -1.4,
-        gait: 0.55,
-        ts: -dir * 0.5,
+        nk: -0.16,
+        py: -3,
+        gait: 0.3,
+        ts: -dir * 0.45,
         tu: 0.15,
         wag: 0.1,
+        ...feet(F2, { hx: -3.5, hz: 3 }),
+        ...feet(H2, { hx: 6.5, hz: 2.4 }), // the hind paws step under the belly
       },
-      0.3,
-    );
-    const T = 1.25 * turns + 0.45;
-    const y0 = d.yaw;
-    const t0 = d.t;
-    const V = (turns * 2 * PI) / (T - 0.4);
-    const sm = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-    let a = 0;
-    d.drive = (dt) => {
-      const t = d.t - t0;
-      a = min(a + V * sm(t / 0.35) * (1 - sm((t - T + 0.45) / 0.45)) * dt, turns * 2 * PI);
-      d.yaw = y0 + dir * a;
-    };
-    yield T - 0.22;
-    d.go(
-      { bend: 0, nw: 0, hw: 0, hp: 0, nk: 0, pr: 0, py: 0, look: 1, ts: 0, tu: 0, gait: 0 },
       0.42,
     );
-    yield 0.22;
-    d.drive = null;
+    const fast = 4; // radians a second
+    const [up, down] = [0.8, 0.6]; // seconds until it is that fast, and until it stands again
+    const T = (turns * 2 * PI) / fast + (up + down) / 2;
+    const y0 = d.yaw;
+    const t0 = d.t;
+    const area = (x) => (x <= 0 ? 0 : x < 1 ? x ** 3 * (1 - x / 2) : x - 0.5); // below a smooth step
+    const angle = (t) => fast * (up * area(t / up) - down * area((t - T + down) / down));
+    // the middle of the circle, seen from the body: a little in front of the hips, and to the side
+    const mx = -14 * s - d.pivot;
+    const mz = -dir * 16.5 * s;
+    const x0 = d.x + mx * cos(y0) + mz * sin(y0);
+    const z0 = d.z - mx * sin(y0) + mz * cos(y0);
+    d.path = (time) => {
+      const yaw = y0 + dir * angle(min(time - t0, T));
+      const c = cos(yaw);
+      const n = sin(yaw);
+      return { x: x0 - mx * c - mz * n, z: z0 + mx * n - mz * c, yaw };
+    };
+    d.drive = () => Object.assign(d, d.path(d.t));
+    d.stepping = false; // whatever its paws were doing, a new round begins
+    // Four rounds of steps to a turn, so its legs are apart whenever it looks at the camera. The inner front paw goes
+    // first, and on each side the hind paw lands before the front one.
+    const lands = dir > 0 ? [0.65, 0.15, 0.5, 0] : [0.15, 0.65, 0, 0.5];
+    d.steps = {
+      ...{ often: (4.05 * fast) / (2 * PI), planted: 0.54, lands },
+      first: FEET.indexOf(dir > 0 ? 'FL' : 'FR'),
+    };
+    yield T - 0.45;
+    d.go(
+      {
+        ...{ bend: 0, nw: 0, hw: 0, hp: 0, nk: 0, py: 0, look: 1, ts: 0, tu: 0, gait: 0 },
+        ...feet(ALL, { hx: 0, hz: 0 }),
+      },
+      0.5,
+    );
+    yield 0.45;
+    d.drive = d.path = d.steps = null;
     yield 0.25;
     happy(d, 1.6);
     yield 0.5;
@@ -941,6 +965,7 @@ export function play(d, name, ...args) {
   d.wait = low ? 0.4 : 0;
   d.busy = true;
   d.name = name;
+  d.path = d.steps = null;
   d.toss = null;
   d.bowl = 0;
   d.script = (function* () {

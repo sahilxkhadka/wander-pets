@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sketch } from '../src/body/grow.js';
 import { Rig } from '../src/body/rig.js';
@@ -62,4 +63,30 @@ describe.each(DOGS)('$name', (info) => {
       expect(highest, 'the highest bone, in centimetres').toBeLessThan(150);
     },
   );
+
+  it.each([
+    ['left', 1],
+    ['right', -1],
+  ])('spins to the %s without crossing its legs, and ends where it began', (_, way) => {
+    const dog = dogOf();
+    const { rig } = dog;
+    const { x, z, yaw } = dog;
+    const aside = new Vector3();
+    /** How far a right paw is to the right of the left one, seen from the shoulders or the hips. */
+    const apart = (right, left, trunk) => {
+      aside.set(0, 0, 1).applyQuaternion(rig.q[trunk]).setY(0).normalize();
+      return aside.dot(rig.legs[right].pos) - aside.dot(rig.legs[left].pos);
+    };
+    play(dog, 'spin', 2, way);
+    const least = { front: Infinity, hind: Infinity };
+    for (let i = 0; dog.busy && i < 400; i++) {
+      dog.update(STEP);
+      least.front = Math.min(least.front, apart(0, 1, 'chest'));
+      least.hind = Math.min(least.hind, apart(2, 3, 'pelvis'));
+    }
+    expect(least.front, 'centimetres between the front paws').toBeGreaterThan(0);
+    expect(least.hind, 'centimetres between the hind paws').toBeGreaterThan(0);
+    expect(Math.hypot(dog.x - x, dog.z - z)).toBeLessThan(0.1);
+    expect(dog.yaw - yaw).toBeCloseTo(way * 4 * Math.PI);
+  });
 });

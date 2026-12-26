@@ -61,3 +61,12 @@ For VS Code there is one more list, `CLIPS` in [`painter/strips.js`](../packages
 `npm test` checks every trick with every dog: does it come to an end, does every bone stay in its place, does the dog stand on the ground? It also checks that all five dogs have the same clips.
 
 If you want, add the trick to `WISH` in [`routine.js`](../packages/engine/src/routine.js). Then the dog also does it when nobody asks.
+
+## Change a trick
+
+Steps 1, 3 and 4 are the same. After that, home-made dogs have to learn the trick once more:
+
+- in the browser: raise `VERSION` in [`shelf.js`](../packages/engine/src/shelf.js) and name the clip in `NEW_CLIPS`, so that only this one is painted again
+- in VS Code: raise `PAINTER` in [`kennel.ts`](../extensions/vscode/src/kennel.ts)
+
+A dog that walks finds its steps by itself. When a trick takes tight turns, tell the dog its way and its steps, as `spin` does: `d.path` says where the body will be, so that every paw lands where it is needed, and `d.steps` when each paw lands. A test makes sure that no legs cross.

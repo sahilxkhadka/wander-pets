@@ -52,7 +52,7 @@ export function way(from, to) {
     which a home-made dog is painted: those first that it needs most. */
 // prettier-ignore
 export const PICTURES = {
-  stand: 60, wag: 99, 'stand-sit': 35, 'sit-stand': 31, sit: 72, pet: 85, tilt: 92, wave: 108, spin: 103,
+  stand: 60, wag: 99, 'stand-sit': 35, 'sit-stand': 31, sit: 72, pet: 85, tilt: 92, wave: 108, spin: 125,
   down: 72, 'sit-down': 36, 'down-sit': 36, jump: 70, five: 73, shake: 72, bow: 93, beg: 112,
   sleep: 88, 'down-sleep': 198, 'sleep-down': 52, treat: 113, roll: 212, walk: 202, run: 136, gaze: 136,
   drink: 208, belly: 173, dead: 185, calm: 120,

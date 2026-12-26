@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- A new spin, learned from real dogs: forward on a small circle instead of on the spot, bent like a C, and without crossing its legs. Puppies do it, too.
+- The pictures of your own dogs are painted anew for it, once, in the background.
+
 ## 1.5.0
 
 A name of its own.

@@ -2,6 +2,12 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.5.1
+
+- A new spin, learned from real dogs. The dog walks forward on a small circle, bent like a C, with its nose in front and its hind paws under it. Its legs do not cross any more: before, they went right through each other. All looks have it, in Chrome, in VS Code and on the web page.
+- Dogs that you have made learn the new spin by themselves. In VS Code their pictures are painted anew for it, once, in the background.
+- The button for the trick shows the dog while it turns.
+
 ## 1.5.0
 
 The dogs have a name of their own now, and everything has a new look.

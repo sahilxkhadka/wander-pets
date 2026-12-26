@@ -49,6 +49,30 @@ it('adds the film of a clip to the pixels that are there already', async () => {
   expect(await shelf.reelOf(key)).toMatchObject({ film: { wag: {} }, pixel: { wag: {} } });
 });
 
+it('lets a dog from an older version learn only what has changed', async () => {
+  const key = shelf.reelKey(pepper);
+  const both = { stand: about.film, spin: about.film };
+  const db = await new Promise((resolve) => {
+    const request = indexedDB.open('wander-pets', 3);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore('grown', { keyPath: 'key' }).createIndex('used', 'used');
+      const reels = request.result.createObjectStore('reels', { keyPath: 'key' });
+      reels.put({ key, colours: ['#102030'], film: both, pixel: both, used: 1 });
+      const clips = request.result.createObjectStore('clips', { keyPath: ['reel', 'name'] });
+      for (const name in both) clips.put({ ...files(), reel: key, name });
+    };
+    request.onsuccess = () => resolve(request.result);
+  });
+  db.close();
+
+  const reel = await shelf.reelOf(key);
+  expect(reel).toMatchObject({ colours: ['#102030'], film: { stand: {} }, pixel: { stand: {} } });
+  expect(reel.film).not.toHaveProperty('spin');
+  expect(reel.pixel).not.toHaveProperty('spin');
+  expect(await shelf.clipOf(key, 'stand')).not.toBeNull();
+  expect(await shelf.clipOf(key, 'spin')).toBeNull();
+});
+
 it('knows how much of a dog is painted, by its pictures', () => {
   const reel = { film: { stand: {} }, pixel: { stand: {}, wag: {} } };
   const all = Object.values(PICTURES).reduce((a, b) => a + b);

@@ -4,7 +4,9 @@ import { PICTURES } from './clips.js';
 import { PAPER } from './dogs/names.js';
 import { lookKey } from './dogs/own.js';
 
-const VERSION = 3; // raise it when the dogs change, so that old ones are made again
+const VERSION = 4; // raise it when something here has to be made again
+const OLDEST = 3; // whatever is from before that version is thrown away
+const NEW_CLIPS = { 4: ['spin'] }; // the clips that home-made dogs do differently since a version, and learn once more
 const MOST_DOGS = 7;
 const MOST_REELS = 12;
 
@@ -13,8 +15,12 @@ let opened = null;
 function open() {
   opened ??= new Promise((resolve, reject) => {
     const request = indexedDB.open('wander-pets', VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = ({ oldVersion }) => {
       const db = request.result;
+      if (oldVersion >= OLDEST) {
+        unlearn(request.transaction, oldVersion);
+        return;
+      }
       for (const name of [...db.objectStoreNames]) db.deleteObjectStore(name);
       db.createObjectStore('grown', { keyPath: 'key' }).createIndex('used', 'used');
       db.createObjectStore('reels', { keyPath: 'key' });
@@ -35,6 +41,25 @@ function open() {
     throw error;
   });
   return opened;
+}
+
+/** Takes the clips out of all reels that have changed since a version. The painter sees that they are missing. */
+function unlearn(transaction, version) {
+  const names = Object.keys(NEW_CLIPS).flatMap((since) =>
+    since > version ? NEW_CLIPS[since] : [],
+  );
+  const clips = transaction.objectStore('clips');
+  transaction.objectStore('reels').openCursor().onsuccess = ({ target: { result: at } }) => {
+    if (!at) return;
+    const reel = at.value;
+    for (const name of names) {
+      delete reel.film[name];
+      delete reel.pixel[name];
+      clips.delete([reel.key, name]);
+    }
+    at.update(reel);
+    at.continue();
+  };
 }
 
 const done = (request) =>

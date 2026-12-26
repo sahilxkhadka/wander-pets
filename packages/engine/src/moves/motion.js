@@ -81,6 +81,8 @@ export class Actor {
     this.pvz = 0;
     this.pw = 0;
     this.drive = null;
+    this.path = null; // a trick that knows its way says where the dog will be at time t: { x, z, yaw }
+    this.steps = null; // and it can have steps of its own, see step()
     this.pivot = -9 * this.s;
     this.phase = 0;
     this.stepping = false;
@@ -184,8 +186,16 @@ export class Actor {
     const v = this.v;
     const f = FEET[i];
     const s = this.s;
-    const yw = this.yaw + this.pw * tau;
-    const bend = v.bend;
+    const then =
+      tau && this.path
+        ? this.path(this.t + tau)
+        : {
+            x: this.x + this.pvx * tau,
+            z: this.z + this.pvz * tau,
+            yaw: this.yaw + this.pw * tau,
+          };
+    const yw = then.yaw;
+    const bend = goal?.bend ?? v.bend;
     const at = (k) => (goal && goal[f + k] !== undefined ? goal[f + k] : v[f + k]);
     let a;
     let bx;
@@ -212,11 +222,7 @@ export class Actor {
     const z = bz - ox * sin(a) + oz * cos(a);
     const c = cos(yw);
     const n = sin(yw);
-    return [
-      this.x + this.pvx * tau + x * c + z * n,
-      this.z + this.pvz * tau - x * n + z * c,
-      yw + a + at('_yw') * -L.sd,
-    ];
+    return [then.x + x * c + z * n, then.z - x * n + z * c, yw + a + at('_yw') * -L.sd];
   }
   plantAll() {
     this.ft.forEach((F, i) => {
@@ -226,26 +232,34 @@ export class Actor {
     });
   }
   // ---- feet: planted until the body asks them to move, then they swing to where they will be needed
+  // this.steps: how many rounds of all four a second (often), how much of a round a paw is on the ground (planted), when in
+  // a round each of them lands (lands: in the order of FEET, from 0 to 1), and which one goes first
   step(dt) {
     const g = this.v.gait;
     const s = this.s;
+    const own = this.steps;
     const speed = hypot(this.vx, this.vz) + abs(this.w) * 17 * s;
-    const moving = speed > 6;
-    const off = [lerp(0.75, 0.5, g), lerp(0.25, 0, g), lerp(0.5, 0, g), lerp(0, 0.5, g)];
-    const duty = moving ? lerp(0.64, 0.44, g) : this.pace.planted;
+    const moving = !!own || speed > 6;
+    const off = own
+      ? own.lands.map((q) => (1 - q) % 1)
+      : [lerp(0.75, 0.5, g), lerp(0.25, 0, g), lerp(0.5, 0, g), lerp(0, 0.5, g)];
+    const duty = own ? own.planted : moving ? lerp(0.64, 0.44, g) : this.pace.planted;
     let goal = null;
-    if (!moving) {
+    if (!moving || own) {
       goal = {};
-      for (const k in this.tw) if (AIM.test(k)) goal[k] = this.tw[k].b;
-      for (const q of this.queue) if (AIM.test(q.k) && q.at - this.t < 0.12) goal[q.k] = q.to;
+      const aims = (k) => AIM.test(k) || (own && k === 'bend');
+      for (const k in this.tw) if (aims(k)) goal[k] = this.tw[k].b;
+      for (const q of this.queue) if (aims(q.k) && q.at - this.t < 0.12) goal[q.k] = q.to;
     }
-    const freq = moving
-      ? clamp(
-          lerp(0.72 + (speed * 0.0062) / s, 1.35 + (speed * 0.0043) / s, g),
-          this.pace.least,
-          3.1,
-        )
-      : this.pace.often;
+    const freq = own
+      ? own.often
+      : moving
+        ? clamp(
+            lerp(0.72 + (speed * 0.0062) / s, 1.35 + (speed * 0.0043) / s, g),
+            this.pace.least,
+            3.1,
+          )
+        : this.pace.often;
     let any = false;
     let far = 0;
     const err = this.ft.map((F, i) => {
@@ -264,7 +278,7 @@ export class Actor {
     }
     if (!this.stepping) {
       this.stepping = true;
-      const k = err.indexOf(max(...err));
+      const k = own ? own.first : err.indexOf(max(...err));
       this.phase = (duty - off[k] + 1) % 1;
     } // the foot furthest from home goes first
     this.phase = (this.phase + dt * freq * (moving ? 1 : 1 + clamp((far / s - 5) / 9) * 0.5)) % 1;
