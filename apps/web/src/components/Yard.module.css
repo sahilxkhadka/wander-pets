@@ -22,6 +22,19 @@
     top: 10px;
   }
 }
+/* On a phone everything scrolls below the photo. It ends there: the page goes on above it, beside it and round its corners. */
+@media (min-height: 560px) and (max-width: 939px) {
+  .stage::before {
+    --fade: 12px;
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -10px calc(-1 * var(--side)) calc(-1 * var(--fade));
+    background: var(--paper);
+    mask-image: linear-gradient(to top, transparent, #000 var(--fade));
+    transition: background-color 0.5s ease; /* as the page does it */
+  }
+}
 @media (min-width: 940px) {
   .yard {
     --stage: clamp(460px, calc(100svh - 128px), 800px);

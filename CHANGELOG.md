@@ -5,6 +5,7 @@ One version counts for everything in this repository. The [VS Code extension](ex
 ## Next
 
 - Lighter shadows on the web page: under the photo of the dog, which darkened the buttons below it on a phone, under the code and the pictures of the extensions, and under the small dogs on the buttons.
+- On a phone, nothing shows behind the photo of the dog any more while one scrolls: not above it and not round its corners.
 
 ## 1.5.1
 

@@ -108,6 +108,37 @@ for (const colorScheme of ['light', 'dark']) {
   });
 }
 
+test('on a phone nothing shows behind the photo while one scrolls', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'beside a wide page nothing scrolls below the photo');
+  await page.goto('./');
+  await dogIsHere(page);
+  const seen = await page.evaluate(async () => {
+    const photo = document.querySelector('.wander-stage').closest('figure');
+    const around = photo.parentElement;
+    const found = new Set();
+    let stuck = 0;
+    for (let y = 0; y < around.parentElement.offsetHeight; y += 23) {
+      scrollTo({ top: y, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      const { left, right, top, bottom } = photo.getBoundingClientRect();
+      if (Math.round(top) !== 10) continue; // it scrolls with the page, before and after
+      stuck++;
+      // above it, beside it, and in the gaps that its round corners leave
+      const spots = [2, 6].flatMap((h) => [0.1, 0.5, 0.9].map((w) => [innerWidth * w, h]));
+      for (const x of [2, left - 3, left + 1, right - 1, right + 3, innerWidth - 2]) {
+        spots.push([x, top + 1], [x, (top + bottom) / 2], [x, bottom - 1]);
+      }
+      for (const spot of spots) {
+        const there = document.elementFromPoint(...spot);
+        if (!around.contains(there)) found.add(there.outerHTML.slice(0, 80));
+      }
+    }
+    return { stuck, found: [...found] };
+  });
+  expect(seen.stuck, 'places where the photo stays').toBeGreaterThan(10);
+  expect(seen.found).toEqual([]);
+});
+
 test('who prefers less motion sees a dog that waits', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
