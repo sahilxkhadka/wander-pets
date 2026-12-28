@@ -55,7 +55,7 @@ function painted(data, side) {
   return { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 };
 }
 
-async function pose(dog, [clip, when, side]) {
+async function pose(dog, [clip, when, side], lift) {
   const show = await filmsOf(dog);
   const { about, rows } = show.stage.clip(clip);
   const i = Math.round(when * (rows.length - 1));
@@ -69,7 +69,7 @@ async function pose(dog, [clip, when, side]) {
   const scale = Math.min(
     SMALLER,
     (CELL.width - 2 * EDGE) / box.width,
-    (CELL.height - EDGE - FEET) / box.height,
+    (CELL.height - EDGE - FEET - lift) / box.height,
   );
   const [width, height] = [box.width, box.height].map((v) => Math.round(v * scale));
   const input = await sharp(data, { raw: { width: SIDE, height: SIDE, channels: 4 } })
@@ -83,10 +83,10 @@ async function pose(dog, [clip, when, side]) {
 export async function poses({ dog, folder = join(ASSETS, 'img') }) {
   const sheet = [];
   for (const [n, [id]] of TRICKS.entries()) {
-    const { input, width, height } = await pose(dog, MOMENTS[id]);
+    const lift = id === 'jump' ? HIGH : 0;
+    const { input, width, height } = await pose(dog, MOMENTS[id], lift);
     const [column, row] = [n % ACROSS, Math.floor(n / ACROSS)];
     const [left, top] = [column * CELL.width, row * CELL.height];
-    const lift = id === 'jump' ? HIGH : 0;
     sheet.push({ input: shadow(lift ? width * 0.6 : width * 0.94), left, top });
     sheet.push({
       input,
