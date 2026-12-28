@@ -37,6 +37,8 @@ const basis = (out, u, n) => {
   return out.setFromRotationMatrix(m1.makeBasis(u, t4, t3.crossVectors(u, t4)));
 };
 
+const SWING = 11; // so fast a leg in the air turns at most, in radians a second
+
 export const FEET = ['FR', 'FL', 'HR', 'HL'];
 // Every control that a trick can move: angles in radians, and 0 is how the dog stands. Habits such as wagging, and the feet,
 // have more of them in moves/motion.js.
@@ -460,8 +462,28 @@ export class Rig {
         Cc.y -= dip * min(f.free * 3, 1);
       }
       e.subVectors(Cc, A);
-      const d = clamp(e.length(), mn, mx);
+      let d = clamp(e.length(), mn, mx);
       e.normalize();
+      const loose = ss(0, 0.5, f.free);
+      if (this.dt > 0 && L.way && loose > 0) {
+        // a leg in the air swings past the body, it never jumps to the other side
+        const was = t2.copy(L.way).applyQuaternion(q[trunk]);
+        const turn = was.angleTo(e);
+        const most = (this.dt * SWING) / loose;
+        if (turn > most) {
+          t3.crossVectors(was, e);
+          if (t3.lengthSq() < 1e-6) t3.set(0, 0, 1).applyQuaternion(q[trunk]);
+          e.copy(was.applyAxisAngle(t3.normalize(), most));
+          Cc.copy(A).addScaledVector(e, d);
+          const under = 2.2 * s - min(Cc.y, Cc.y - m.y * L.l3);
+          if (under > 0) {
+            Cc.y += under * loose;
+            d = clamp(e.subVectors(Cc, A).length(), mn, mx);
+            e.normalize();
+          }
+        }
+      }
+      (L.way = L.way || v3()).copy(e).applyQuaternion(q2.copy(q[trunk]).invert());
       // a hinge only bends one way: elbows point back and stifles point forward, whatever the leg is doing
       const lat = t1.set(0, 0, 1).applyQuaternion(q[trunk]);
       const pole = v3()
@@ -470,6 +492,8 @@ export class Rig {
         .normalize();
       pole.addScaledVector(lat, L.sd * ((L.front ? 0.1 : 0.16) + f.spl));
       pole.addScaledVector(e, -pole.dot(e)).normalize();
+      const x = (L.l1 * L.l1 + d * d - L.l2 * L.l2) / (2 * d);
+      const y = sqrt(max(L.l1 * L.l1 - x * x, 0));
       if (this.dt > 0 && L.pole) {
         const was = t2.copy(L.pole).applyQuaternion(q[trunk]);
         was.addScaledVector(e, -was.dot(e));
@@ -480,11 +504,43 @@ export class Rig {
             .normalize();
         }
       }
+      const bent =
+        L.pole && t4.copy(L.pole).applyQuaternion(q[trunk]).addScaledVector(e, -t4.dot(e));
+      if (loose > 0 && this.dt > 0 && bent?.lengthSq() > 0.04) {
+        const turn = bent.normalize().angleTo(pole);
+        const most = (this.dt * SWING * 1.4) / loose;
+        if (turn > most) {
+          t3.crossVectors(bent, pole);
+          if (t3.lengthSq() < 1e-6) t3.copy(e);
+          pole.copy(bent).applyAxisAngle(t3.normalize(), most);
+        }
+      }
+      if (loose > 0 && y > 0.1) {
+        // while the dog lies on its side the knee or the elbow rests on the ground, it does not go into it
+        const up_ = t2.set(0, 1, 0).addScaledVector(e, -e.y);
+        const steep = up_.length();
+        if (steep > 0.05) {
+          up_.divideScalar(steep);
+          const have = pole.dot(up_);
+          const need = min((3.4 * s - A.y - e.y * x) / (y * steep), 1);
+          if (have < need) {
+            const aside = t3.copy(pole).addScaledVector(up_, -have);
+            if (aside.length() < 0.3 && L.pole) {
+              aside.copy(L.pole).applyQuaternion(q[trunk]).addScaledVector(e, -aside.dot(e)); // the way it bends now
+              aside.addScaledVector(up_, -aside.dot(up_));
+            }
+            if (aside.length() < 1e-3) aside.crossVectors(e, up_);
+            aside.normalize();
+            const to = lerp(have, need, loose);
+            pole
+              .copy(up_)
+              .multiplyScalar(to)
+              .addScaledVector(aside, sqrt(max(1 - to * to, 0)));
+          }
+        }
+      }
       (L.pole = L.pole || v3()).copy(pole).applyQuaternion(q2.copy(q[trunk]).invert()); // a folded knee swings round, it never flips
       const nrm = v3().crossVectors(e, pole).normalize();
-      const ca = (L.l1 * L.l1 + d * d - L.l2 * L.l2) / (2 * L.l1 * d);
-      const x = L.l1 * ca;
-      const y = sqrt(max(L.l1 * L.l1 - x * x, 0));
       p[low].copy(A).addScaledVector(e, x).addScaledVector(pole, y);
       p[meta].copy(Cc);
       q[up].copy(basis(quat(), t2.subVectors(p[low], A).normalize().clone(), nrm)).multiply(L.q1);
@@ -493,6 +549,13 @@ export class Rig {
       const half = quat().copy(q[low]).slerp(Pq, 0.6);
       const cur = t2.copy(L.md).applyQuaternion(half);
       q[meta].copy(q2.setFromUnitVectors(cur, m)).multiply(half);
+      if (loose > 0 && this.dt > 0 && L.foot) {
+        // and it does not flip round its own length either
+        const was = half.copy(q[trunk]).multiply(L.foot);
+        was.premultiply(q2.setFromUnitVectors(t2.copy(L.md).applyQuaternion(was), m));
+        q[meta].copy(was.rotateTowards(q[meta], (this.dt * SWING * 1.4) / loose));
+      }
+      (L.foot = L.foot || quat()).copy(q[trunk]).invert().multiply(q[meta]);
       p[paw].copy(Cc).addScaledVector(m, -L.l3);
       q[paw].copy(Pq);
       L.pos.copy(p[paw]);
@@ -613,7 +676,24 @@ export class Rig {
         .multiply(rot(e.a[1]))
         .multiply(q1.setFromAxisAngle(AX, -sd * up * 0.3))
         .multiply(q1.setFromAxisAngle(AZ, up * 0.1));
+      // an ear below the head of a dog that lies down is folded flat by the ground
+      this.lay(b, e.r[0]);
+      this.child(t, b);
+      this.lay(t, e.r[1]);
     });
+  }
+  /** Turns bone b just so far that its end, at r from its beginning, is above the ground. */
+  lay(b, r) {
+    const { p, q, s } = this;
+    const to = t1.copy(r).applyQuaternion(q[b]);
+    const least = 0.8 * s - p[b].y;
+    if (to.y >= least) return;
+    const long = r.length();
+    const y = clamp(least, -long, long * 0.5);
+    const wide = hypot(to.x, to.z) || 1;
+    const k = sqrt(max(long * long - y * y, 0)) / wide;
+    t2.set(to.x * k, y, to.z * k).normalize();
+    q[b].premultiply(q1.setFromUnitVectors(to.normalize(), t2));
   }
   lids() {
     const { q, C } = this;

@@ -15,15 +15,15 @@ const MOMENTS = {
   spin: ['spin', 0.37, 15],
   five: ['five', 0.44, 90],
   down: ['down', 0.44, 50],
-  roll: ['roll', 0.12, 15],
+  roll: ['roll', 0.155, 40],
   dead: ['dead', 0.44, 12],
   belly: ['belly', 0.44, 60],
   beg: ['beg', 0.55, 50],
   bow: ['bow', 0.44, 72],
-  jump: ['jump', 0.555, 80],
+  jump: ['jump', 0.43, 80],
   tilt: ['tilt', 0.22, 35],
   shake: ['shake', 0.33, 15],
-  walk: ['walk', 0.08, 45],
+  walk: ['walk', 0.15, 60],
   run: ['run', 0.089, 78],
 };
 const CELL = { width: 228, height: 186 }; // twice as fine as the largest buttons show it

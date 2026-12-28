@@ -34,7 +34,8 @@ export async function strips(crew, dog, { clips, to, done }) {
 
   const list = { ...was?.clips };
   let [pictures, bytes] = [0, 0];
-  const names = clips ?? (isPuppy(dog) ? PUPPY : STRIPS);
+  const its = isPuppy(dog) ? PUPPY : STRIPS;
+  const names = clips ? its.filter((name) => clips.includes(name)) : its;
   for (const name of names) list[name] ??= null; // in this order, whichever is ready first
   await Promise.all(
     names.map(async (name) => {

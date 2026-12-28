@@ -53,13 +53,9 @@ export const SCENES = {
   *calm(d) {
     yield* TRICKS.settle(d);
   },
-  *run(d) {
-    yield* TRICKS.walk(d, 1, 1);
-  },
   *roll(d) {
     // over, and over again to where it was
-    yield* TRICKS.roll(d);
-    yield* TRICKS.roll(d);
+    yield* TRICKS.roll(d, 2);
   },
 };
 /** What some of the tricks are told. */

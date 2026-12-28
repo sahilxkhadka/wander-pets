@@ -52,10 +52,10 @@ export function way(from, to) {
     which a home-made dog is painted: those first that it needs most. */
 // prettier-ignore
 export const PICTURES = {
-  stand: 60, wag: 99, 'stand-sit': 35, 'sit-stand': 31, sit: 72, pet: 85, tilt: 92, wave: 108, spin: 125,
-  down: 72, 'sit-down': 36, 'down-sit': 36, jump: 70, five: 73, shake: 72, bow: 93, beg: 112,
-  sleep: 88, 'down-sleep': 198, 'sleep-down': 52, treat: 113, roll: 212, walk: 202, run: 136, gaze: 136,
-  drink: 208, belly: 173, dead: 185, calm: 120,
+  stand: 60, wag: 99, 'stand-sit': 35, 'sit-stand': 32, sit: 72, pet: 85, tilt: 92, wave: 108, spin: 125,
+  down: 72, 'sit-down': 41, 'down-sit': 42, jump: 79, five: 73, shake: 72, bow: 93, beg: 112,
+  sleep: 88, 'down-sleep': 203, 'sleep-down': 52, treat: 113, roll: 165, walk: 198, run: 111, gaze: 136,
+  drink: 208, belly: 178, dead: 190, calm: 120,
 };
 
 // How the pictures are measured: one unit is as wide as the distance to the camera. Every dog is seen from the same spot in a

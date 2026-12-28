@@ -69,4 +69,6 @@ Steps 1, 3 and 4 are the same. After that, home-made dogs have to learn the tric
 - in the browser: raise `VERSION` in [`shelf.js`](../packages/engine/src/shelf.js) and name the clip in `NEW_CLIPS`, so that only this one is painted again
 - in VS Code: raise `PAINTER` in [`kennel.ts`](../extensions/vscode/src/kennel.ts)
 
-A dog that walks finds its steps by itself. When a trick takes tight turns, tell the dog its way and its steps, as `spin` does: `d.path` says where the body will be, so that every paw lands where it is needed, and `d.steps` when each paw lands. A test makes sure that no legs cross.
+A dog that walks finds its steps by itself. When a trick takes tight turns, tell the dog its way and its steps, as `spin` does: `d.path` says where the body will be, so that every paw lands where it is needed, and `d.steps` when each paw lands. A test makes sure that no legs cross. `walk` and `run` do it with `ring` and `follow`.
+
+A dog that leaves the ground with its legs, as `roll` and `belly` do, begins with `fold`: from then on its legs go where their joints take them. `unfold` puts the paws back on the ground. `d.brisk` makes its steps quicker, and `d.glued` keeps the hind paws in place while it stands up.

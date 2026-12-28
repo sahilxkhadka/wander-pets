@@ -4,9 +4,34 @@ import { PICTURES } from './clips.js';
 import { PAPER } from './dogs/names.js';
 import { lookKey } from './dogs/own.js';
 
-const VERSION = 4; // raise it when something here has to be made again
+const VERSION = 5; // raise it when something here has to be made again
 const OLDEST = 3; // whatever is from before that version is thrown away
-const NEW_CLIPS = { 4: ['spin'] }; // the clips that home-made dogs do differently since a version, and learn once more
+// The clips that home-made dogs do differently since a version, and learn once more.
+const NEW_CLIPS = {
+  4: ['spin'],
+  5: [
+    'stand-sit',
+    'sit-stand',
+    'down',
+    'sit-down',
+    'down-sit',
+    'wave',
+    'five',
+    'jump',
+    'shake',
+    'bow',
+    'beg',
+    'sleep',
+    'down-sleep',
+    'sleep-down',
+    'roll',
+    'walk',
+    'run',
+    'belly',
+    'dead',
+    'calm',
+  ],
+};
 const MOST_DOGS = 7;
 const MOST_REELS = 12;
 

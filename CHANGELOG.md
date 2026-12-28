@@ -2,8 +2,15 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
-## Next
+## 1.6.0
 
+- The tricks look like those of a real dog, on all five dogs, on puppies and on dogs that you have made:
+  - It sits down, lies down and gets up again step by step. The paws that carry it stay where they are, and the others take small steps.
+  - It jumps off with its hind legs and lands on its front paws.
+  - It runs in a canter now, with a back that bends and stretches. It walks in quicker, shorter steps.
+  - When it rolls over, lies on its back or plays dead, its legs go loose and fall the way legs do, and nothing goes through the ground. When it plays dead, you see its belly and its face, and it breathes.
+  - It shakes itself from the nose to the tail. Begging, bowing and waving are softer.
+- Dogs that you have made learn all this by themselves. The buttons for the tricks have new pictures.
 - The tricks on the web page are in one row that slides: under a finger, with a touchpad, by dragging it with the mouse, or with the arrows at its ends. On a phone the dog, all dogs and all tricks fit on the screen together.
 - Lighter shadows on the web page: under the photo of the dog, which darkened the buttons below it on a phone, under the code and the pictures of the extensions, and under the small dogs on the buttons.
 - On a phone, nothing shows behind the photo of the dog any more while one scrolls: not above it and not round its corners.

@@ -17,7 +17,15 @@ const FREE = 1.5 * POINTS; // without a place no picture ends, and neither may t
 // In these clips the pixel dogs need every picture, elsewhere every second one is enough.
 const QUICK = 'stand-sit sit-down down-sit sit-stand wag jump spin shake walk run gaze'.split(' ');
 // How far its sides go out, in centimetres.
-const BREATH = { sleep: 3.6, down: 2.8, sit: 2, calm: 1.9, 'down-sleep': 3.6, 'sleep-down': 3.6 };
+const BREATH = {
+  sleep: 3.6,
+  dead: 2.8,
+  down: 2.8,
+  sit: 2,
+  calm: 1.9,
+  'down-sleep': 3.6,
+  'sleep-down': 3.6,
+};
 export const [SHADES, DARKEST] = [15, 0.8]; // so many steps has the shadow of a pixel dog
 /** In these clips a hat can sit on its head. */
 const HATS =

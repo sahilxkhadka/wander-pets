@@ -44,7 +44,7 @@ Object.assign(POSES.sit, { px: 0, py: -32.5, pp: 1, sp: -0.02, cp: -0.2, gr: 1, 
 Object.assign(POSES.down, { py: -33, pp: 0.08, sp: 0, cp: -0.1, gr: 1, gf: 1, lr: 2.2, lf: 0.6 });
 SIT.front = { ...GROUND };
 SIT.hind = { ...GROUND, hz: 1.2, yw: 0.12, met: 1.46, spl: 0.14 };
-SIT.stay = 0.44;
+SIT.stay = 0.36;
 DOWN.front = { ...GROUND, hz: 0.2, met: 1.3 };
 DOWN.hind = { ...GROUND, hz: 3.2, yw: 0.14, met: 1.46, spl: 0.5 };
 /** Asleep it is curled up on one hip, with its nose at its hind paws and its tail around it. */

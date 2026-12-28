@@ -112,6 +112,8 @@ export class Actor {
     this.lean = 0;
     this.last = 0;
     this.patience = 18;
+    this.brisk = 1; // how much shorter and quicker its steps are than usual
+    this.glued = 0; // until this moment the hind paws stay on the ground
     this.over = 0; // so far below what it looks at does the nose point
     this.pace = { planted: 0.68, often: 1.75, least: 0.9 }; // small steps on the spot: how much of one a paw is on the ground, and steps a second; least: the slowest walk
     rig.wagA = (i) => {
@@ -258,8 +260,8 @@ export class Actor {
             lerp(0.72 + (speed * 0.0062) / s, 1.35 + (speed * 0.0043) / s, g),
             this.pace.least,
             3.1,
-          )
-        : this.pace.often;
+          ) * this.brisk
+        : this.pace.often * this.brisk;
     let any = false;
     let far = 0;
     const err = this.ft.map((F, i) => {
@@ -284,6 +286,10 @@ export class Actor {
     this.phase = (this.phase + dt * freq * (moving ? 1 : 1 + clamp((far / s - 5) / 9) * 0.5)) % 1;
     this.ft.forEach((F, i) => {
       const L = this.rig.legs[i];
+      if (this.t < this.glued && !L.front) {
+        [F.x, F.z, F.yaw] = this.home(i);
+        return;
+      }
       const p = (this.phase + off[i]) % 1;
       const free = this.v[FEET[i] + '_free'];
       if (free > 0.5) {
@@ -320,7 +326,8 @@ export class Actor {
         F.z = lerp(F.from[1], hz, e);
         F.yaw = F.from[2] + wrap(hy - F.from[2]) * e;
         const k = clamp(F.dist / (16 * s) + 0.12);
-        const hi = (L.front ? 5.6 : 4.4) * lerp(1, 1.35, g) * k * s;
+        const low = 1 - 0.65 * clamp(max(this.v.gr, this.v.gf)); // a dog that sits or lies only shuffles
+        const hi = (L.front ? 5.6 : 4.4) * lerp(1, 1.35, g) * k * s * low;
         F.y = sin(r * PI) * hi + 1.2 * s * k * (1 - r) * r * 4 * 0.3;
         F.roll =
           k *
@@ -568,22 +575,28 @@ export class Actor {
     if (v.shake > 0) {
       // a twist that starts at the nose and runs to the tail
       const a = (this.shakeT = (this.shakeT || 0) + dt * 2 * PI * 4.2);
+      // the head begins and is still first; shoulders, hips and tail come after it
+      const late = (this.shaken ??= [0, 0, 0]);
+      const k = 1 - exp(-dt * 11);
       const q = v.shake;
+      late.forEach((was, i) => (late[i] += ((i ? late[i - 1] : q) - was) * k));
+      const [chest, hips, tail] = late;
       C.hr += q * 0.72 * sin(a);
       C.nr += q * 0.34 * sin(a - 0.25);
-      C.cr += q * 0.2 * sin(a - 0.9);
-      C.sr += q * 0.12 * sin(a - 1.4);
-      C.pr += q * 0.11 * sin(a - 2);
-      C.pz += q * 0.5 * sin(a - 1.8);
+      C.cr += chest * 0.3 * sin(a - 0.9);
+      C.sr += hips * 0.2 * sin(a - 1.4);
+      C.pr += hips * 0.19 * sin(a - 2);
+      C.pz += hips * 0.8 * sin(a - 1.8);
       C.squint = max(C.squint, q);
       C.blink = max(C.blink, q * 0.85);
-      C.ts += q * 0.4 * sin(a - 2.8);
+      C.ts += tail * 0.5 * sin(a - 2.8);
     } else {
       this.shakeT = 0;
+      this.shaken = null;
     }
     if (v.wob > 0) {
       const q = v.wob;
-      C.pp += q * 0.035 * sin(t * 2.1);
+      C.pp += q * 0.025 * sin(t * 2.1);
       C.pr += q * 0.05 * sin(t * 1.6 + 1);
       C.cp += q * 0.03 * sin(t * 2.7);
       for (let i = 0; i < 2; i++) {

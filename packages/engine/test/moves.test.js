@@ -89,4 +89,57 @@ describe.each(DOGS)('$name', (info) => {
     expect(Math.hypot(dog.x - x, dog.z - z)).toBeLessThan(0.1);
     expect(dog.yaw - yaw).toBeCloseTo(way * 4 * Math.PI);
   });
+
+  it('jumps off with its hind paws and lands on its front paws', () => {
+    const dog = dogOf();
+    const { rig } = dog;
+    const ground = rig.legs.map((leg) => leg.pos.y + rig.root.position.y);
+    /** How high the lower one of two paws is. */
+    const high = (a, b) =>
+      Math.min(...[a, b].map((n) => rig.legs[n].pos.y + rig.root.position.y - ground[n]));
+    play(dog, 'jump');
+    const seen = [];
+    for (let i = 0; dog.busy && i < 400; i++) {
+      dog.update(STEP);
+      seen.push([high(0, 1) > 2, high(2, 3) > 2]);
+    }
+    const off = seen.findIndex(([front, hind]) => front && !hind);
+    const air = seen.findIndex(([front, hind]) => front && hind);
+    const down = seen.findIndex(([front, hind], i) => i > air && !front && hind);
+    const stands = seen.findIndex(([front, hind], i) => i > air && !front && !hind);
+    expect(off, 'its chest goes up first').toBeGreaterThan(-1);
+    expect(air).toBeGreaterThan(off);
+    expect(down, 'its front paws touch the ground first').toBeGreaterThan(air);
+    expect(stands).toBeGreaterThan(down);
+  });
+
+  it.each(['walk', 'run'])('comes back from a "%s" to where it stood', (name) => {
+    const dog = dogOf();
+    const { x, z, yaw } = dog;
+    play(dog, name);
+    for (let i = 0; dog.busy && i < 600; i++) dog.update(STEP);
+    expect(Math.hypot(dog.x - x, dog.z - z)).toBeLessThan(1);
+    expect(Math.abs(Math.sin((dog.yaw - yaw) / 2))).toBeLessThan(0.01);
+  });
+
+  it('keeps its hind paws where they are while it stands up', () => {
+    const dog = dogOf();
+    const { rig } = dog;
+    const least = Math.min(rig.legs[2].pos.y, rig.legs[3].pos.y); // of a paw that stands
+    play(dog, 'sit');
+    for (let i = 0; dog.busy && i < 200; i++) dog.update(STEP);
+    const were = [2, 3].map((n) => rig.legs[n].pos.clone());
+    let slid = 0;
+    play(dog, 'wag'); // which begins with standing up
+    for (let i = 0; dog.busy && i < 60; i++) {
+      dog.update(STEP);
+      [2, 3].forEach((n, k) => {
+        const { x, y, z } = rig.legs[n].pos;
+        const lifted = Math.max(y, were[k].y) > least + 0.1;
+        if (!lifted) slid = Math.max(slid, Math.hypot(x - were[k].x, z - were[k].z));
+        were[k].copy(rig.legs[n].pos);
+      });
+    }
+    expect(slid, 'centimetres in a thirtieth of a second').toBeLessThan(1);
+  });
 });

@@ -124,58 +124,125 @@ function* sitDown(d, k) {
   yield 0.3 * k + 0.08;
 }
 function* standUp(d, k) {
+  // Folded up tight, a hind leg can't bring its paw quite to where it should be. It stays where it is while the hips rise.
+  const { F, legs } = d.rig;
+  for (const [i, id] of ALL.entries()) {
+    if (legs[i].front) continue;
+    const off = [legs[i].pos.x - F[i].x, (legs[i].pos.z - F[i].z) * legs[i].sd].map((v) => v / d.s);
+    d.go(
+      { [id + '_hx']: d.v[id + '_hx'] + off[0], [id + '_hz']: d.v[id + '_hz'] + off[1] },
+      0.26 * k,
+    );
+  }
+  d.glued = d.t + SIT.stay * k;
+  d.brisk = 1.3;
   d.go({ px: 4, nk: -0.16 }, 0.3 * k);
   d.go({ gr: 0, lr: 0 }, 0.35 * k);
   d.go({ pp: 0, sp: 0, cp: 0, py: 0 }, 0.62 * k, 0.06 * k);
   d.go(feet(H2, GROUND), 0.45 * k, SIT.stay * k);
+  d.go(feet(H2, { met: 0.5 }), 0.36 * k, 0.24 * k); // the heels come up with the hips, before the paws step back
   d.go(feet(F2, GROUND), 0.5 * k, 0.2 * k);
   d.go({ px: 0, nk: 0 }, 0.4 * k, 0.4 * k);
   d.go({ pr: 0, cr: 0, pz: 0, pw: 0, sw: 0, cw: 0 }, 0.4 * k);
   yield 0.45 * k;
   d.posture = 'stand';
-  yield 0.3 * k;
+  yield 0.34 * k;
+  d.brisk = 1;
 }
 function* lieDown(d, k) {
+  // the chest sinks a little, and then the paws walk forward under it in small steps
   const p = POSES.down;
-  d.go({ nk: -0.35, hp: -0.12 }, 0.4 * k);
-  d.go(feet(F2, DOWN.front), 0.78 * k);
-  d.go({ pp: p.pp, sp: p.sp, cp: p.cp }, 0.85 * k, 0.05 * k);
-  d.go({ gf: 1, lf: p.lf, lr: p.lr, px: p.px }, 0.8 * k, 0.1 * k);
+  const [from, to] = [SIT.front.hx, DOWN.front.hx];
+  d.brisk = 1.35 / k;
+  d.go({ nk: -0.35, hp: -0.12 }, 0.45 * k);
+  d.go({ pp: p.pp, sp: p.sp, cp: p.cp }, 1.05 * k, 0.02 * k);
+  d.go({ px: p.px, lr: p.lr }, 0.95 * k, 0.1 * k);
+  d.go({ gf: 1, lf: p.lf }, 0.6 * k, 0.45 * k);
+  d.go(feet(F2, { hx: from + (to - from) * 0.45, hz: DOWN.front.hz }), 0.3 * k, 0.05 * k);
+  d.go(feet(F2, { hx: to }), 0.35 * k, 0.42 * k);
+  d.go(feet(F2, { met: DOWN.front.met }), 0.6 * k, 0.35 * k);
   d.go(feet(H2, DOWN.hind), 0.6 * k, 0.2 * k);
-  d.go({ nk: 0.05, hp: 0 }, 0.55 * k, 0.5 * k);
-  yield 0.4 * k;
+  d.go({ nk: 0.05, hp: 0 }, 0.55 * k, 0.65 * k);
+  yield 0.5 * k;
   d.posture = 'down';
-  yield 0.55 * k;
+  yield 0.65 * k;
+  d.brisk = 1;
 }
 function* pushUp(d, k) {
+  // the chest comes up on both paws, then they walk back under it one after the other
   const p = POSES.sit;
+  const [from, to] = [DOWN.front.hx, SIT.front.hx];
+  d.brisk = 1.35 / k;
   d.go({ nk: 0.12 }, 0.3 * k);
   d.go({ gf: 0, lf: 0, lr: p.lr }, 0.5 * k);
-  d.go({ pp: p.pp, sp: p.sp, cp: p.cp, px: p.px }, 0.7 * k);
-  d.go(feet(F2, { met: 0, pit: 0, up: 0, free: 0, spl: 0 }), 0.55 * k);
-  d.go(feet(F2, { hx: SIT.front.hx, hz: 0, yw: 0 }), 0.34 * k, 0.5 * k);
+  d.go({ pp: p.pp * 0.52, sp: p.sp, cp: p.cp, px: p.px }, 0.5 * k);
+  d.go({ pp: p.pp }, 0.62 * k, 0.4 * k);
+  d.go(feet(F2, { met: 0, pit: 0, up: 0, free: 0, spl: 0 }), 0.5 * k);
+  d.go(feet(F2, { hx: from + (to - from) * 0.5, hz: 0, yw: 0 }), 0.3 * k, 0.26 * k);
+  d.go(feet(F2, { hx: to }), 0.3 * k, 0.62 * k);
   d.go(feet(H2, SIT.hind), 0.6 * k);
-  d.go({ nk: 0.06 }, 0.3 * k, 0.4 * k);
-  yield 0.5 * k;
+  d.go({ nk: 0.06 }, 0.3 * k, 0.5 * k);
+  yield 0.6 * k;
   d.posture = 'sit';
-  yield 0.46 * k; // the chest comes up first, then the paws walk back under it
+  yield 0.62 * k;
+  d.brisk = 1;
+}
+/** From lying on its belly to its side or its back a dog keeps its legs folded. This lets go of the ground without moving a
+ * paw: from now on they are carried with the body, just as they are. d.folded: how that was, for the way back. */
+function fold(d) {
+  const { legs, p, q, rest, s } = d.rig;
+  const now = {};
+  for (const L of legs) {
+    const trunk = L.front ? 'chest' : 'pelvis';
+    const back = q[trunk].clone().invert();
+    const paw = L.pos.clone().sub(p[trunk]).applyQuaternion(back);
+    const heel = p[L.n[2]].clone().sub(L.pos).applyQuaternion(back);
+    const toes = L.toe
+      .clone()
+      .normalize()
+      .set(1, 0, 0)
+      .applyQuaternion(q[L.n[3]])
+      .applyQuaternion(back);
+    now[L.id] = {
+      bx: (paw.x - L.D0.x + rest[trunk].x) / s,
+      by: (paw.y - L.D0.y + rest[trunk].y) / s,
+      bz: ((paw.z - L.D0.z + rest[trunk].z) / s) * L.sd,
+      bm: wrap(Math.atan2(heel.y, heel.x) - L.ma),
+      bp: Math.atan2(toes.y, toes.x),
+    };
+  }
+  d.folded = Object.assign({}, ...Object.entries(now).map(([id, at]) => feet([id], at)));
+  d.set({ ...d.folded, ...feet(ALL, { br: 0 }) });
+  d.go(feet(ALL, { free: 1 }), 0.12);
+}
+/** The way back: folded first, and on the ground once the dog is upright. */
+function unfold(d, k, delay) {
+  d.go(d.folded ?? {}, 0.5 * k, delay);
+  d.go({ ...feet(F2, DOWN.front), ...feet(H2, DOWN.hind), ...feet(ALL, { free: 1 }) }, 0.02);
+  d.go(feet(H2, { free: 0 }), 0.3, delay + 0.2 * k); // the paw below comes out from under the body
+  d.go(feet(F2, { free: 0 }), 0.12, delay + 0.5 * k);
+}
+/** The tail lies down on the ground, whatever its shape is when the dog stands. It sinks before it uncurls. */
+function layTail(d) {
+  const { up, curl, side: aside = 0 } = d.info.tailPose;
+  d.go({ tu: -up, ts: -aside }, 0.4);
+  d.go({ tc: -curl * 0.85 }, 0.8, 0.15);
+}
+/** And back. */
+function liftTail(d) {
+  d.go({ tc: 0, ts: 0 }, 0.6);
+  d.go({ tu: 0 }, 0.7, 0.25);
 }
 function* rollBackUp(d, k) {
   // from the side or the back to lying upright
   const turns = Math.round(d.v.pr / (2 * PI)) * 2 * PI;
   d.go({ pr: turns, cr: 0, sr: 0, sw: 0, cw: 0, paddle: 0 }, 0.8 * k);
   d.go({ ...HEAD, look: 1 }, 0.7 * k, 0.2 * k);
-  d.go({ ...FACE, ...TAIL }, 0.5 * k);
+  d.go(FACE, 0.5 * k);
+  liftTail(d);
   const p = POSES.down;
   d.go({ py: p.py, pp: p.pp, sp: p.sp, cp: p.cp, gr: 1, gf: 1, lr: p.lr, lf: p.lf }, 0.7 * k);
-  d.go(
-    {
-      ...feet(F2, DOWN.front),
-      ...feet(H2, DOWN.hind),
-    },
-    0.5 * k,
-    0.42 * k,
-  );
+  unfold(d, k, 0.22 * k);
   yield 0.95 * k;
   d.set({ pr: d.v.pr - turns });
   d.posture = 'down';
@@ -208,6 +275,179 @@ const happy = (d, t = 3.5) => {
   d.go({ pant: 0, wag: 0.16, wagF: 2.6, earB: 0 }, 1, t);
 };
 const watch = (d) => d.go({ look: 1, earU: 0.5 }, 0.3); // eyes on the trainer
+
+/**
+ * A lap on a ring behind the spot where the dog is, and back to that spot. It is worked out before the dog sets off, so that
+ * every paw knows where it will be needed. In centimetres and seconds. R: how wide the ring is; fast, start, stop: its speed,
+ * and how quickly it gets there and slows down; tight: the smallest turn; ahead: how far in front of it it looks.
+ */
+function ring(d, { R, fast, start, stop, tight, ahead }) {
+  const at = Math.atan2(d.aim.z, d.aim.x);
+  const heading = (q) => q * 0.8 - at;
+  const q = abs(wrap(heading(1) - d.yaw)) <= abs(wrap(heading(-1) - d.yaw)) ? 1 : -1;
+  const y0 = heading(q);
+  const cx = -sin(y0) * R * q;
+  const cz = -cos(y0) * R * q;
+  let [x, z, yaw, v, bend] = [d.x, d.z, d.yaw, 0, 0];
+  const along = () => {
+    const [a, b] = [(x - cx) * q, (z - cz) * q];
+    return hypot(a, b) < 4 ? yaw : Math.atan2(a, b);
+  }; // the ring's own heading beside the dog
+  let y = along();
+  let left = 2 * PI - q * wrap(y - y0);
+  if (left < 3.6) left += 2 * PI;
+  left *= R;
+  const home = [x, z, yaw];
+  const near = hypot(x, z) < 15 && abs(wrap(yaw - y0)) < 0.6;
+  const dt = 1 / 120;
+  const spots = [[x, z, yaw, 0, 0]];
+  while (left > 0.2 && spots.length < 3000) {
+    const to = y + (q * ahead) / R;
+    const [tx, tz] = [cx + sin(to) * R * q - x, cz + cos(to) * R * q - z];
+    const off = max(-1.5, min(1.5, wrap(Math.atan2(-tz, tx) - yaw)));
+    const k = max(-1 / tight, min(1 / tight, (2 * sin(off)) / hypot(tx, tz)));
+    v = min(v + start * dt, fast, Math.sqrt(2 * stop * max(left, 0.01)) + 1.5);
+    const s = min(v * dt, left);
+    yaw += (k * s) / 2;
+    x += cos(yaw) * s;
+    z -= sin(yaw) * s;
+    yaw += (k * s) / 2;
+    const n = along();
+    left -= wrap(n - y) * q * R;
+    y = n;
+    bend += ((left > ahead / 2 ? k * 27 : 0) - bend) * (1 - Math.exp(-dt * 6));
+    spots.push([x, z, yaw, bend, v]);
+  }
+  if (near) {
+    // it ends just where it began: what is missing is spread over the second half
+    const miss = [home[0] - x, home[1] - z, wrap(home[2] - yaw)];
+    const half = spots.length / 2;
+    spots.forEach((spot, i) => {
+      const s = max((i - half) / (half - 1), 0);
+      const w = s * s * (3 - 2 * s);
+      for (let j = 0; j < 3; j++) spot[j] += miss[j] * w;
+    });
+  }
+  const last = spots.length - 1;
+  const at_ = (t) => {
+    const i = max(min(t / dt, last), 0);
+    const n = min(Math.floor(i), last - 1);
+    return spots[n].map((a, j) => a + (spots[n + 1][j] - a) * (i - n));
+  };
+  return { at: at_, seconds: last * dt, side: q, fast };
+}
+/** Goes such a way. early: so many seconds before the end it looks up again. */
+function* follow(d, way, early) {
+  const t0 = d.t;
+  const T = way.seconds;
+  const spot = (t) => way.at(t - t0);
+  d.path = (t) => {
+    const [x, z, yaw] = spot(t);
+    return { x, z, yaw };
+  };
+  d.drive = () => {
+    const [x, z, yaw, bend, v] = spot(d.t);
+    Object.assign(d, { x, z, yaw });
+    d.set({ bend, nw: bend / 3 });
+    way.tick?.(v);
+  };
+  yield T - early;
+  d.go({ look: 1, tu: 0 }, 0.6);
+  yield early;
+  d.drive = d.path = null;
+  d.go({ bend: 0, nw: 0 }, 0.3);
+}
+
+/** A smooth way through points: [[time, value], ...]. */
+const through = (points) => (t) => {
+  const last = points.length - 1;
+  if (t <= points[0][0]) return points[0][1];
+  if (t >= points[last][0]) return points[last][1];
+  const i = points.findIndex(([at]) => at > t) - 1;
+  const slope = (k) => {
+    if (k <= 0 || k >= last) return 0;
+    const [[a, u], [, v], [c, w]] = [points[k - 1], points[k], points[k + 1]];
+    return (v - u) * (w - v) <= 0 ? 0 : (w - u) / (c - a); // it never goes beyond a point
+  };
+  const [[a, u], [b, v]] = [points[i], points[i + 1]];
+  const [w, q] = [b - a, (t - a) / (b - a)];
+  const [q2, q3] = [q * q, q * q * q];
+  return (
+    u * (2 * q3 - 3 * q2 + 1) +
+    v * (3 * q2 - 2 * q3) +
+    slope(i) * w * (q3 - 2 * q2 + q) +
+    slope(i + 1) * w * (q3 - q2)
+  );
+};
+
+/** One leap on the spot, out of a crouch. The hind legs throw the dog up, chest first, with its front paws at its chest.
+ * In the air it tips forward, so that it lands on the front paws and then on the hind ones. high: in centimetres; last:
+ * whether it stands up afterwards, or stays in the crouch for the next leap. */
+function* hop(d, high, last) {
+  const G = 981 / d.s;
+  const fast = Math.sqrt(2 * G * high); // so fast it leaves the ground
+  const T = (2 * fast) / G; // so long it is in the air
+  const push = 0.13;
+  const from = Object.fromEntries(
+    ['px', 'py', 'pp', 'sp', 'cp', 'nk', 'hp'].map((k) => [k, d.v[k]]),
+  );
+  const soft = 0.1; // seconds until its legs have caught it
+  const give = high > 24 ? 1 : 0.9;
+  const end = last ? 0.72 : 0.2;
+  const long = 6; // so far its hind legs stretch
+  const low = -9.6; // how deep it is before the next leap
+  const ways = {
+    px: [[-push, from.px], [0, 3.5], [T * 0.6, 1], [T, -1], [T + 0.16, last ? -1 : -3], [T + end, last ? 0 : -3]],
+    pp: [[-push, from.pp], [0, 0.48], [T * 0.4, 0.3], [T, -0.22], [T + 0.15, last ? 0 : 0.03], [T + end, last ? 0 : 0.03]],
+    sp: [[-push, from.sp], [T * 0.12, 0.08], [T * 0.6, -0.04], [T, -0.05], [T + 0.13, -0.1], [T + end, last ? 0 : -0.1]],
+    cp: [[-push, from.cp], [T * 0.12, 0.05], [T * 0.7, 0], [T + 0.13, -0.08], [T + end, last ? 0 : -0.06]],
+    nk: [[-push, from.nk], [0, 0.02], [T * 0.5, -0.1], [T, 0.16], [T + 0.15, -0.16], [T + end, last ? 0 : -0.12]],
+    hp: [[-push, from.hp], [T * 0.5, -0.02], [T, 0.1], [T + end, last ? 0 : 0.14]],
+  }; // prettier-ignore
+  const front = {
+    up: [[-push * 0.75, 0], [0, 15], [T * 0.35, 25], [T * 0.62, 16], [T, 0]],
+    met: [[-push * 0.75, 0], [T * 0.05, -0.8], [T * 0.4, -1.2], [T * 0.8, -0.2], [T, 0]],
+    pit: [[-push * 0.75, 0], [T * 0.05, -0.8], [T * 0.4, -1], [T * 0.8, -0.2], [T, 0]],
+    hx: [[-push * 0.75, 0], [T * 0.4, 3], [T, 0]],
+  }; // prettier-ignore
+  const late = T + 0.07; // when the hind paws are down
+  const hind = {
+    up: [[-0.03, 0], [T * 0.2, -4], [T * 0.62, 12], [T, 7], [late, 0]],
+    met: [[0, 0], [T * 0.25, 0.1], [T * 0.6, 0.35], [late, 0]],
+    pit: [[-push, 0], [0, -0.55], [T * 0.2, -0.95], [T * 0.6, -0.5], [late, 0]],
+    hx: [[0, 0], [T * 0.2, -8], [T * 0.65, 6], [late, 0]],
+  }; // prettier-ignore
+  const all = Object.entries(ways).map(([k, way]) => [[k], through(way)]);
+  for (const [k, way] of Object.entries(front)) {
+    all.push([F2.map((f) => `${f}_${k}`), through(way)]);
+  }
+  for (const [k, way] of Object.entries(hind)) all.push([H2.map((f) => `${f}_${k}`), through(way)]);
+  const deep = fast * soft * give * Math.exp(-1);
+  const t0 = d.t + push;
+  d.drive = () => {
+    const t = d.t - t0;
+    const now = {};
+    for (const [names, way] of all) for (const k of names) now[k] = way(t);
+    now.jy = t > 0 && t < T ? fast * t - (G / 2) * t * t : 0;
+    if (t < 0) {
+      now.py = from.py + (long - from.py) * ((t + push) / push) ** 2; // faster and faster, up to the speed of the leap
+    } else if (t < T) {
+      now.py = long * (1 - t / T) ** 2;
+    } else {
+      // its legs give way like springs
+      const u = (t - T) / soft;
+      now.py =
+        !last && u > 1
+          ? -deep + (low + deep) * min((u - 1) / 1, 1)
+          : -fast * soft * give * u * Math.exp(-u);
+    }
+    d.set(now);
+    if (t > -push && t < late) d.plantAll(); // in the air the paws go where the body takes them
+  };
+  yield push + T + end;
+  d.drive = null;
+  if (last) d.set({ py: 0, px: 0, pp: 0, sp: 0, cp: 0, nk: 0, hp: 0 });
+}
 
 export const TRICKS = {
   *wag(d) {
@@ -263,7 +503,7 @@ export const TRICKS = {
     yield 0.2; // weight onto the other leg first
     d.go({ [f + '_free']: 1 }, 0.28);
     d.go(
-      { [f + '_bx']: 24.5, [f + '_by']: 26, [f + '_bz']: 4, [f + '_bm']: 0.9, [f + '_bp']: -0.35 },
+      { [f + '_bx']: 20, [f + '_by']: 26.5, [f + '_bz']: 4.5, [f + '_bm']: 0.5, [f + '_bp']: -0.6 },
       0.5,
     );
     d.go({ cp: -0.16, nk: 0.1, hr: q * -0.07 }, 0.5);
@@ -394,7 +634,7 @@ export const TRICKS = {
     yield 1;
     d.go({ wag: 0.12, wagF: 2.4, earU: 0 }, 0.8);
   },
-  *roll(d) {
+  *roll(d, rounds = 1) {
     watch(d);
     yield* face(d);
     yield* to(d, 'down');
@@ -407,13 +647,15 @@ export const TRICKS = {
     d.posture = 'back'; // roll toward the middle of the scene
     d.go({ look: 0, fol: 1, nr: dir * 0.35, nw: -dir * 0.3, nk: -0.1, earU: 0 }, 0.4);
     d.go({ lr: 0, lf: 0 }, 0.35);
+    fold(d);
+    layTail(d);
     d.go(
       {
-        ...feet(F2, { free: 1, bx: 4, by: 15, bm: -1.1, bp: -1.2, spl: 0 }),
-        ...feet(H2, { free: 1, bx: 11, by: 13, bm: 0.55, bp: -0.5, spl: 0.2 }),
+        ...feet(F2, { bx: 4, by: 15, bm: -1.1, bp: -1.2, spl: 0 }),
+        ...feet(H2, { bx: 11, by: 13, bm: 0.55, bp: -0.5, spl: 0.2 }),
       },
-      0.45,
-      0.06,
+      0.6,
+      0.22,
     );
     yield 0.14;
     const p0 = d.v.pr;
@@ -436,24 +678,25 @@ export const TRICKS = {
     };
     yield 0.5;
     d.go({ paddle: 0.7 }, 0.25);
-    d.go({ paddle: 0 }, 0.3, 0.5);
-    yield 0.75;
+    d.go({ paddle: 0 }, 0.3, 0.45);
+    yield 0.6;
     d.go({ ...HEAD, fol: 0 }, 0.55);
     const p = POSES.down;
-    d.go(
-      {
-        ...feet(F2, DOWN.front),
-        ...feet(H2, DOWN.hind),
-      },
-      0.45,
-      0.12,
-    );
-    d.go({ lr: p.lr, lf: p.lf }, 0.4, 0.2);
-    yield T - 1.39 + 0.1;
+    unfold(d, 0.8, 0);
+    liftTail(d);
+    d.go({ lr: p.lr, lf: p.lf }, 0.4, 0.35);
+    yield T - 1.24 + 0.1;
     d.drive = null;
     d.set({ pr: 0, cr: 0, sr: 0 });
     d.posture = 'down';
     d.go({ look: 1 }, 0.3);
+    if (rounds > 1) {
+      // and over again, back to where it was
+      d.go({ wag: 0.5, wagF: 4.2 }, 0.3);
+      yield 0.55;
+      yield* TRICKS.roll(d, rounds - 1);
+      return;
+    }
     yield 0.25;
     happy(d, 2);
     yield 0.4;
@@ -466,25 +709,29 @@ export const TRICKS = {
     yield* face(d);
     yield* to(d, 'down', 0.8);
     yield 0.15;
-    const q = side(d);
+    const q = -side(d); // its legs and its face are to be seen, not its back
     const N = q > 0 ? 'R' : 'L';
     const O = q > 0 ? 'L' : 'R';
     d.go({ nk: 0.22, hp: 0.1, earB: 0.4 }, 0.12);
     yield 0.14;
-    d.go({ pr: q * 1.5, look: 0, fol: 1, gh: 1, lr: 0, lf: 0, wag: 0.02 }, 0.75);
+    fold(d);
+    layTail(d);
+    d.go({ pr: q * 1.62, look: 0, fol: 1, gh: 1, lr: 0, lf: 0, wag: 0.02 }, 0.75);
+    d.go({ nk: -0.3, hp: -0.5, nw: -q * 0.2, hw: -q * 0.2 }, 0.8, 0.12); // the nose sinks toward the paws
     d.go(
       {
-        ...feet(FEET, { free: 1, spl: 0 }),
-        ...feet(['F' + N], { bx: 5, by: 3, bz: 0, bm: 0.1, bp: -0.3 }),
-        ...feet(['F' + O], { bx: 9, by: 4, bz: -5, bm: 0.1, bp: -0.3 }),
-        ...feet(['H' + N], { bx: 7, by: 5, bz: 0, bm: 0.25, bp: -0.35 }),
-        ...feet(['H' + O], { bx: 3, by: 4, bz: -5, bm: 0.2, bp: -0.35 }),
+        ...feet(FEET, { spl: 0 }),
+        ...feet(['F' + N], { bx: 13, by: 4, bz: 6, bm: -0.2, bp: -0.5 }),
+        ...feet(['F' + O], { bx: 18, by: 6, bz: -13, bm: -0.3, bp: -0.6 }),
+        ...feet(['H' + N], { bx: 7, by: 5, bz: 6, bm: 0.25, bp: -0.35 }),
+        ...feet(['H' + O], { bx: 3, by: 4, bz: -13, bm: 0.2, bp: -0.35 }),
       },
-      0.6,
+      0.65,
+      0.1,
     );
     d.go({ jaw: 0.35, tong: 0.7 }, 0.4, 0.5);
     d.go({ blink: 1 }, 0.3, 0.62);
-    d.go({ breath: 0.5 }, 0.4);
+    d.go({ breath: 0.8 }, 0.4);
     d.go({ earB: 0 }, 0.3, 0.5);
     d.posture = 'side';
     yield 2.35;
@@ -492,7 +739,7 @@ export const TRICKS = {
     yield 0.7;
     d.go({ blink: 1 }, 0.15);
     yield 0.6;
-    d.go({ wag: 0.3, wagF: 2.6 }, 0.2);
+    d.go({ wag: 0.16, wagF: 3 }, 0.25);
     yield 0.8;
     d.go({ wag: 0 }, 0.2);
     yield 0.5; // a peek, and the tail gives it away
@@ -507,19 +754,21 @@ export const TRICKS = {
     yield* to(d, 'down', 0.85);
     const q = side(d);
     d.go({ look: 0, fol: 1, nr: q * 0.2, lr: 0, lf: 0, earU: 0 }, 0.35);
+    fold(d);
+    layTail(d);
     d.go(
       {
-        ...feet(F2, { free: 1, bx: 3, by: 17, bz: 1.5, bm: -1.25, bp: -1.5, spl: 0.1 }),
-        ...feet(H2, { free: 1, bx: 9, by: 12, bz: 5, bm: 0.5, bp: -0.4, spl: 0.7 }),
+        ...feet(F2, { bx: 3, by: 17, bz: 1.5, bm: -1.25, bp: -1.5, spl: 0.1 }),
+        ...feet(H2, { bx: 9, by: 12, bz: 5, bm: 0.5, bp: -0.4, spl: 0.7 }),
       },
-      0.5,
-      0.05,
+      0.6,
+      0.3,
     );
     d.go({ pr: q * 2.92 }, 0.95, 0.1);
     d.go({ hp: 0.1, nk: 0.1 }, 0.6, 0.4);
     d.posture = 'back';
     yield 1.05;
-    d.go({ paddle: 1, wag: 0.5, wagF: 3.8, pant: 0.9, squint: 0.5 }, 0.4);
+    d.go({ paddle: 1, wag: 0.3, wagF: 3.2, pant: 0.9, squint: 0.5 }, 0.4);
     yield 3.4;
     d.go({ paddle: 0, pant: 0, squint: 0, wag: 0.2 }, 0.35);
     yield 0.3;
@@ -532,11 +781,15 @@ export const TRICKS = {
     yield* face(d);
     yield* to(d, 'sit');
     yield 0.1;
-    d.go({ nk: -0.12, px: 1.6 }, 0.22);
+    d.go({ nk: -0.12, px: -1, lr: 2 }, 0.26);
     yield 0.2;
     d.go({ ...feet(F2, { free: 1 }) }, 0.25);
-    d.go({ ...feet(F2, { bx: 1.5, by: 25, bz: -1.2, bm: -1.5, bp: -2.25 }) }, 0.55);
-    d.go({ pp: 1.5, sp: 0.02, cp: -0.1, px: -1.5, lr: 0.6, nk: 0.02, hp: 0 }, 0.62);
+    // the paws fold first and then rise along the chest
+    d.go({ ...feet(F2, { bm: -1.5, bp: -2.25 }) }, 0.3);
+    d.go({ ...feet(F2, { bx: -1.5 }) }, 0.2);
+    d.go({ ...feet(F2, { bx: 1.5, bz: -1.2 }) }, 0.35, 0.2);
+    d.go({ ...feet(F2, { by: 21 }) }, 0.5);
+    d.go({ pp: 1.46, sp: 0.02, cp: -0.1, px: -5, lr: 3, nk: 0.02, hp: 0 }, 0.62);
     d.go({ wob: 1 }, 0.5, 0.4);
     d.go({ wag: 0.3, wagF: 3.6 }, 0.4);
     yield 3.1;
@@ -552,8 +805,10 @@ export const TRICKS = {
       },
       0.5,
     );
-    d.go({ ...feet(F2, { bx: 0, by: 3, bz: 0, bm: 0, bp: 0 }) }, 0.4);
-    d.go(feet(F2, { free: 0 }), 0.25, 0.24);
+    d.go({ ...feet(F2, { bx: 0, bz: 0 }) }, 0.4);
+    d.go({ ...feet(F2, { by: 3 }) }, 0.42);
+    d.go({ ...feet(F2, { bm: 0, bp: 0 }) }, 0.26, 0.18);
+    d.go(feet(F2, { free: 0 }), 0.25, 0.26);
     yield 0.55;
     happy(d, 1.8);
     yield 0.3;
@@ -577,18 +832,22 @@ export const TRICKS = {
         hp: 0.12,
         earB: -0.1,
       },
-      0.5,
+      0.62,
+      0.06,
     );
-    d.go({ ...feet(F2, { hx: 14, hz: 1.4, met: 1.18 }) }, 0.45);
+    d.brisk = 1.5;
+    d.go({ ...feet(F2, { hx: 14, hz: 1.4 }) }, 0.4);
+    d.go({ ...feet(F2, { met: 1.18 }) }, 0.4, 0.2);
     d.go({ ...feet(H2, { hx: -1.5, hz: 1 }) }, 0.4);
-    d.go({ wag: 0.7, wagF: 4.8, wig: 0.8, tu: 0.5, pant: 1 }, 0.4, 0.15);
+    d.go({ wag: 0.4, wagF: 4.2, wig: 0.8, tu: 0.12, pant: 1 }, 0.4, 0.15);
     yield 2.6;
     d.go({ px: 0, py: 0, pp: 0, sp: 0, cp: 0, gf: 0, lf: 0, nk: 0, hp: 0 }, 0.5);
-    d.go({ ...feet(FEET, { met: 0 }) }, 0.42, 0.05);
+    d.go({ ...feet(FEET, { met: 0 }) }, 0.4, 0.12);
     d.go({ ...feet(FEET, GROUND) }, 0.4, 0.26);
     d.go({ wag: 0.25, wagF: 3, wig: 0, tu: 0, earB: 0 }, 0.8);
     d.go({ pant: 0 }, 0.8, 1.5);
     yield 0.7;
+    d.brisk = 1;
   },
   *shake(d) {
     yield* to(d, 'stand', 0.85);
@@ -619,113 +878,85 @@ export const TRICKS = {
   *jump(d) {
     watch(d);
     yield* to(d, 'stand', 0.8);
-    for (let i = 0; i < 2; i++) {
-      d.go({ py: -11, pp: 0.06, nk: -0.1, hp: 0.12, earB: 0.3 }, 0.24);
-      yield 0.25;
-      const H = i ? 31 : 24;
-      const T = 2 * Math.sqrt((2 * H * d.s) / 981) * 1.12;
-      const t0 = d.t;
-      d.go({ py: 1, pp: 0.16, nk: 0.22 }, 0.09);
-      d.go({ pp: -0.08, nk: 0, earB: -0.3 }, T * 0.6, T * 0.4); // a true ballistic arc
-      d.drive = () => {
-        const s = min((d.t - t0 - 0.07) / T, 1);
-        if (s > 0) {
-          const k = 4 * s * (1 - s);
-          d.set({
-            jy: H * k,
-            ...feet(F2, { up: 7 * k, hx: 2 * k, met: -0.7 * k, pit: -0.6 * k }),
-            ...feet(H2, {
-              up: 4 * k * (s < 0.5 ? 0.6 : 1),
-              hx: -3 * k * (1 - s) + 3 * k * s,
-              met: 0.1 * k,
-              pit: -0.7 * k * (1 - s),
-            }),
-          });
-        }
-        if (s >= 1) d.drive = null;
-      };
-      yield T + 0.07;
-      d.drive = null;
-      d.set({ jy: 0, ...feet(FEET, { up: 0, hx: 0, met: 0, pit: 0 }) });
-      d.go({ py: -7.5, pp: -0.04, earB: 0.2 }, 0.12);
-      yield 0.13;
-      if (i) d.go({ py: 0, pp: 0, nk: 0, hp: 0, earB: 0 }, 0.42);
+    const hops = [21, 27]; // centimetres
+    d.go({ earB: 0.3 }, 0.24);
+    // It sinks onto its hind legs first, and then throws up its chest.
+    d.go({ py: -10.5, px: -3, pp: 0.03, sp: -0.1, cp: -0.06, nk: -0.12, hp: 0.14 }, 0.34);
+    yield 0.36;
+    for (const [i, high] of hops.entries()) {
+      yield* hop(d, high, i === hops.length - 1);
     }
-    yield 0.3;
+    d.go({ earB: 0 }, 0.4);
+    yield 0.15;
     happy(d, 1.8);
     yield 0.3;
   },
-  *walk(d, laps = 1, trot = 0) {
+  *walk(d) {
     // round a ring behind its spot, away from the trainer, and home again
     watch(d);
     yield* to(d, 'stand', 0.9);
-    const R = trot ? 92 : 74;
-    const V = trot ? 178 : 78 * (0.6 + 0.4 * d.s);
-    const acc = trot ? 210 : 110;
-    const tight = 1 / (trot ? 58 : 36);
-    const at = Math.atan2(d.aim.z, d.aim.x);
-    const heading = (q) => q * 0.8 - at;
-    const q = abs(wrap(heading(1) - d.yaw)) <= abs(wrap(heading(-1) - d.yaw)) ? 1 : -1;
-    const y0 = heading(q);
-    const cx = -sin(y0) * R * q;
-    const cz = -cos(y0) * R * q;
-    const along = () => {
-      const x = (d.x - cx) * q;
-      const z = (d.z - cz) * q;
-      return hypot(x, z) < 4 ? d.yaw : Math.atan2(x, z);
-    }; // the ring's own heading beside the dog
-    let v = 0;
-    let y = along();
-    let left = 2 * PI * laps - q * wrap(y - y0);
-    if (left < 3.6) left += 2 * PI;
-    left *= R;
-    d.go(
-      {
-        gait: trot,
-        look: 0.35,
-        wag: trot ? 0.12 : 0.24,
-        wagF: trot ? 2.2 : 2,
-        earU: 0,
-        tu: trot ? 0.1 : 0,
-      },
-      0.7,
-    );
-    if (trot) d.go({ pant: 0.9 }, 0.8, 0.6);
-    d.drive = (dt) => {
-      const ahead = y + (q * (trot ? 58 : 40)) / R;
-      const tx = cx + sin(ahead) * R * q - d.x;
-      const tz = cz + cos(ahead) * R * q - d.z;
-      const k = max(
-        -tight,
-        min(
-          tight,
-          (2 * sin(max(-1.5, min(1.5, wrap(Math.atan2(-tz, tx) - d.yaw))))) / hypot(tx, tz),
-        ),
-      );
-      v = min(v + acc * dt, V, Math.sqrt(1.6 * acc * max(left, 0.01)) + 2);
-      const s = min(v * dt, max(left, 0));
-      d.yaw += (k * s) / 2;
-      d.x += cos(d.yaw) * s;
-      d.z -= sin(d.yaw) * s;
-      d.yaw += (k * s) / 2;
-      const n = along();
-      left -= wrap(n - y) * q * R;
-      y = n;
-      const b = left > (trot ? 50 : 22) ? k * 27 : 0;
-      d.v.bend += (b - d.v.bend) * (1 - Math.exp(-dt * 6));
-      d.v.nw = d.v.bend / 3;
-    };
-    while (left > (trot ? 50 : 22)) yield 0.05;
-    d.go({ look: 1, gait: 0, tu: 0 }, 0.6);
-    while (left > 0.4) yield 0.03;
-    d.drive = null;
-    d.go({ bend: 0, nw: 0 }, 0.3);
-    yield 0.35;
-    trot ? happy(d, 2.2) : d.go({ wag: 0.15, wagF: 2.6 }, 0.6);
-    yield 0.3;
+    d.go({ px: 2, look: 0.35, wag: 0.24, wagF: 2, earU: 0 }, 0.5); // it leans into its first step
+    yield 0.15;
+    const way = ring(d, {
+      R: 74,
+      fast: 78 * (0.6 + 0.4 * d.s),
+      start: 62,
+      stop: 60,
+      tight: 36,
+      ahead: 40,
+    });
+    d.brisk = 1.24;
+    d.go({ px: 0 }, 0.5, 0.4);
+    yield* follow(d, way, 0.5);
+    d.go({ wag: 0.15, wagF: 2.6 }, 0.6);
+    yield 0.4;
   },
   *run(d) {
-    yield* TRICKS.walk(d, 2, 1);
+    // the same ring in a canter: one hind paw, the other one together with a front paw, the inner front paw, and then a
+    // moment in which none of them is on the ground
+    watch(d);
+    yield* to(d, 'stand', 0.9);
+    d.go({ look: 0.3, wag: 0.1, wagF: 2.2, earU: 0, tu: 0.1, py: -5, px: -2, pp: 0.05 }, 0.26);
+    yield 0.26;
+    const s = d.s;
+    const way = ring(d, {
+      R: 96,
+      fast: 235 * (0.5 + 0.5 * s),
+      start: 330,
+      stop: 230,
+      tight: 60,
+      ahead: 60,
+    });
+    d.go({ py: 0, px: 0, pp: 0, pant: 0.9 }, 0.4);
+    const inner = way.side > 0 ? 1 : 0; // the front paw that lands last: left or right
+    const lands = inner ? [0.24, 0.44, 0, 0.24] : [0.44, 0.24, 0.24, 0];
+    d.steps = { often: 2, planted: 0.5, lands, first: inner ? 0 : 1 };
+    const still = { pp: 0, py: 0, sp: 0, cp: 0, nk: 0, hp: 0 };
+    const was = { ...still };
+    way.tick = (speed) => {
+      const f = min(speed / way.fast, 1);
+      d.steps.often = 1.75 + 0.55 * f;
+      d.steps.planted = 0.62 - 0.27 * f;
+      const a = d.phase * 2 * PI;
+      const now = {
+        pp: 0.11 * f * cos(a - 0.4), // the chest rises when the first hind paw lands
+        py: f * (3.6 * cos(a + 0.7) - 0.8),
+        sp: -0.15 * f * cos(a + 0.9), // the back is round while the hind paws swing forward
+        cp: -0.09 * f * cos(a + 0.7),
+        nk: f * (-0.07 * cos(a - 0.6) - 0.12),
+        hp: f * 0.05 * cos(a - 1),
+      };
+      // on top of what these controls do anyway
+      for (const k in now) {
+        d.v[k] += now[k] - was[k];
+        was[k] = now[k];
+      }
+    };
+    yield* follow(d, way, 0.45);
+    d.steps = null;
+    d.go(still, 0.3);
+    happy(d, 2.2);
+    yield 0.5;
   },
   *pet(d) {
     // leans into the hand
@@ -966,6 +1197,8 @@ export function play(d, name, ...args) {
   d.busy = true;
   d.name = name;
   d.path = d.steps = null;
+  d.brisk = 1;
+  d.glued = 0;
   d.toss = null;
   d.bowl = 0;
   d.script = (function* () {

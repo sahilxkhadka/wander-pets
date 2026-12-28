@@ -300,7 +300,7 @@ export class DogView {
       T.copy(rig.p.spine).lerp(rig.p.chest, 0.7).applyMatrix4(rig.root.matrixWorld);
       Q.set(
         T.x * 0.92 + a.vx * 0.2,
-        clamp(T.y * 0.55 + 6 + (rig.p.head.y - 40) * 0.18 + a.v.jy * 0.55, 15, 62),
+        clamp(T.y * 0.55 + 6 + (rig.p.head.y - 40) * 0.18 + a.v.jy * 0.8, 15, 68),
         T.z * 0.92 + a.vz * 0.2,
       );
       this.chase +=

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- More natural tricks. The dogs and puppies sit down, lie down and get up step by step, jump off with their hind legs, let their legs go loose when they roll over, and shake themselves from the nose to the tail.
+- The pictures of your own dogs are painted anew for it, once, in the background.
+
 ## 1.5.1
 
 - A new spin, learned from real dogs: forward on a small circle instead of on the spot, bent like a C, and without crossing its legs. Puppies do it, too.
