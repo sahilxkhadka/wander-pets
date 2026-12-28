@@ -4,6 +4,7 @@ One version counts for everything in this repository. The [VS Code extension](ex
 
 ## Next
 
+- The tricks on the web page are in one row that slides: under a finger, with a touchpad, by dragging it with the mouse, or with the arrows at its ends. On a phone the dog, all dogs and all tricks fit on the screen together.
 - Lighter shadows on the web page: under the photo of the dog, which darkened the buttons below it on a phone, under the code and the pictures of the extensions, and under the small dogs on the buttons.
 - On a phone, nothing shows behind the photo of the dog any more while one scrolls: not above it and not round its corners.
 - The filmed dogs come to iPhone, iPad and Mac. Safari cannot show a video with a see-through background, so only the pixel dogs came there. Now every picture of a film is put together by the page itself, which also works in Low Power Mode. It needs Safari 16.4 or newer.

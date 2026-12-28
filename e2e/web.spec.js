@@ -67,6 +67,60 @@ test('in Safari, which has no see-through videos, the films play on a canvas', a
   expect(middle).toBeGreaterThan(250);
 });
 
+test('the tricks are in one row that slides', async ({ page, isMobile }) => {
+  await page.goto('./');
+  await dogIsHere(page);
+  const row = page.getByRole('group', { name: 'Tricks' });
+  const [first, last] = [row.getByRole('button').first(), row.getByRole('button').last()];
+  const left = () => row.evaluate((box) => Math.round(box.scrollLeft));
+  await row.scrollIntoViewIfNeeded();
+  await expect(last).not.toBeInViewport();
+  const tops = await row.getByRole('button').evaluateAll((all) => all.map((one) => one.offsetTop));
+  expect(new Set(tops).size).toBe(1);
+
+  const [more, before] = ['More tricks', 'Tricks before these'].map((name) =>
+    page.getByRole('button', { name }),
+  );
+  if (isMobile) {
+    await expect(more).toBeHidden(); // a finger does it
+    const box = await row.boundingBox();
+    await page.touchscreen.tap(box.x + box.width - 6, box.y + 50); // one that is cut off comes in
+    await expect.poll(left).toBeGreaterThan(20);
+    await expect(row.getByRole('button', { name: 'Spin' })).toBeInViewport({ ratio: 1 });
+    return;
+  }
+
+  await expect(before).toBeHidden();
+  while (await more.isVisible()) {
+    const from = await left();
+    await more.click();
+    await expect.poll(left).toBeGreaterThan(from + 50);
+    await page.waitForTimeout(700); // it slides
+  }
+  await expect(last).toBeInViewport({ ratio: 0.95 });
+  await expect(before).toBeVisible();
+
+  // the mouse pushes it back, and that is no click
+  const box = await row.boundingBox();
+  const [x, y] = [box.x + 100, box.y + 50];
+  const end = await left();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 300, y, { steps: 10 });
+  await page.waitForTimeout(100);
+  await page.mouse.up();
+  expect(await left()).toBeLessThan(end - 250);
+  await page.waitForTimeout(300);
+  await expect(row.locator('[class*=_on_]')).toHaveCount(0);
+
+  // the row follows the keyboard
+  await row.evaluate((box) => (box.scrollLeft = 0));
+  await first.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+  await expect(row.getByRole('button', { name: 'Roll over' })).toBeFocused();
+  await expect(row.getByRole('button', { name: 'Roll over' })).toBeInViewport({ ratio: 1 });
+});
+
 test('the page takes on the colours of another place in one go', async ({ page }) => {
   await page.goto('./');
   await dogIsHere(page);

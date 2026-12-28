@@ -3,6 +3,7 @@ import { DogPicker, Icon, LookPicker, TrickButton } from '@wander-pets/ui';
 import { MOST_DOGS, linkTo } from '../hooks/useKennel.js';
 import { CopyButton } from './CopyButton.jsx';
 import { PaintCard } from './PaintCard.jsx';
+import { Slider } from './Slider.jsx';
 import css from './PlayPanel.module.css';
 
 export function PlayPanel(props) {
@@ -39,7 +40,7 @@ export function PlayPanel(props) {
 
       <section>
         <h2>Ask for a trick</h2>
-        <div className={css.tricks} role="group" aria-label="Tricks">
+        <Slider label="Tricks">
           {TRICKS.map(([name, title]) => (
             <TrickButton
               key={name}
@@ -51,7 +52,7 @@ export function PlayPanel(props) {
               onClick={() => onTrick(name)}
             />
           ))}
-        </div>
+        </Slider>
       </section>
 
       <LookPicker title="Choose a look" value={look} onChange={setLook} />
