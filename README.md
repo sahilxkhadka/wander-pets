@@ -37,7 +37,7 @@ import '@wander-pets/react/style.css';
 | **[Films and pictures](packages/assets)**       | The five dogs, painted: 145 short films with see-through backgrounds, the same in pixels, and the five places. With a plugin for Vite, and a command for everything else |
 | **[Commands that paint the dogs](tools/paint)** | For everybody who wants to change a dog, teach it a trick or add a new one. They need no graphics card                                                                   |
 | **[Buttons, type and colours](packages/ui)**    | What the web app and the Chrome extension share, so that they look alike                                                                                                 |
-| **[Logo](brand)**                               | The walking W, in every size and colour that you may need                                                                                                                |
+| **[Logo](brand)**                               | The dog with its nose to the wind, in every size and colour that you may need                                                                                            |
 
 <p>
   <img src="apps/web/src/images/chrome.webp" width="49%" alt="Wander Pets in Chrome: three side panels: Rusty waves above the focus timer, Bodhi bows above a to-do list, and by night Shadow gives a high five above the photos of all dogs">

@@ -1,34 +1,35 @@
 # The logo of Wander Pets
 
 <p align="center">
-  <img src="icon.svg" alt="A dark letter W on a green tile. Its left arm is a tail, its right arm a neck with the head of a dog and a red ear." width="160" />
+  <img src="icon.svg" alt="The head of a pale dog on a dark green tile, looking to the right. Its orange ear, its hair and its tongue blow in the wind." width="160" />
 </p>
 
-The W is the dog: two feet on the ground, the tail up, looking where to wander next.
+A dog with its nose to the wind. The ear, the hair and the tongue stream back, so it moves even when it stands still.
 
 ## Which file
 
-| File                               | For                                                                         |
-| ---------------------------------- | --------------------------------------------------------------------------- |
-| `logo.svg`, `logo-night.svg`       | The name, on light and on dark. The mark is its first letter                |
-| `icon.svg`, `icon-512.png`         | App icons, avatars, everything square from 48 pixels up                     |
-| `icon-small.svg`                   | The same under 48 pixels: the mark is larger, with more room beside the ear |
-| `mark.svg`                         | The mark alone, on light ground                                             |
-| `mark-black.svg`, `mark-white.svg` | Where there is only one colour: a stamp, a sticker, engraving               |
-| `logo-black.svg`, `logo-white.svg` | The name in one colour                                                      |
+| File                               | For                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `logo.svg`, `logo-night.svg`       | The mark and the name, on light and on dark                           |
+| `icon.svg`, `icon-512.png`         | App icons, avatars, everything square from 48 pixels up               |
+| `icon-small.svg`                   | The same under 48 pixels: the mark is larger, with wider gaps and eye |
+| `mark.svg`                         | The mark alone, on light ground                                       |
+| `mark-black.svg`, `mark-white.svg` | Where there is only one colour: a stamp, a sticker, engraving         |
+| `logo-black.svg`, `logo-white.svg` | The name in one colour                                                |
 
 All of them are outlines, so no font is needed.
 
 ## Colours
 
-| Name  | Hex       | RGB         | Where                          |
-| ----- | --------- | ----------- | ------------------------------ |
-| Leaf  | `#93c274` | 147 194 116 | The tile                       |
-| Ink   | `#14231a` | 20 35 26    | The mark and the name          |
-| Ear   | `#c4673f` | 196 103 63  | The ear, and nothing else      |
-| Paper | `#f6f1e6` | 246 241 230 | The mark and the name at night |
+| Name  | Hex       | RGB         | Where                                   |
+| ----- | --------- | ----------- | --------------------------------------- |
+| Pine  | `#1d4a3a` | 29 74 58    | The tile                                |
+| Ink   | `#14231a` | 20 35 26    | The mark and the name                   |
+| Ear   | `#c4673f` | 196 103 63  | Ear and tongue, on light                |
+| Amber | `#e0824f` | 224 130 79  | Ear and tongue, on dark                 |
+| Paper | `#f6f1e6` | 246 241 230 | The mark on the tile, the name at night |
 
-On the web page and in the Chrome extension the ear takes the colour of the place where the dog is.
+On the web page and in the Chrome extension the ear and the tongue take the colour of the place where the dog is.
 
 ## Handle with care
 
@@ -39,7 +40,7 @@ On the web page and in the Chrome extension the ear takes the colour of the plac
 
 ## Change it
 
-The outlines are four lines in [`packages/ui/src/mark.js`](../packages/ui/src/mark.js). Change them, then run
+The outlines are in [`packages/ui/src/mark.js`](../packages/ui/src/mark.js). Change them, then run
 
 ```sh
 npm run brand

@@ -1,36 +1,37 @@
 // What every icon and logo of the repository looks like, from the outlines in packages/ui/src/mark.js.
 import sharp from 'sharp';
-import { BODY, BODY_SMALL, EAR, LETTERS, LOGO_BOX } from '../../packages/ui/src/mark.js';
+import { EAR, HEAD, HEAD_SMALL, LETTERS, LOGO_BOX } from '../../packages/ui/src/mark.js';
 
-const [leaf, ink, ear, paper] = ['#93c274', '#14231a', '#c4673f', '#f6f1e6'];
+const [pine, ink, paper] = ['#1d4a3a', '#14231a', '#f6f1e6'];
+const [ear, earOnDark] = ['#c4673f', '#e0824f'];
 
 const SIDE = 256;
-const MIDDLE = [135.9, 128.5]; // of the mark, on its square
+const MIDDLE = [133, 127]; // of the mark, on its square
 const svg = (box, what) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}">${what}</svg>\n`;
 const shape = (d, colour) => `<path fill="${colour}" d="${d}"/>`;
 
 /** The mark alone, or with the name behind it. */
 const mark = (body, { own = body, isSmall = false } = {}) =>
-  svg([0, 0, SIDE, SIDE], [shape(isSmall ? BODY_SMALL : BODY, body), shape(EAR, own)].join(''));
+  svg([0, 0, SIDE, SIDE], [shape(isSmall ? HEAD_SMALL : HEAD, body), shape(EAR, own)].join(''));
 const logo = (body, own = body) =>
-  svg(LOGO_BOX, [shape(BODY, body), shape(EAR, own), shape(LETTERS, body)].join(''));
+  svg(LOGO_BOX, [shape(HEAD, body), shape(EAR, own), shape(LETTERS, body)].join(''));
 
 /**
- * The mark on its tile. Small ones have less room around the mark, and more between ear and head.
+ * The mark on its tile. Small ones have less room around the mark, wider gaps and a larger eye.
  * @param {{ isSmall?: boolean, corner?: number, edge?: number }} [how] corner: how round the tile is; edge: nothing is
  *   painted in a frame so wide. Both in parts of the side.
  */
 function tile({ isSmall = false, corner = 0.22, edge = 0 } = {}) {
   const side = SIDE * (1 - 2 * edge);
-  const by = (isSmall ? 0.86 : 0.74) * (1 - 2 * edge);
+  const by = (isSmall ? 0.99 : 0.88) * (1 - 2 * edge);
   const at = SIDE * edge;
   const [x, y] = MIDDLE.map((v) => +(SIDE / 2 - v * by).toFixed(2));
   return svg(
     [0, 0, SIDE, SIDE],
-    `<rect x="${at}" y="${at}" width="${side}" height="${side}" rx="${side * corner}" fill="${leaf}"/>` +
+    `<rect x="${at}" y="${at}" width="${side}" height="${side}" rx="${side * corner}" fill="${pine}"/>` +
       `<g transform="translate(${x} ${y}) scale(${+by.toFixed(4)})">` +
-      `${shape(isSmall ? BODY_SMALL : BODY, ink)}${shape(EAR, ear)}</g>`,
+      `${shape(isSmall ? HEAD_SMALL : HEAD, paper)}${shape(EAR, earOnDark)}</g>`,
   );
 }
 
@@ -51,7 +52,7 @@ export async function files() {
         ['brand/mark-black.svg', mark('#000')],
         ['brand/mark-white.svg', mark('#fff')],
         ['brand/logo.svg', logo(ink, ear)],
-        ['brand/logo-night.svg', logo(paper, ear)],
+        ['brand/logo-night.svg', logo(paper, earOnDark)],
         ['brand/logo-black.svg', logo('#000')],
         ['brand/logo-white.svg', logo('#fff')],
         ['brand/icon.svg', tile()],

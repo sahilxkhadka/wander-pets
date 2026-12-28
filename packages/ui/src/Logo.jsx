@@ -1,6 +1,6 @@
-import { BODY, EAR, LETTERS, LOGO_BOX } from './mark.js';
+import { HEAD, EAR, LETTERS, LOGO_BOX } from './mark.js';
 
-/** The name, with the mark as its first letter. --logo-ear gives the ear a colour of its own. */
+/** The mark and the name. --logo-ear gives the ear and the tongue a colour of their own. */
 export function Logo(props) {
   return (
     <svg
@@ -10,7 +10,7 @@ export function Logo(props) {
       fill="currentColor"
       {...props}
     >
-      <path d={BODY} />
+      <path d={HEAD} />
       <path d={EAR} fill="var(--logo-ear, currentColor)" />
       <path d={LETTERS} />
     </svg>

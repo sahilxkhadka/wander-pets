@@ -2,6 +2,10 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.7.0
+
+- A new logo: a dog with its nose to the wind, its ear, hair and tongue streaming back. The web page, both extensions and all icons have it. The mark now stands beside the name instead of being its first letter.
+
 ## 1.6.1
 
 - The run looks like that of a real dog, down to the joints:

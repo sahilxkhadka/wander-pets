@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+- A new icon: a dog with its nose to the wind.
+
 ## 1.6.1
 
 - Nothing new in VS Code. The dogs of the web page and of the Chrome extension run more naturally.

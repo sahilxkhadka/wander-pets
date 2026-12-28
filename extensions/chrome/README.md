@@ -35,7 +35,7 @@ Then:
 
 1. Open `chrome://extensions` and turn on "Developer mode" at the top right.
 2. Click "Load unpacked" and choose the folder.
-3. Click the walking W in the toolbar. It may hide behind the puzzle piece.
+3. Click the dog in the toolbar. It may hide behind the puzzle piece.
 
 While you work on it, `npm run dev -w wander-pets-chrome` builds again after every change. Close the panel and open it again to see the difference. Only for the manifest or the background you have to press the round arrow at `chrome://extensions`.
 
