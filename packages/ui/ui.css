@@ -58,6 +58,13 @@
   --near: 0 1px 2px light-dark(rgb(22 35 27 / 0.07), rgb(0 0 0 / 0.3));
   color-scheme: light dark;
 }
+/* somebody wants it other than the system has it */
+:root[data-scheme='light'] {
+  color-scheme: light;
+}
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+}
 
 *,
 *::before,

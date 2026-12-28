@@ -84,6 +84,19 @@ for (const [width, height, colorScheme] of [
   });
 }
 
+test('the panel can be dark while the system is light', async ({ open }) => {
+  const page = await open();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Dark', exact: true }).click({ force: true });
+  const scheme = (p) => p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  await expect.poll(() => scheme(page)).toBe('dark');
+  await expectNoFlaws(page, 'switched to dark');
+
+  const again = await open();
+  await expect.poll(() => scheme(again)).toBe('dark');
+});
+
 test('a round goes on when the panel is closed and Chrome has put the worker to sleep', async ({
   context,
   open,

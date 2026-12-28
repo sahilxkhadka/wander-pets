@@ -86,6 +86,8 @@ The films, the pixel pictures and the places, 72 MB, with a plugin for Vite and 
 
 A React page like any other: `App.jsx` holds the state, `components/` what is on the page, `hooks/` what is kept in the browser. It has no router and no state library because it does not need them. `older.js` gives browsers from before `light-dark()` the colours of the day when the page is built.
 
+All colours are written with `light-dark()`, so `color-scheme` alone decides which ones show. `data-scheme` on the root, which the button of the page and the settings of the Chrome extension set, forces one of them; without it the system decides.
+
 ## extensions/chrome
 
 The side panel is a React app in `src/panel/`. What has to go on while the panel is closed (timer, reminders, the number on the icon) is in `src/background.js`, without React. Both talk through `chrome.storage`. `src/rules.js` has the rules of timer, treats and days in plain functions, so they can be tested without Chrome.

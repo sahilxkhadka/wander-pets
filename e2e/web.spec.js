@@ -206,6 +206,35 @@ for (const colorScheme of ['light', 'dark']) {
   });
 }
 
+test('can be switched to dark and back, and stays that way', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('./');
+  const ground = () =>
+    page.evaluate(() => {
+      const dot = new OffscreenCanvas(1, 1).getContext('2d');
+      dot.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
+      dot.fillRect(0, 0, 1, 1);
+      return dot.getImageData(0, 0, 1, 1).data[1];
+    });
+  expect(await ground()).toBeGreaterThan(200);
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  expect(await ground()).toBeLessThan(60);
+  await expectNoFlaws(page, 'switched to dark');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectNoFlaws(page, 'on a very small phone');
+
+  // already dark before the scripts of the page have run
+  await page.route('**/*.js', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  expect(await ground()).toBeLessThan(60);
+  await page.unroute('**/*.js');
+  await page.reload();
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  expect(await ground()).toBeGreaterThan(200);
+});
+
 test('on a phone nothing shows behind the photo while one scrolls', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'beside a wide page nothing scrolls below the photo');
   await page.goto('./');

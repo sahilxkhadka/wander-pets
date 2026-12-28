@@ -228,9 +228,23 @@ describe('the dogs', () => {
 
 describe('what is saved', () => {
   it('stays inside its limits', () => {
-    const set = { focus: 9999, rest: -4, every: 'x', quality: 'evil', autoRest: 0, nonsense: 1 };
+    const set = {
+      focus: 9999,
+      rest: -4,
+      every: 'x',
+      quality: 'evil',
+      scheme: 'pink',
+      autoRest: 0,
+      nonsense: 1,
+    };
     const { settings } = play(fresh(), [{ do: 'settings', set }]).state;
-    expect(settings).toMatchObject({ focus: 180, rest: 1, every: 4, quality: 'auto' });
+    expect(settings).toMatchObject({
+      focus: 180,
+      rest: 1,
+      every: 4,
+      quality: 'auto',
+      scheme: 'system',
+    });
     expect(settings.autoRest).toBe(false);
     expect(settings).not.toHaveProperty('nonsense');
   });

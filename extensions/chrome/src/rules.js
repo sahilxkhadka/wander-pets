@@ -23,6 +23,7 @@ const MOST_TASKS = 200;
 const MOST_DAYS = 400;
 const KINDS = ['auto', 'film', 'pixel', 'drawn', 'live'];
 const QUALITIES = ['auto', 'light', 'full'];
+const SCHEMES = ['system', 'light', 'dark'];
 const DEEDS = ['water', 'stretch', 'breathe', 'eyes'];
 
 export const fresh = () => ({
@@ -38,6 +39,7 @@ export const fresh = () => ({
     chime: true,
     kind: 'auto', // the look of the dog
     quality: 'auto',
+    scheme: 'system', // the colours of the panel
     paint: true, // dogs somebody has made are painted now, and not later
     volume: 60,
   },
@@ -279,6 +281,8 @@ function set(settings, key, value) {
     if (Number.isFinite(value)) settings[key] = Math.min(most, Math.max(least, Math.round(value)));
   } else if (key === 'kind') {
     if (KINDS.includes(value)) settings.kind = value;
+  } else if (key === 'scheme') {
+    if (SCHEMES.includes(value)) settings.scheme = value;
   } else if (key === 'quality') {
     if (QUALITIES.includes(value)) settings.quality = value;
   } else if (typeof settings[key] === 'boolean') {

@@ -16,6 +16,7 @@
 }
 .header nav {
   display: flex;
+  margin-left: auto;
   gap: 32px;
 }
 .header nav a {
@@ -28,6 +29,17 @@
 .header nav a:hover {
   text-decoration: underline 1px;
 }
+/* browsers from before light-dark() only have the colours of the day, see older.js */
+@supports not (color: light-dark(#fff, #000)) {
+  .header .scheme {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .name svg {
+    height: 28px;
+  }
+}
 @media (max-width: 560px) {
   .header .wide {
     display: none;
@@ -35,6 +47,7 @@
 }
 @media (min-width: 900px) {
   .header {
+    gap: 28px;
     padding-block: 26px 22px;
   }
   .name svg {

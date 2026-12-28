@@ -2,7 +2,7 @@
   "name": "wander-pets",
   "displayName": "Wander Pets: Find What Broke",
   "description": "A pixel dog that acts out what Claude Code is doing, calls you when it needs you, and tracks down the change that broke your tests. One key takes you to the line.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "publisher": "wander-pets",
   "private": true,
   "license": "MIT",
@@ -318,9 +318,9 @@
     "package": "npm run check && npm run build && node tools/vsix.mjs"
   },
   "devDependencies": {
-    "@wander-pets/assets": "1.7.0",
-    "@wander-pets/engine": "1.7.0",
-    "@wander-pets/react": "1.7.0",
+    "@wander-pets/assets": "1.8.0",
+    "@wander-pets/engine": "1.8.0",
+    "@wander-pets/react": "1.8.0",
     "@types/node": "^20",
     "@types/vscode": "1.93.0",
     "@vscode/vsce": "^4.1.1",

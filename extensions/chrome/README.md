@@ -20,6 +20,8 @@ A lifelike dog in the side panel. It rests while you focus, gets you up for brea
 
 **Five dogs and your own.** Every dog has its place, sixteen tricks and four looks. Make your own with everything from the size to the collar. It is painted with the same realistic fur as the five, on your computer, in under four minutes. A short code takes it to a friend, to [VS Code](../vscode) or to the web page.
 
+**Light or dark,** as your computer has it or as you choose in the settings.
+
 Two keys, which you can change at `chrome://extensions/shortcuts`: `Alt+Shift+D` opens the panel, `Alt+Shift+F` starts and pauses the timer.
 
 ## Try it

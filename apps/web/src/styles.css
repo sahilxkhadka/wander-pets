@@ -7,7 +7,7 @@
   scroll-padding-top: 32px;
   background: var(--paper);
 }
-/* while the page takes on the colours of another place, see App.jsx */
+/* while the page takes on the colours of another place, or those of the night, see recolour.js */
 :root[data-turns] * {
   transition: none !important;
 }

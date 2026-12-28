@@ -2,6 +2,10 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.8.0
+
+- A switch between light and dark, beside the links at the top of the web page and in the settings of the Chrome extension. Until you use it, both follow your system as before.
+
 ## 1.7.0
 
 - A new logo: a dog with its nose to the wind, its ear, hair and tongue streaming back. The web page, both extensions and all icons have it. The mark now stands beside the name instead of being its first letter.

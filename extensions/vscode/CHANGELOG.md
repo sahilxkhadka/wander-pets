@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+- Nothing new in VS Code. The web page and the Chrome extension have a switch between light and dark; in VS Code the dog follows your theme.
+
 ## 1.7.0
 
 - A new icon: a dog with its nose to the wind.

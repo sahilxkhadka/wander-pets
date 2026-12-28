@@ -1,6 +1,6 @@
 {
   "name": "@wander-pets/react",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "A lifelike dog for your React app: it wags, sits, spins, naps, and costs almost nothing.",
   "keywords": [
     "react",
@@ -37,7 +37,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@wander-pets/engine": "1.7.0"
+    "@wander-pets/engine": "1.8.0"
   },
   "peerDependencies": {
     "react": ">=19"

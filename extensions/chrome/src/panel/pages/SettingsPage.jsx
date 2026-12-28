@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { forget } from '@wander-pets/react';
 import { LIMITS } from '../../rules.js';
 import { useSure } from '../hooks/useSure.js';
+import { Choice } from '../parts/Choice.jsx';
 import { RoundButton } from '../parts/RoundButton.jsx';
 import { Look } from '../parts/Look.jsx';
 import { Page } from '../parts/Page.jsx';
@@ -140,6 +141,14 @@ export function SettingsPage({ state, onBack }) {
 
       <h2>Your dog</h2>
       <Look settings={settings} />
+
+      <Choice
+        title="Light or dark"
+        name="scheme"
+        options={{ system: 'System', light: 'Light', dark: 'Dark' }}
+        value={settings.scheme}
+        onChange={(scheme) => set('scheme', scheme)}
+      />
 
       <h2>Keyboard</h2>
       <Keys />

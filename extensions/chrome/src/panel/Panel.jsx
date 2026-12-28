@@ -17,6 +17,7 @@ import { Seam } from './parts/Seam.jsx';
 import { Tabs } from './parts/Tabs.jsx';
 import { Toast } from './parts/Toast.jsx';
 import { TABS } from './parts/tabs.js';
+import { showScheme } from './scheme.js';
 import { send, useSaved } from './store.js';
 import { toast } from './toast.js';
 import css from './Panel.module.css';
@@ -47,6 +48,8 @@ export function Panel() {
   useEffect(() => {
     document.documentElement.dataset.place = place;
   }, [place]);
+
+  useEffect(() => showScheme(settings.scheme), [settings.scheme]);
 
   // What was painted of a dog goes with it.
   const all = JSON.stringify(state.own);

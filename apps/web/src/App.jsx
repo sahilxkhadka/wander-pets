@@ -6,7 +6,9 @@ import { Header } from './components/Header.jsx';
 import { UseIt } from './components/UseIt.jsx';
 import { Yard } from './components/Yard.jsx';
 import { useKennel } from './hooks/useKennel.js';
+import { useScheme } from './hooks/useScheme.js';
 import { useStored } from './hooks/useStored.js';
+import { recolour } from './recolour.js';
 
 const placeOf = (dog) => (typeof dog === 'string' ? HOMES[dog] : dog.place);
 
@@ -16,22 +18,15 @@ export function App() {
     LOOKS.includes(stored) ? stored : 'auto',
   );
   const [draft, setDraft] = useState(null); // the dog in the editor
+  const [scheme, setScheme] = useScheme();
   const place = placeOf(draft ?? kennel.dog);
 
-  // The place where the dog is sets the colours of the whole page. They change in one go: if every button and line faded into
-  // its new colour, a weak phone would paint the whole page anew for each step of that.
-  useEffect(() => {
-    const { dataset } = document.documentElement;
-    if (dataset.place === place) return;
-    dataset.turns = '';
-    dataset.place = place;
-    const timer = setTimeout(() => delete dataset.turns, 100);
-    return () => clearTimeout(timer);
-  }, [place]);
+  // The place where the dog is sets the colours of the whole page.
+  useEffect(() => recolour('place', place), [place]);
 
   return (
     <>
-      <Header />
+      <Header scheme={scheme} onScheme={setScheme} />
       <main>
         <Yard {...{ kennel, look, setLook, draft, setDraft }} />
         <UseIt dog={kennel.dog} look={look} />

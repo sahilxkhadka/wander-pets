@@ -38,8 +38,24 @@ const kennel = () => within(screen.getByRole('group', { name: 'Choose a dog' }))
 const button = (name) => screen.getByRole('button', { name });
 const kept = (what = 'wander-pets') => JSON.parse(localStorage.getItem(what));
 
+/** Lets the system be dark or light, and change its mind. */
+const system = { isDark: false, listeners: new Set() };
+const setSystem = (isDark) => {
+  system.isDark = isDark;
+  for (const listener of system.listeners) listener();
+};
+
 beforeEach(() => {
   localStorage.clear();
+  delete document.documentElement.dataset.scheme;
+  Object.assign(system, { isDark: false, listeners: new Set() });
+  vi.stubGlobal('matchMedia', () => ({
+    get matches() {
+      return system.isDark;
+    },
+    addEventListener: (_, listener) => system.listeners.add(listener),
+    removeEventListener: (_, listener) => system.listeners.delete(listener),
+  }));
   Element.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal(
     'IntersectionObserver',
@@ -196,4 +212,26 @@ it('is not upset by what somebody else has stored', () => {
   localStorage.setItem('wander-pets-look', 'not even JSON');
   render(<App />);
   expect(theDog()).toBe('Shadow auto');
+});
+
+it('is light or dark as the system is, until somebody switches', async () => {
+  const { dataset } = document.documentElement;
+  render(<App />);
+  expect(button('Switch to dark mode')).toBeTruthy();
+  act(() => setSystem(true));
+  expect(button('Switch to light mode')).toBeTruthy();
+  expect(dataset.scheme).toBeUndefined();
+
+  await userEvent.click(button('Switch to light mode'));
+  expect(dataset.scheme).toBe('light');
+  expect(kept('wander-pets-scheme')).toBe('light');
+  cleanup();
+  render(<App />);
+  expect(button('Switch to dark mode')).toBeTruthy();
+
+  // back to what the system has: from now on it follows again
+  await userEvent.click(button('Switch to dark mode'));
+  expect(dataset.scheme).toBeUndefined();
+  act(() => setSystem(false));
+  expect(button('Switch to dark mode')).toBeTruthy();
 });

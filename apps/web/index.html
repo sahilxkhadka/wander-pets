@@ -15,6 +15,13 @@
       property="og:description"
       content="Five dogs for your web page, your browser and your code editor."
     />
+    <script>
+      // before anything is painted, or a dark page would flash up light first; see hooks/useScheme.js
+      try {
+        const scheme = JSON.parse(localStorage.getItem('wander-pets-scheme'));
+        if (scheme) document.documentElement.dataset.scheme = scheme;
+      } catch {}
+    </script>
     <link rel="icon" href="/src/images/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/src/images/icon-180.png" />
   </head>
