@@ -175,7 +175,7 @@ export class Stage {
   /**
    * All pictures of a clip as rows of numbers: place and turn of every bone; both eyelids, how narrow the eyes are, the
    * gaze to the side and up, jaw, tongue and breath; how far a biscuit has flown (-1: there is none), and how large the
-   * bowl is.
+   * bowl is; and how hard every leg works.
    */
   rowsOf(name) {
     const rows = [];
@@ -191,6 +191,7 @@ export class Stage {
       const C = rig.C;
       row.push(max(C.blink, 0), max(C.blink, C.wink), C.squint, C.ex, C.ey, C.jaw, C.tong);
       row.push(a.breathing, a.toss ? min((a.t - a.toss.t0) / a.toss.T, 1) : -1, a.bowl || 0);
+      row.push(...a.effort);
       rows.push(row);
       about.gone.push(rounded(a.mill ? a.gone + a.x : 0, 1e4));
       if (a.loop && !about.loop && t >= a.loop[0] - a.t + t - 1e-6 && a.t >= a.loop[0] - 1e-6) {
@@ -245,7 +246,7 @@ function toward(row, goal, w, many = row.length) {
 function land(rows, goal, many) {
   for (let k = 1; k <= many; k++) {
     const row = rows[rows.length - many + k - 1];
-    toward(row, goal, smooth(k / (many + 1)), row.length - 2);
+    toward(row, goal, smooth(k / (many + 1)), TURNS + 8); // not the biscuit and the bowl
   }
 }
 

@@ -24,7 +24,7 @@ const MOMENTS = {
   tilt: ['tilt', 0.22, 35],
   shake: ['shake', 0.33, 15],
   walk: ['walk', 0.15, 60],
-  run: ['run', 0.089, 78],
+  run: ['run', 0.172, 78],
 };
 const CELL = { width: 228, height: 186 }; // twice as fine as the largest buttons show it
 const [ACROSS, EDGE] = [4, 4];

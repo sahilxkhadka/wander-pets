@@ -1,6 +1,6 @@
 {
   "name": "wander-pets-chrome",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "A lifelike dog in Chrome's side panel that rests while you focus and gets you up for breaks.",
   "license": "MIT",
@@ -11,14 +11,14 @@
     "package": "npm run build && node tools/zip.js"
   },
   "dependencies": {
-    "@wander-pets/engine": "1.6.0",
-    "@wander-pets/react": "1.6.0",
-    "@wander-pets/ui": "1.6.0",
+    "@wander-pets/engine": "1.6.1",
+    "@wander-pets/react": "1.6.1",
+    "@wander-pets/ui": "1.6.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@wander-pets/assets": "1.6.0",
+    "@wander-pets/assets": "1.6.1",
     "fflate": "^0.8.4"
   }
 }

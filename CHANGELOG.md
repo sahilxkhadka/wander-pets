@@ -2,6 +2,15 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.6.1
+
+- The run looks like that of a real dog, down to the joints:
+  - The legs fold tightly when they come forward, open in front, and give under the weight before they push off. Paws tip onto their toes, and no leg gets quite straight.
+  - The back bends and stretches with every leap, and the shoulder blades slide along the chest.
+  - In a turn the legs swing under the body instead of out to the side.
+  - The muscles of the legs swell when they work, in the films, in the pixel art and on dogs that you have made.
+- Dogs that you have made learn the new run by themselves.
+
 ## 1.6.0
 
 - The tricks look like those of a real dog, on all five dogs, on puppies and on dogs that you have made:

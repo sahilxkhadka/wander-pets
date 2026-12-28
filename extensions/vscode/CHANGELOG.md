@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Nothing new in VS Code. The dogs of the web page and of the Chrome extension run more naturally.
+
 ## 1.6.0
 
 - More natural tricks. The dogs and puppies sit down, lie down and get up step by step, jump off with their hind legs, let their legs go loose when they roll over, and shake themselves from the nose to the tail.

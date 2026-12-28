@@ -4,7 +4,7 @@ import { PICTURES } from './clips.js';
 import { PAPER } from './dogs/names.js';
 import { lookKey } from './dogs/own.js';
 
-const VERSION = 5; // raise it when something here has to be made again
+const VERSION = 6; // raise it when something here has to be made again
 const OLDEST = 3; // whatever is from before that version is thrown away
 // The clips that home-made dogs do differently since a version, and learn once more.
 const NEW_CLIPS = {
@@ -31,6 +31,7 @@ const NEW_CLIPS = {
     'dead',
     'calm',
   ],
+  6: ['run'],
 };
 const MOST_DOGS = 7;
 const MOST_REELS = 12;

@@ -1,6 +1,6 @@
 {
   "name": "@wander-pets/web",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "The page to play with the dogs, make your own and see how to use them.",
   "license": "MIT",
@@ -11,14 +11,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@wander-pets/engine": "1.6.0",
-    "@wander-pets/react": "1.6.0",
-    "@wander-pets/ui": "1.6.0",
+    "@wander-pets/engine": "1.6.1",
+    "@wander-pets/react": "1.6.1",
+    "@wander-pets/ui": "1.6.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@wander-pets/assets": "1.6.0",
+    "@wander-pets/assets": "1.6.1",
     "postcss": "^8.5.35"
   }
 }

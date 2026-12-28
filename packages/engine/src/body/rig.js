@@ -96,7 +96,9 @@ export const FOOT = {
   bp: 0,
   br: 0,
   spl: 0,
-}; // x..met: on the ground; bx..br: carried with the body
+  load: 0,
+  glide: 0,
+}; // x..met: on the ground; bx..br: carried with the body; load and glide: how its shoulder blade goes along
 
 export class Rig {
   constructor(d, info) {
@@ -349,6 +351,13 @@ export class Rig {
   }
   scap(L) {
     this.q[L.par].copy(this.q.chest);
+    const { load } = this.F[L.i];
+    // the chest hangs between the shoulder blades: under a paw that carries much the blade rises
+    if (load) {
+      this.child(L.par, 'chest').add(
+        t1.set(0, load * 1.3 * this.s, 0).applyQuaternion(this.q.chest),
+      );
+    }
     return L.par;
   }
   legsSolve() {
@@ -427,7 +436,11 @@ export class Rig {
           .multiply(
             q2.setFromAxisAngle(
               AZ,
-              clamp((fwd * 0.013) / s + (max(rise, 0) * 0.008) / s, -0.32, 0.5),
+              clamp(
+                (fwd * 0.013 * (1 + f.glide)) / s + (max(rise, 0) * 0.008) / s,
+                -0.32 - 0.13 * f.glide,
+                0.5 + 0.1 * f.glide,
+              ),
             ),
           );
         this.child(up, sc);

@@ -122,6 +122,46 @@ describe.each(DOGS)('$name', (info) => {
     expect(Math.abs(Math.sin((dog.yaw - yaw) / 2))).toBeLessThan(0.01);
   });
 
+  it('runs with legs that fold, and flies for a moment in every stride', () => {
+    const dog = dogOf();
+    const { rig } = dog;
+    const { s } = dog;
+    const ground = rig.legs.map((leg) => leg.pos.y);
+    const highest = [0, 0, 0, 0];
+    let flights = 0;
+    let flew = false;
+    let straightest = 0;
+    let slid = 0;
+    let before = null;
+    play(dog, 'run');
+    for (let i = 0; dog.busy && i < 600; i++) {
+      dog.update(STEP);
+      const up = rig.legs.map((leg, n) => leg.pos.y - ground[n]);
+      up.forEach((y, n) => (highest[n] = Math.max(highest[n], y)));
+      const flies = dog.ft.every((F) => F.air);
+      if (flies && !flew) flights++;
+      flew = flies;
+      if (dog.steps?.much > 0.9) {
+        for (const S of ['R', 'L']) {
+          const [hip, knee, hock] = ['hUp', 'hLow', 'hMeta'].map((bone) => rig.p[bone + S]);
+          const bend = hip.clone().sub(knee).angleTo(hock.clone().sub(knee));
+          straightest = Math.max(straightest, (bend * 180) / Math.PI);
+        }
+      }
+      const now = dog.ft.map((F) => [F.x, F.z, F.air]);
+      now.forEach(([x, z, air], n) => {
+        if (before && !air && !before[n][2]) {
+          slid = Math.max(slid, Math.hypot(x - before[n][0], z - before[n][1]));
+        }
+      });
+      before = now;
+    }
+    expect(flights).toBeGreaterThan(2);
+    expect(Math.min(...highest), 'centimetres that every paw is lifted').toBeGreaterThan(11 * s);
+    expect(straightest, 'degrees in the knee: a straight leg has 180').toBeLessThan(150);
+    expect(slid, 'centimetres that a paw slides on the ground').toBeLessThan(0.1);
+  });
+
   it('keeps its hind paws where they are while it stands up', () => {
     const dog = dogOf();
     const { rig } = dog;

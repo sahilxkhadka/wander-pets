@@ -380,6 +380,48 @@ const through = (points) => (t) => {
   );
 };
 
+/**
+ * What a front and a hind leg do in one stride of a canter: on the ground, and in the air until the paw lands again. go: how
+ * much of its way a paw has behind it; up: how high it is, in centimetres; met and pit: how far the foot above the paw and
+ * the paw itself are tipped, 0 being how they stand. The paw stays behind at first and folds under, then the knee or the
+ * elbow carries the leg forward, and it opens in front and comes down from there. That it reaches far, folds tight and never
+ * gets quite straight is what makes it look like a dog.
+ */
+// prettier-ignore
+const STRIDE = (() => {
+  const DEG = PI / 180;
+  const way = (list, by = 1) => {
+    const points = list.map(([t, v]) => [t, v * by]);
+    return through(points);
+  };
+  return [
+    {
+      ground: {
+        met: way([[0, 14], [0.25, 12], [0.5, 6], [0.75, -8], [1, -32]], DEG),
+        pit: way([[0, 8], [0.12, 0], [0.62, 0], [0.85, -16], [1, -44]], DEG),
+      },
+      air: {
+        go: way([[0, 0], [0.1, 0.03], [0.22, 0.13], [0.35, 0.34], [0.48, 0.55], [0.6, 0.74], [0.74, 0.89], [0.87, 0.97], [1, 1]]),
+        up: way([[0, 0], [0.1, 2.6], [0.2, 5.5], [0.3, 9], [0.4, 12.5], [0.52, 16], [0.63, 17], [0.74, 14.5], [0.85, 8.5], [0.94, 2.6], [1, 0]]),
+        met: way([[0, -32], [0.1, -55], [0.2, -80], [0.3, -92], [0.4, -72], [0.5, -22], [0.6, 22], [0.7, 40], [0.8, 40], [0.9, 28], [1, 14]], DEG),
+        pit: way([[0, -44], [0.1, -70], [0.2, -98], [0.3, -112], [0.4, -96], [0.5, -50], [0.6, -5], [0.7, 18], [0.8, 26], [0.9, 18], [1, 8]], DEG),
+      },
+    },
+    {
+      ground: {
+        met: way([[0, 26], [0.25, 30], [0.5, 22], [0.75, 4], [1, -24]], DEG),
+        pit: way([[0, 8], [0.12, 0], [0.6, 0], [0.82, -14], [1, -46]], DEG),
+      },
+      air: {
+        go: way([[0, 0], [0.1, 0.03], [0.2, 0.09], [0.3, 0.2], [0.42, 0.36], [0.55, 0.54], [0.68, 0.72], [0.8, 0.86], [0.9, 0.95], [1, 1]]),
+        up: way([[0, 0], [0.1, 4], [0.2, 8.5], [0.32, 12.5], [0.44, 14.5], [0.56, 13.8], [0.68, 11], [0.8, 7], [0.92, 2.2], [1, 0]]),
+        met: way([[0, -24], [0.1, -42], [0.2, -48], [0.32, -42], [0.44, -20], [0.56, 4], [0.68, 22], [0.8, 34], [0.9, 32], [1, 26]], DEG),
+        pit: way([[0, -46], [0.1, -68], [0.2, -78], [0.32, -72], [0.44, -48], [0.56, -18], [0.68, 6], [0.8, 20], [0.9, 18], [1, 8]], DEG),
+      },
+    },
+  ];
+})();
+
 /** One leap on the spot, out of a crouch. The hind legs throw the dog up, chest first, with its front paws at its chest.
  * In the air it tips forward, so that it lands on the front paws and then on the hind ones. high: in centimetres; last:
  * whether it stands up afterwards, or stays in the crouch for the next leap. */
@@ -912,39 +954,48 @@ export const TRICKS = {
     yield 0.4;
   },
   *run(d) {
-    // the same ring in a canter: one hind paw, the other one together with a front paw, the inner front paw, and then a
-    // moment in which none of them is on the ground
+    // the same ring in a canter, as street dogs go: both hind paws, both front paws, and then a moment in which none of
+    // them is on the ground
     watch(d);
     yield* to(d, 'stand', 0.9);
-    d.go({ look: 0.3, wag: 0.1, wagF: 2.2, earU: 0, tu: 0.1, py: -5, px: -2, pp: 0.05 }, 0.26);
+    d.go({ look: 0.3, wag: 0.06, wagF: 2.2, earU: 0, tu: 0.1, py: -5, px: -2, pp: 0.05 }, 0.26);
     yield 0.26;
     const s = d.s;
     const way = ring(d, {
       R: 96,
-      fast: 235 * (0.5 + 0.5 * s),
+      fast: 245 * (0.5 + 0.5 * s),
       start: 330,
       stop: 230,
       tight: 60,
       ahead: 60,
     });
     d.go({ py: 0, px: 0, pp: 0, pant: 0.9 }, 0.4);
-    const inner = way.side > 0 ? 1 : 0; // the front paw that lands last: left or right
-    const lands = inner ? [0.24, 0.44, 0, 0.24] : [0.44, 0.24, 0.24, 0];
-    d.steps = { often: 2, planted: 0.5, lands, first: inner ? 0 : 1 };
-    const still = { pp: 0, py: 0, sp: 0, cp: 0, nk: 0, hp: 0 };
+    const left = way.side > 0; // the inner front paw lands last, and the inner hind paw first
+    const lands = left ? [0.35, 0.52, 0.14, 0] : [0.52, 0.35, 0, 0.14];
+    d.steps = { often: 2, planted: 0.5, lands, first: left ? 0 : 1, leg: STRIDE, much: 0 };
+    const still = {
+      ...{ pp: 0, py: 0, sp: 0, cp: 0, nk: 0, hp: 0 },
+      ...feet(F2, { hx: 0 }),
+      ...feet(H2, { hx: 0 }),
+    };
     const was = { ...still };
     way.tick = (speed) => {
       const f = min(speed / way.fast, 1);
-      d.steps.often = 1.75 + 0.55 * f;
-      d.steps.planted = 0.62 - 0.27 * f;
-      const a = d.phase * 2 * PI;
+      const much = f * f * (3 - 2 * f);
+      d.steps.often = 1.8 + 0.45 * f;
+      d.steps.planted = 0.6 - 0.3 * f;
+      d.steps.much = much;
+      /** A wave with its top at this moment of a round. */
+      const top = (at) => cos((d.phase - at) * 2 * PI);
       const now = {
-        pp: 0.11 * f * cos(a - 0.4), // the chest rises when the first hind paw lands
-        py: f * (3.6 * cos(a + 0.7) - 0.8),
-        sp: -0.15 * f * cos(a + 0.9), // the back is round while the hind paws swing forward
-        cp: -0.09 * f * cos(a + 0.7),
-        nk: f * (-0.07 * cos(a - 0.6) - 0.12),
-        hp: f * 0.05 * cos(a - 1),
+        py: much * (3.6 * top(0.8) + 1), // the hips are highest while it flies, and sink onto the hind legs
+        pp: much * (0.075 * top(0.14) - 0.035), // the chest goes up over the hind legs, and down over the front ones
+        sp: much * (0.14 * top(0.32) - 0.02), // the back is round while the hind legs come forward, and long when they have pushed
+        cp: much * (0.09 * top(0.25) - 0.02),
+        nk: much * (0.09 * top(0.05) - 0.14),
+        hp: much * 0.05 * top(0.1),
+        ...feet(F2, { hx: -4 * much }),
+        ...feet(H2, { hx: 3 * much }),
       };
       // on top of what these controls do anyway
       for (const k in now) {

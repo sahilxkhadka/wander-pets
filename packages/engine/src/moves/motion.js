@@ -113,6 +113,7 @@ export class Actor {
     this.last = 0;
     this.patience = 18;
     this.brisk = 1; // how much shorter and quicker its steps are than usual
+    this.effort = new Float32Array(8); // how hard each leg works: first when it pushes, then when it is thrown forward
     this.glued = 0; // until this moment the hind paws stay on the ground
     this.over = 0; // so far below what it looks at does the nose point
     this.pace = { planted: 0.68, often: 1.75, least: 0.9 }; // small steps on the spot: how much of one a paw is on the ground, and steps a second; least: the slowest walk
@@ -235,7 +236,8 @@ export class Actor {
   }
   // ---- feet: planted until the body asks them to move, then they swing to where they will be needed
   // this.steps: how many rounds of all four a second (often), how much of a round a paw is on the ground (planted), when in
-  // a round each of them lands (lands: in the order of FEET, from 0 to 1), and which one goes first
+  // a round each of them lands (lands: in the order of FEET, from 0 to 1), and which one goes first. A leap has more:
+  // leg: what a front and a hind leg do on the ground and in the air, see STRIDE in tricks.js, and much: how much of it
   step(dt) {
     const g = this.v.gait;
     const s = this.s;
@@ -284,8 +286,10 @@ export class Actor {
       this.phase = (duty - off[k] + 1) % 1;
     } // the foot furthest from home goes first
     this.phase = (this.phase + dt * freq * (moving ? 1 : 1 + clamp((far / s - 5) / 9) * 0.5)) % 1;
+    const much = own?.leg ? own.much : 0;
     this.ft.forEach((F, i) => {
       const L = this.rig.legs[i];
+      F.leg = null;
       if (this.t < this.glued && !L.front) {
         [F.x, F.z, F.yaw] = this.home(i);
         return;
@@ -320,7 +324,8 @@ export class Actor {
           (T[1] += (want[1] - T[1]) * near),
           (T[2] += wrap(want[2] - T[2]) * near),
           T);
-        const e = r * r * (3 - 2 * r);
+        const leg = much && own.leg[L.front ? 0 : 1].air;
+        const e = lerp(r * r * (3 - 2 * r), leg ? leg.go(r) : 0, much);
         F.dist = hypot(hx - F.from[0], hz - F.from[1]);
         F.x = lerp(F.from[0], hx, e);
         F.z = lerp(F.from[1], hz, e);
@@ -336,6 +341,11 @@ export class Actor {
             (L.front ? 0.75 : 0.4) * sin(r * PI) * (1 - r) * 1.6 +
             0.1 * sin(r * PI) * r);
         F.swing = 1;
+        if (leg) {
+          F.y = lerp(F.y, leg.up(r) * s, much);
+          F.leg = { met: leg.met(r), pit: leg.pit(r), much, push: 0, throw: sin(PI * r) ** 2 };
+          F.leg.under = 0.85 * ss(0, 0.3, r) * (1 - ss(0.6, 1, r));
+        }
       } else {
         if (F.air) {
           F.air = false;
@@ -346,6 +356,11 @@ export class Actor {
         const lift = moving ? ss(0.74, 1, q) * clamp(speed / 40) : 0;
         F.roll = -lift * (L.front ? 0.45 : 0.5);
         F.y = lift * 1.2 * s;
+        if (much) {
+          const leg = own.leg[L.front ? 0 : 1].ground;
+          F.y *= 1 - much;
+          F.leg = { met: leg.met(q), pit: leg.pit(q), much, push: sin(PI * q), throw: 0, under: 0 };
+        }
       }
     });
   }
@@ -409,12 +424,26 @@ export class Actor {
       const dx = lx - (ax * c - az * n);
       f.x = lx;
       f.z = lz;
+      // in a bend the paws are left behind on the outer side; a leg in the air swings under its hip or shoulder again
+      if (F.leg) f.z = lerp(lz, ax * n + az * c, F.leg.under * F.leg.much);
       f.y = F.y + v[K + 'up'] * s + v.jy * s;
       f.yaw = wrap(F.yaw - this.yaw);
       const met = v[K + 'met'];
       f.met = met + F.roll * 0.8 + (this.stepping ? (dx * (L.front ? 0.019 : 0.01)) / s : 0);
       f.met -= met * ss(1, 11, -dx / s); // the hock only goes down once the foot has come forward
       f.pit = v[K + 'pit'] + (F.swing ? F.roll * 0.5 : 0);
+      if (F.leg) {
+        f.met = lerp(f.met, F.leg.met, F.leg.much);
+        f.pit = lerp(f.pit, F.leg.pit, F.leg.much);
+      }
+      // muscles need a moment to swell and to go slack
+      const soon = 1 - exp(-dt * 30);
+      ['push', 'throw'].forEach((what, k) => {
+        const to = F.leg ? F.leg[what] * F.leg.much : 0;
+        this.effort[i * 2 + k] += (to - this.effort[i * 2 + k]) * soon;
+      });
+      f.load = this.effort[i * 2];
+      f.glide = F.leg?.much ?? 0;
       for (const k of ['free', 'bx', 'by', 'bz', 'bm', 'bp', 'br', 'spl']) f[k] = v[K + k];
     });
     this.overlay(dt);

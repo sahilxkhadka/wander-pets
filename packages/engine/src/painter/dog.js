@@ -28,6 +28,7 @@ const OPEN = 0.41; // the model holds its mouth open: so far does the jaw turn t
 const BALL = ball();
 const BONE = Object.fromEntries(BONES.map((bone, i) => [bone, i]));
 const NUMBERS = 7; // of a bone in a picture: where it is, and its turn as a quaternion
+const EFFORT = BONES.length * NUMBERS + 10; // from here on a row says how hard the legs work
 const HID = new WeakMap(); // what was hidden in the last dog of a model
 
 export class Dog {
@@ -252,6 +253,49 @@ export class Dog {
         40,
       );
     }
+    // The muscles that one sees at work when it runs: those that push, and those that throw a leg forward. Every one lies on
+    // one bone, on its front (1) or on its back (-1), and is thickest somewhere along it: 0 is its upper end, 1 the lower.
+    const muscle = (bone, next, face, top, wide) => {
+      const [a, z] = [b.J[bone], b.J[next]];
+      const line = sub(z, a);
+      const reach = dot(line, line);
+      return (s) => {
+        const w = bones[`${bone}${s}`];
+        return w.map((v, i) => {
+          if (v < 0.02) return 0;
+          const p = [b.V[i * 3], b.V[i * 3 + 1], abs(b.V[i * 3 + 2])];
+          const t = dot(sub(p, a), line) / reach;
+          const on = face ? ss(-0.25, 0.6, b.N[i * 3] * face) : 1;
+          const outside = 0.35 + 0.65 * ss(-0.3, 0.3, b.N[i * 3 + 2] * (s === 'R' ? 1 : -1));
+          return ss(0.05, 0.6, v) * exp(-(((t - top) / wide) ** 2)) * on * outside;
+        });
+      };
+    };
+    const [triceps, blade] = [
+      muscle('fUp', 'fLow', -1, 0.35, 0.5),
+      muscle('fSc', 'fUp', 0, 0.55, 0.5),
+    ];
+    const [seat, thigh] = [
+      muscle('hUp', 'hLow', -1, 0.3, 0.5),
+      muscle('hUp', 'hLow', 1, 0.45, 0.45),
+    ];
+    const [calf, forearm] = [
+      muscle('hLow', 'hMeta', -1, 0.22, 0.3),
+      muscle('fLow', 'fMeta', 0, 0.18, 0.25),
+    ];
+    const sum = (...parts) =>
+      soften(
+        model,
+        parts[0][0].map((_, i) => parts.reduce((all, [much, k]) => all + much[i] * k, 0)),
+        8,
+      );
+    this.muscles = ['R', 'L'].flatMap((s) => [
+      sum([triceps(s), 2.4], [forearm(s), 0.8]),
+      sum([blade(s), 1.5]),
+    ]);
+    this.muscles.push(
+      ...['R', 'L'].flatMap((s) => [sum([seat(s), 2.4], [calf(s), 1.5]), sum([thigh(s), 1.8])]),
+    );
     // and what moves when it breathes
     this.side = soften(
       model,
@@ -282,7 +326,7 @@ export class Dog {
 
   /**
    * The skin, the lie of the hair, both eyes, the jaw and the collar in one picture, and the turn of the head.
-   * bones: the numbers of all bones; breath: how far its sides are out, in centimetres.
+   * bones: the numbers of all bones, or a whole row of numbers with how hard its legs work, see moves/act.js; breath: how far its sides are out, in centimetres.
    */
   pose(bones, breath = 0) {
     const { body: b, model, rest, hold } = this;
@@ -316,6 +360,8 @@ export class Dog {
       const k = ss(0.35, 1.5, acos(clip((trace - 1) / 2, -1, 1))) * 1.8 * b.S.size;
       if (k > 0.01) out(this.bulge[s], k);
     }
+    const effort = bones.subarray(EFFORT, EFFORT + 8);
+    effort.forEach((k, i) => k > 0.01 && out(this.muscles[i], k * b.S.size));
     if (breath) out(this.side, breath);
     let ring = null;
     if (this.ring) {
