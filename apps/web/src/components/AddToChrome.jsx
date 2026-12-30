@@ -15,7 +15,11 @@ export function AddToChrome({ docs }) {
         <span>Free, 47 MB, for a computer</span>
       </div>
       <ol>
-        <li>Unpack the file, and put the folder where it can stay. Chrome reads it from there.</li>
+        <li>
+          Unpack the zip: double-click it on a Mac, on Windows right-click it and choose “Extract
+          All”. You get a folder.
+        </li>
+        <li>Move the folder to a place where it can stay. Chrome goes on reading it from there.</li>
         <li>
           Open <code>{PAGE}</code> in a new tab.
           <CopyButton text={PAGE} className={css.copy}>
@@ -23,7 +27,7 @@ export function AddToChrome({ docs }) {
           </CopyButton>
         </li>
         <li>Turn on “Developer mode” at the top right.</li>
-        <li>Click “Load unpacked” and choose the folder.</li>
+        <li>Click “Load unpacked” and choose the folder. The zip itself stays grey there.</li>
         <li>Click the puzzle piece beside the address bar, then Wander Pets.</li>
       </ol>
       <p>
