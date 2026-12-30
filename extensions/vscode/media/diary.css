@@ -1,0 +1,223 @@
+/* The diary. Colours were checked for people who see red and green alike. */
+body {
+  --me: #2b70c0;
+  --ai: #d0692c;
+  --line: color-mix(in srgb, var(--vscode-foreground) 14%, transparent);
+  --soft: var(--vscode-descriptionForeground);
+  margin: 0;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font: var(--vscode-font-size) / 1.5 var(--vscode-font-family);
+}
+body.vscode-dark,
+body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+  --me: #4a90dc;
+  --ai: #d9773f;
+}
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 32px 8px 48px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+header img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.8em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+h2 small {
+  margin-left: 6px;
+}
+p {
+  margin: 4px 0 0;
+}
+header p,
+section > p,
+small,
+footer,
+summary {
+  color: var(--soft);
+  font-weight: 400;
+}
+section {
+  margin-top: 36px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 20px 16px;
+  margin-top: 28px;
+  padding: 18px 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+}
+.tiles div {
+  display: grid;
+  align-content: start;
+}
+.tiles span {
+  color: var(--soft);
+}
+.tiles b {
+  font-size: 1.7em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+svg text {
+  fill: var(--soft);
+  font-size: 11px;
+}
+.weeks line {
+  stroke: var(--line);
+}
+.weeks .day {
+  text-anchor: middle;
+}
+.weeks .axis {
+  text-anchor: end;
+}
+.hit {
+  fill: transparent;
+}
+g:hover .hit {
+  fill: var(--line);
+}
+path.me {
+  fill: var(--me);
+}
+path.ai {
+  fill: var(--ai);
+}
+.key {
+  margin-bottom: 10px;
+}
+.key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 6px 0 12px;
+  border-radius: 3px;
+  background: var(--me);
+}
+.key i:first-child {
+  margin-left: 0;
+}
+.key .ai {
+  background: var(--ai);
+}
+.scroll {
+  overflow-x: auto;
+}
+.weeks {
+  min-width: 560px;
+}
+.year {
+  max-width: 560px;
+}
+.year text {
+  font-size: 8.5px;
+}
+.year rect {
+  fill: var(--me);
+}
+.year .l0 {
+  fill: var(--line);
+}
+.year .l1 {
+  fill-opacity: 0.35;
+}
+.year .l2 {
+  fill-opacity: 0.55;
+}
+.year .l3 {
+  fill-opacity: 0.78;
+}
+summary {
+  margin-top: 10px;
+  cursor: pointer;
+}
+table {
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 3px 18px 3px 0;
+  text-align: right;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+th:first-child {
+  text-align: left;
+}
+ul {
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.badges {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.badges li {
+  display: grid;
+  align-content: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--soft);
+}
+.badges .on {
+  border-color: var(--me);
+  color: inherit;
+}
+.badges b {
+  font-weight: 600;
+}
+.album {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+.album li {
+  overflow: hidden;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--soft);
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.album .on {
+  color: inherit;
+}
+footer {
+  margin-top: 36px;
+  font-size: 0.92em;
+}
+@media (max-width: 480px) {
+  main {
+    padding-inline: 0;
+  }
+}

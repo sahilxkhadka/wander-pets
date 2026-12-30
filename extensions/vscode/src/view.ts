@@ -25,7 +25,7 @@ export async function anotherDog(kennel: Kennel): Promise<void> {
 }
 
 export interface News {
-  is: 'quiet' | 'running' | 'broken' | 'fixed' | 'tracking' | 'found';
+  is: 'quiet' | 'running' | 'broken' | 'fixed' | 'tracking' | 'found' | 'prize';
   title?: string;
   text?: string;
   more?: string;
@@ -53,6 +53,7 @@ export class View {
     act: (c: Command) => void,
     go: (agent: string) => void,
     looked: () => void,
+    met: (scene: string) => void,
     closed: () => void,
   ) {
     const w = v.webview;
@@ -67,7 +68,7 @@ export class View {
       w.asWebviewUri(vscode.Uri.joinPath(root, ...f)).toString(),
     );
     const off = [
-      w.onDidReceiveMessage((m: { ready?: boolean; do?: Command; go?: string }) => {
+      w.onDidReceiveMessage((m: { ready?: boolean; do?: Command; go?: string; met?: string }) => {
         if (m.ready) {
           this.who();
           this.post({ there: vscode.window.state.focused });
@@ -77,6 +78,8 @@ export class View {
           act(m.do);
         } else if (m.go) {
           go(m.go);
+        } else if (m.met) {
+          met(m.met);
         }
       }),
       v.onDidChangeVisibility(looked),

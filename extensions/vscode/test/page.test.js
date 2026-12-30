@@ -6,7 +6,7 @@ import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { FX } from '../page/effects.js';
 import { ART } from '../page/props.js';
-import { SCENES, sceneAt, sceneOf } from '../page/scenes.js';
+import { ALBUM, anyWord, CLAUDE, SCENES, sceneOf } from '../page/scenes.js';
 import { packClip } from '../tools/dogs.mjs';
 
 const PICTURES = join(import.meta.dirname, '../pictures');
@@ -39,7 +39,24 @@ describe('the scenes', () => {
       expect(sceneOf(words)).toBe(sceneOf(words));
     }
     expect(sceneOf('Fixing the total of the cart')).toBe('forge');
-    expect(sceneAt(3)).not.toBe(sceneAt(4));
+  });
+
+  it("know every one of Claude's own words", () => {
+    expect(CLAUDE).toHaveLength(187);
+    const known = new Set(Object.values(SCENES).flatMap((scene) => scene.verbs?.split(' ') ?? []));
+    const plain = (word) => word.replace(/[^\p{L}]/gu, '').toLowerCase();
+    expect(CLAUDE.filter((word) => !known.has(plain(word)))).toEqual([]);
+  });
+
+  it('come one after the other when nobody says a word, each once before one comes again', () => {
+    const played = ALBUM.map(() => sceneOf(anyWord()));
+    expect(new Set(played).size).toBe(ALBUM.length);
+    let last = played.at(-1);
+    for (let i = 0; i < 300; i++) {
+      const next = sceneOf(anyWord(last));
+      expect(next).not.toBe(last);
+      last = next;
+    }
   });
 });
 

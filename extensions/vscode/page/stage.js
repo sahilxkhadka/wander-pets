@@ -50,7 +50,7 @@ export class Stage {
   T = looks.theme();
 
   // how much may move
-  motion = 'calm';
+  motion = 'lively';
   there = true; // the window is in front
   saving = false; // the computer runs on its battery
   less = matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,7 +95,11 @@ export class Stage {
   }
   /** The things around a dog go on slowly while it holds still. */
   get slow() {
-    return !this.quiet && !this.saving;
+    return !this.quiet && (!this.saving || this.lively);
+  }
+  /** The dog goes on for as long as an agent does, and has a life of its own in between. */
+  get lively() {
+    return this.motion === 'lively';
   }
   /** May a dog perform now? It costs fuel, and there is only a little more every second. What the person should notice
    * is free. */
@@ -104,7 +108,7 @@ export class Stage {
     const t = performance.now();
     this.fuel = min(this.fuel + (t - this.filled) / 4000, 8);
     this.filled = t;
-    if (scene.call || this.motion === 'lively') return true;
+    if (scene.call || this.lively) return true;
     if (this.fuel < 4) return false;
     this.fuel -= 4;
     return true;
@@ -116,7 +120,7 @@ export class Stage {
     if (there) {
       for (const d of this.dogs) {
         d.next = min(d.next, performance.now());
-        d.wake();
+        d.stir();
       }
     }
   }
@@ -377,10 +381,15 @@ export class Stage {
     this.marks(d, front, x, !!hat);
   }
   /** The ball: it flies and jumps on, or the dog has it in its mouth, or it lies there. */
-  ball({ held, lies, x, side, high, at }, mouth, b) {
+  ball({ held, lies, x, side, high, at, thing }, mouth, b) {
     const { W, H } = this;
     const t = (performance.now() - at) / 1000;
-    if (held) {
+    if (thing) {
+      const flies = W / 2 + x + side * 95 * t;
+      const y = H - 9 - (held || lies ? 0 : bounce(high, t));
+      if (!held) b.big(thing, 0, (lies ? W / 2 + x : flies) - 12, y - 5);
+      else if (mouth) b.big(thing, 0, mouth.x - 12, mouth.y - 6);
+    } else if (held) {
       if (mouth) b.art('ball', 0, mouth.x - 3, mouth.y - 3);
     } else if (lies) {
       b.art('ball', 0, W / 2 + x - 3, H - 9);

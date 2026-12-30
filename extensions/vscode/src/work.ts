@@ -5,12 +5,14 @@ import * as path from 'path';
 import { Run, isCheck } from './ear';
 import * as git from './git';
 import type { Pal } from './agent';
+import { BADGES } from './badges';
+import { bookPage } from './book';
 import type { Command, Dog } from './main';
 import { Find, sniff } from './nose';
 import { Trail, track } from './track';
 import { Kennel } from './kennel';
 import { Maker } from './maker';
-import { anotherDog, anotherLook, View } from './view';
+import { anotherDog, anotherLook, DOGS, type News, View } from './view';
 
 /** A moment when something worked. */
 interface Mark {
@@ -145,7 +147,92 @@ export class Work {
     this.view?.post({ there: on });
   }
 
+  // ---- the diary
+  /** The numbers of today, for the view and for the page of the diary if it is open. */
+  day(): void {
+    this.view?.post({ day: this.dog.diary.summary ?? null });
+    if (this.book?.visible) this.write();
+  }
+  private stirred = 0;
+  /** Somebody is at work here, so the dog stays awake. Once a minute is often enough. */
+  stir(): void {
+    if (!this.view || Date.now() - this.stirred < 60_000) return;
+    this.stirred = Date.now();
+    this.view.post({ stir: true });
+  }
+  /** New badges. The dog celebrates, unless there is something more important. */
+  won(ids: string[]): void {
+    if (this.trouble || this.tracking || this.calm || this.dog.sign?.call) return;
+    const [first, ...more] = BADGES.filter(({ id }) => ids.includes(id));
+    if (!first) return;
+    const title = `${first.name}${more.length ? ` and ${some(more.length, 'more badge')}` : ''}`;
+    if (!this.dog.sign && this.dog.bar.command !== 'wanderPets.back') {
+      this.dog.bar.text = `$(wander-pets) ${title}`;
+    }
+    this.cheer({ is: 'prize', title, text: `${first.how}. A bone for the dog.` });
+  }
+  /** Good news stay for a moment. */
+  private cheer(news: News): void {
+    this.view?.tell(news);
+    clearTimeout(this.calm);
+    this.calm = setTimeout(() => {
+      this.calm = undefined;
+      if (this.trouble) return;
+      if (this.dog.bar.command !== 'wanderPets.back') this.dog.quiet();
+      this.view?.tell({ is: 'quiet' });
+    }, 8000);
+  }
+  private book?: vscode.WebviewPanel;
+  private showBook(): void {
+    if (this.book) {
+      this.book.reveal();
+      return;
+    }
+    const root = this.dog.ctx.extensionUri;
+    const book = window.createWebviewPanel('wanderPets.diary', 'Diary', vscode.ViewColumn.Active, {
+      localResourceRoots: ['dist', 'media'].map((f) => vscode.Uri.joinPath(root, f)),
+    });
+    book.iconPath = vscode.Uri.joinPath(root, 'images', 'icon.png');
+    this.book = book;
+    book.onDidDispose(() => {
+      this.book = undefined;
+    });
+    book.onDidChangeViewState(() => {
+      if (book.visible) this.write();
+    });
+    this.write();
+  }
+  private written = '';
+  private write(): void {
+    const { webview } = this.book!;
+    const at = (...f: string[]) =>
+      webview.asWebviewUri(vscode.Uri.joinPath(this.dog.ctx.extensionUri, ...f)).toString();
+    const c = workspace.getConfiguration('wanderPets');
+    const own = this.kennel.resident;
+    const id = c.get('dog', 'bodhi') as keyof typeof DOGS;
+    const five = id in DOGS ? id : 'bodhi';
+    const html = bookPage(this.dog.diary.pages, {
+      source: webview.cspSource,
+      css: at('media', 'diary.css'),
+      face: own ? own.face : at('dist', 'assets', 'img', `${five}-face.webp`),
+      name: own?.name ?? (c.get<string>('name')?.trim() || DOGS[five]),
+    });
+    if (html !== this.written || !webview.html) webview.html = this.written = html;
+  }
+  private bone(): void {
+    if (!this.dog.diary.eat()) {
+      window.setStatusBarMessage(
+        'Wander Pets: no bones left. There is one for every new day, every badge, and everything that works again.',
+        6000,
+      );
+      return;
+    }
+    if (this.view) this.view.post({ bone: true });
+    else void commands.executeCommand('wanderPets.view.focus');
+  }
+
   async worked(run: Run): Promise<void> {
+    this.dog.diary.add({ passed: 1 });
     const old = this.trouble;
     const fixed = !!old && (covers(run.command, old.command) || this.covered(old, run.command));
     if (fixed) this.fixed(run.command);
@@ -331,6 +418,7 @@ export class Work {
     this.point();
     this.dog.quiet();
     this.dog.bar.text = `$(wander-pets) ${short(command, 30)} works again`;
+    this.dog.diary.add({ fixed: 1 });
     this.view?.tell({ is: 'fixed', title: `${short(command)} works again` });
     clearTimeout(this.calm);
     this.calm = setTimeout(() => {
@@ -476,6 +564,10 @@ export class Work {
         await anotherLook();
       } else if (c === 'makeDog') {
         this.maker.show();
+      } else if (c === 'diary') {
+        this.showBook();
+      } else if (c === 'bone') {
+        this.bone();
       } else if (c === 'toAgent') {
         await this.dog.agents.go();
       } else if (c === 'neverMind') {
@@ -980,6 +1072,7 @@ export class Work {
         description: 'when you have seen that it works',
         c: 'remember',
       },
+      { label: '$(graph) Show the diary', description: this.dog.today, c: 'diary' },
       { label: '$(wander-pets) Show the dog', show: true },
       { label: '$(paintcan) Make your own dog', c: 'makeDog' },
     );
@@ -999,7 +1092,11 @@ export class Work {
       this.dog.ctx.extensionUri,
       (c) => this.act(c),
       (id) => this.dog.agents.go(id),
-      () => this.dog.looked(v.visible),
+      () => {
+        this.dog.looked(v.visible);
+        this.day();
+      },
+      (scene) => this.dog.diary.meet(scene),
       () => {
         this.view = undefined;
         this.dog.looked(false);

@@ -1,7 +1,7 @@
 // The page in the side bar: the dogs, what they have to say, and what can be clicked. After a moment without news the
 // dog lies down and sleeps, and then nothing runs any more: a sleeping dog costs nothing.
 import { Pack } from './pack.js';
-import { SCENES } from './scenes.js';
+import { ALBUM, SCENES } from './scenes.js';
 import { Stage } from './stage.js';
 
 const vscode = acquireVsCodeApi();
@@ -18,7 +18,13 @@ const stage = new Stage(scene, $('#dog'), $('#news'), {
     scene.hidden = true; // without the dog there are only words
   },
 });
-const pack = new Pack(stage, document.body.dataset.dogs, vscode.getState());
+const met = new Set();
+const pack = new Pack(stage, document.body.dataset.dogs, vscode.getState(), (scene) => {
+  lines(); // it may be another word
+  if (met.has(scene) || !ALBUM.includes(scene)) return;
+  met.add(scene);
+  vscode.postMessage({ met: scene });
+});
 const fail = (e) => stage.fail(e);
 let name = '';
 let news = { is: 'quiet' };
@@ -42,17 +48,18 @@ const long = (s) => {
   return minutes < 60 ? `${minutes} min` : `${floor(minutes / 60)} h ${minutes % 60} min`;
 };
 /** What an agent does right now, as far as it is known. */
-function doing({ what, job, word }) {
+function doing({ id, what, job, word }) {
   if (what) return what;
   if (job === 'talk') return 'writes its answer';
-  return word ? '' : 'is thinking';
+  return (pack.wordOf(id) ?? word) ? '' : 'is thinking';
 }
 /** An agent in words, in two parts: "Swirling… reads cart.js", "Claude needs you: may it run npm test?", "Claude is
  * done npm test passes, 3 files changed, 4 min". many: there are several, so each begins with its name. */
 function words(p, many) {
   const isOver = p.took !== undefined;
   const state = STATE[p.job];
-  const word = !state && p.word ? `${p.word}…` : '';
+  const says = pack.wordOf(p.id) ?? p.word;
+  const word = !state && says ? `${says}…` : '';
   const rest = join(
     [
       state ? p.what : doing(p),
@@ -92,6 +99,19 @@ function lines() {
   );
   document.body.classList.toggle('pack', pals.length > 0);
 }
+/** The line of the diary: the streak, and what was written today. */
+function diary({ streak, today: { me, ai }, bones }) {
+  const number = (n) => n.toLocaleString('en');
+  $('#diary').textContent = join(
+    [streak && `${streak}-day streak`, me + ai && `${number(me + ai)} lines today`],
+    ', ',
+  );
+  $('#diary').title =
+    `${number(me)} lines by hand and ${number(ai)} by Claude today. Click to open the diary.`;
+  const bone = $('#bone');
+  bone.textContent = `Give a bone (${bones})`;
+  bone.hidden = !bones;
+}
 const label = () => {
   const p = pals[0];
   scene.setAttribute(
@@ -101,6 +121,12 @@ const label = () => {
 };
 addEventListener('message', ({ data: m }) => {
   if ('there' in m) stage.front(m.there);
+  if (m.stir) pack.stir();
+  if (m.bone) feed();
+  if ('day' in m) {
+    if (m.day) diary(m.day);
+    document.body.classList.toggle('day', !!m.day && $('#diary').textContent !== '');
+  }
   if (m.dog) {
     name = m.name;
     if (m.motion) stage.motion = m.motion;
@@ -169,6 +195,11 @@ const toss = (d, u, v) => {
   if (!d?.clips.trot || d.leaving || stage.quiet || d.scene === SCENES.tracking) return;
   if (!d.ball || d.ball.lies) d.fetch(u, v);
 };
+/** The bone comes flying from the side the dog looks at. */
+const feed = () => {
+  const d = pack.here;
+  if (d) d.fetch(stage.W / 2 + d.x + d.face * 20, stage.H / 3, 'bone');
+};
 // A click on a dog pets it, and one beside it throws a ball.
 scene.addEventListener('click', (e) => {
   const r = scene.getBoundingClientRect();
@@ -202,10 +233,12 @@ scene.addEventListener('keydown', (e) => {
     toss(pack.here, stage.W / 2 + pack.here.x + side * 40, stage.H / 2);
   }
 });
-$('#acts').addEventListener('click', (e) => {
+const ask = (e) => {
   const c = e.target.dataset?.c;
   if (c) vscode.postMessage({ do: c });
-});
+};
+$('#acts').addEventListener('click', ask);
+$('#day').addEventListener('click', ask);
 // The place that broke is a link to it.
 const there = () => {
   if (news.fetch) vscode.postMessage({ do: 'fetch' });

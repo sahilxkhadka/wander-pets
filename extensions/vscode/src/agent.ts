@@ -71,7 +71,8 @@ export class Agents {
   }
   /** The logs are only read if somebody wants to know what is in them. */
   get curious(): boolean {
-    return this.looking || vscode.workspace.getConfiguration('wanderPets').get('remember', true);
+    const c = vscode.workspace.getConfiguration('wanderPets');
+    return this.looking || c.get('remember', true) || c.get('diary', true);
   }
 
   // ---- who is there

@@ -29,11 +29,13 @@ const agent = (more) => ({
   ...more,
 });
 
+const diary = { streak: 6, best: 6, today: { me: 38, ai: 1412 }, bones: 3 };
+
 test.use({ viewport: { width: 300, height: 330 } });
 
 test.describe('the dog', () => {
   test('trots in, stops in the middle, sits, sleeps, and then nothing runs', async ({ bar }) => {
-    await bar.open();
+    await bar.open({ motion: 'calm' });
     await bar.run(0.8);
     expect((await bar.look()).left, 'it comes from the left').toBeLessThan(0.2);
     await bar.until('sit');
@@ -46,8 +48,40 @@ test.describe('the dog', () => {
     expect(right).toBeLessThan(1);
   });
 
+  test('has a life of its own while somebody is there, and sleeps when nobody is', async ({
+    bar,
+  }) => {
+    await bar.open({ kept: asleep });
+    await bar.until('sit');
+    await bar.drawnIn(200);
+    expect(new Set(short(bar)).size, 'different clips').toBeGreaterThan(6);
+    await bar.until('sleep', 'bodhi', 120);
+    await bar.run(24);
+    expect(await bar.drawnIn(600), 'pictures in ten minutes').toBe(0);
+    await bar.tell({ stir: true });
+    await bar.until('sit');
+  });
+
+  test('gets a bone, and what is in the diary is said in one line', async ({ bar, page }) => {
+    await bar.open({ kept: sitting, motion: 'calm' });
+    await expect(page.locator('#day')).toBeHidden();
+    await bar.tell({ day: diary });
+    await expect(page.locator('#diary')).toHaveText('6-day streak, 1,450 lines today');
+    await page.getByRole('button', { name: 'Give a bone (3)' }).click();
+    expect(await bar.told()).toEqual({ do: 'bone' });
+    await bar.tell({ bone: true, day: { ...diary, bones: 0 } });
+    await expect(page.locator('#bone')).toBeHidden();
+    await bar.run(1);
+    await bar.until('sit');
+    for (const clip of ['trot', 'bow', 'wag']) expect(short(bar)).toContain(clip);
+    await page.locator('#diary').click();
+    expect(await bar.told()).toEqual({ do: 'diary' });
+    await bar.tell({ day: null });
+    await expect(page.locator('#day')).toBeHidden();
+  });
+
   test('is petted by a click, Enter and the space bar', async ({ bar, page }) => {
-    await bar.open({ kept: sitting });
+    await bar.open({ kept: sitting, motion: 'calm' });
     for (const pet of [
       () => page.mouse.click(150, 130),
       () => page.locator('#scene').press('Enter'),
@@ -153,7 +187,7 @@ test.describe('the dog', () => {
 test.describe('when something breaks', () => {
   test('the dog wakes up, and the page says what it can do', async ({ bar, page }) => {
     await page.setViewportSize({ width: 398, height: 400 });
-    await bar.open({ kept: asleep });
+    await bar.open({ kept: asleep, motion: 'calm' });
     await bar.tell(broken);
     await bar.until('sit');
     await bar.run(3);
@@ -205,17 +239,37 @@ test.describe('when something breaks', () => {
 
   test('the words stay when the pictures are missing', async ({ bar, page }) => {
     await bar.open({ kept: asleep });
-    await page.route('**/sleep-down.bin', (route) => route.fulfill({ status: 404, body: '' }));
+    await page.route('**/tilt.bin', (route) => route.fulfill({ status: 404, body: '' }));
     await bar.tell(broken);
-    await bar.run(1);
+    await bar.run(6);
     await expect(page.locator('#scene')).toBeHidden();
     await expect(page.locator('#news b')).toHaveText('cart.test.js:10');
   });
 });
 
 test.describe('while coding agents work', () => {
-  test('the dog performs, then holds still, and performs less and less', async ({ bar, page }) => {
-    await bar.open({ kept: asleep });
+  test('the dog goes on for as long as they do, with one word after the other', async ({
+    bar,
+    page,
+  }) => {
+    await bar.open({ kept: sitting });
+    await bar.tell({ pack: [agent({ word: undefined })] }); // as in the panel of Claude Code
+    const words = new Set();
+    for (let i = 0; i < 60; i++) {
+      expect(await bar.drawnIn(10), `pictures in 10 seconds, after ${i * 10}`).toBeGreaterThan(2);
+      words.add(await page.locator('#pack b').textContent());
+    }
+    expect(words.size, 'words in ten minutes').toBeGreaterThan(12);
+    await bar.tell({ pack: [agent({ word: 'Moonwalking' })] });
+    await bar.run(4);
+    await expect(page.locator('#pack b')).toHaveText('Moonwalking…'); // what Claude says itself comes first
+  });
+
+  test('a calm dog performs, then holds still, and performs less and less', async ({
+    bar,
+    page,
+  }) => {
+    await bar.open({ kept: asleep, motion: 'calm' });
     await bar.tell({ pack: [agent()] });
     await expect(page.locator('#pack > div')).toHaveText('Simmering…Fix the total of the cart');
     await bar.until('sit');
@@ -278,6 +332,7 @@ for (const theme of ['dark', 'light', 'contrast']) {
     page,
   }) => {
     await bar.open({ kept: sitting, theme });
+    if (theme !== 'light') await bar.tell({ day: diary });
     const seen = [
       broken,
       { is: 'running', title: 'npm test' },

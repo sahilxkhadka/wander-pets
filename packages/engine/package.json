@@ -1,6 +1,6 @@
 {
   "name": "@wander-pets/engine",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Lifelike dogs for a web page: filmed, in pixels, drawn or live in 3D. Without a framework.",
   "license": "MIT",
   "type": "module",

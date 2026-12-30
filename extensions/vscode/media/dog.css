@@ -240,3 +240,69 @@ body.pack #news.low {
     max-width: 100%;
   }
 }
+
+/* The diary: one line below everything else, where nothing more important needs the room. */
+#day {
+  display: none;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 0 12px 10px;
+}
+body.day #day {
+  display: flex;
+}
+#day button {
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 21px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--vscode-descriptionForeground);
+  background: none;
+}
+#day #diary {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#day #bone {
+  flex: none;
+  color: var(--vscode-textLink-foreground);
+}
+#day #bone[hidden] {
+  display: none;
+}
+#day button:hover {
+  text-decoration: underline;
+}
+#day button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+#news:is([data-is='broken'], [data-is='found'], [data-is='tracking']) ~ #day,
+#pack.many ~ #day,
+#pack:not(:empty) ~ .low[data-rows='1'] ~ #day,
+#pack:empty ~ .low:not([data-is='quiet']) ~ #day {
+  display: none !important;
+}
+/* in a low view it takes the place of the words for a quiet day */
+.low ~ #day {
+  padding: 4px 12px 5px;
+}
+body.day #news.low[data-is='quiet'] {
+  display: none;
+}
+/* beside an agent it takes the last of the lines there is room for */
+#pack:not(:empty) ~ .low ~ #day {
+  padding-top: 0;
+}
+body.day #pack:not(.many):has(~ .low) div {
+  -webkit-line-clamp: 2;
+}
+body.day #pack:not(.many):has(~ .low[data-rows='2']) div {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

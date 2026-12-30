@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Agents, Pal, Sign } from './agent';
+import { Diary, isOurs, written } from './diary';
 import { isSession, SESSIONS, stateOf, watch } from './claude';
 import {
   agentOf,
@@ -60,6 +61,8 @@ const COMMANDS = [
   'anotherDog',
   'anotherLook',
   'makeDog',
+  'diary',
+  'bone',
 ] as const;
 export type Command = (typeof COMMANDS)[number];
 
@@ -76,16 +79,23 @@ export class Dog {
   saved = 0;
   private last?: vscode.TextEditor;
   private left = 0;
+  readonly diary: Diary;
 
   constructor(readonly ctx: vscode.ExtensionContext) {
     const kept = ctx.workspaceState.get<Kept>('trail');
     this.places = kept?.places ?? [];
     this.note = kept?.note;
+    this.diary = new Diary(
+      ctx.globalStorageUri.fsPath,
+      () => vscode.workspace.getConfiguration('wanderPets').get('diary', true),
+      (won) => this.dayChanged(won),
+    );
     this.bar.name = 'Wander Pets';
     this.quiet();
     this.bar.show();
     this.last = vscode.window.activeTextEditor;
     if (kept?.places.length) this.returned(kept.left);
+    if (this.last) this.reads(this.last.document);
   }
 
   get work(): Work {
@@ -101,12 +111,44 @@ export class Dog {
     const { sign, bar } = this;
     const label = sign ? `Wander Pets: ${sign.label}` : 'Wander Pets: nothing is broken';
     bar.text = sign ? `$(wander-pets${sign.call ? '-alert' : ''}) ${sign.text}` : '$(wander-pets)';
-    bar.tooltip = label;
+    bar.tooltip = join([label, sign ? '' : this.today]);
     bar.accessibilityInformation = { label };
     bar.backgroundColor = sign?.call
       ? new vscode.ThemeColor('statusBarItem.warningBackground')
       : undefined;
     bar.command = sign ? 'wanderPets.toAgent' : 'wanderPets.menu';
+  }
+
+  // ---- the diary
+  /** The streak and the lines of today, for the status bar. */
+  get today(): string {
+    const s = this.diary.summary;
+    if (!s?.streak) return '';
+    const { me, ai } = s.today;
+    return `${s.streak}-day streak. Lines today: ${me} by hand, ${ai} by Claude`;
+  }
+  private dayChanged(won: string[]): void {
+    const { bar } = this;
+    if (bar.command === 'wanderPets.menu' && !bar.backgroundColor && !this.sign) {
+      bar.tooltip = join(['Wander Pets: nothing is broken', this.today]);
+    }
+    if (won.length) this.work.won(won);
+    this.worker?.day();
+  }
+  /** This file is as somebody else has left it: from here on new lines are written by hand. */
+  private reads(doc: vscode.TextDocument): void {
+    const { scheme, fsPath } = doc.uri;
+    if ((scheme === 'file' || scheme === 'vscode-remote') && !doc.isDirty) {
+      this.diary.look(fsPath, doc);
+    }
+  }
+  /** Claude has changed a file. If it is open here too, VS Code reads it again in a moment. result: what the tool said. */
+  wrote(file: string, result: unknown): void {
+    this.diary.add({ ai: isOurs(file) ? written(result) : 0 });
+    setTimeout(() => {
+      const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath === file);
+      if (doc) this.reads(doc);
+    }, 1500);
   }
 
   // ---- the agents
@@ -287,10 +329,14 @@ export class Dog {
   went(to: vscode.TextEditor | undefined): void {
     if (this.last) this.mark(this.last);
     this.last = to;
+    if (to) this.reads(to.document);
+    this.worker?.stir();
   }
   stored(doc: vscode.TextDocument): void {
     this.saved = Date.now();
     this.worker?.stored(doc);
+    if (doc.uri.scheme !== 'untitled') this.diary.saved(doc.uri.fsPath, doc);
+    this.worker?.stir();
     const e = vscode.window.activeTextEditor;
     if (e?.document === doc) this.mark(e, true);
   }
@@ -349,6 +395,8 @@ export class Dog {
   }
 }
 
+const join = (lines: string[]) => lines.filter(Boolean).join('\n');
+
 /** What a task runs, and where. */
 function commandOf(task: vscode.Task): { command: string; cwd: string } {
   const x = task.execution;
@@ -402,7 +450,10 @@ export function activate(ctx: vscode.ExtensionContext): void {
     ...COMMANDS.map((c) => commands.registerCommand(`wanderPets.${c}`, () => dog.work.act(c))),
   );
   dog.follow();
-  stop = () => dog.keep();
+  stop = () => {
+    dog.diary.write();
+    return dog.keep();
+  };
 }
 let stop: (() => Thenable<void>) | undefined;
 export const deactivate = () => stop?.();

@@ -60,6 +60,10 @@ export abstract class Agent {
     this.seen = this.agents.focused ? this.over : 0;
     this.word = undefined;
   }
+  /** A turn is over: that goes into the diary. */
+  protected kept(): void {
+    this.agents.dog.diary.add({ turns: 1, ms: Math.max(this.over - this.began, 0) });
+  }
   /** The word that it shows while it works. It may come a moment before anything else is known of a turn. */
   mutters(word: string): void {
     this.last = { word, at: Date.now() };

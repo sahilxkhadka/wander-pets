@@ -12,8 +12,15 @@ export class SideBar {
     this.page = page;
   }
 
-  /** kept: where the dog was when the page was closed */
-  async open({ dog = 'bodhi', kept = null, random, theme = 'dark', day = '2026-06-01' } = {}) {
+  /** kept: where the dog was when the page was closed. motion: the setting, as it is when nobody has changed it. */
+  async open({
+    dog = 'bodhi',
+    kept = null,
+    random,
+    theme = 'dark',
+    day = '2026-06-01',
+    motion = 'lively',
+  } = {}) {
     const { page } = this;
     const go = await openIn(page, html, {
       ...{ kept, random, theme },
@@ -27,7 +34,7 @@ export class SideBar {
     await page.clock.install({ time: start });
     await go();
     await page.clock.pauseAt(new Date(start.getTime() + 1000));
-    await this.tell({ dog, name: dog[0].toUpperCase() + dog.slice(1), look: 'pixels' });
+    await this.tell({ dog, name: dog[0].toUpperCase() + dog.slice(1), look: 'pixels', motion });
     await this.tell({ is: 'quiet' });
     await this.settle(200);
   }

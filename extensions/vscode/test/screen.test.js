@@ -17,6 +17,7 @@ function play(file, who) {
     shells: () => [shell],
     near: () => true,
     done() {},
+    diary: { add() {} },
     told([pal]) {
       const { job = 'gone', title, word, what, old } = pal ?? {};
       const now = { job, title, word, what, old: !!old };

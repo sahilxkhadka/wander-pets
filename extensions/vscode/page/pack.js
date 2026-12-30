@@ -1,7 +1,7 @@
 // Who is on the stage: the dog that lives here, one more dog for every further agent, and a puppy for each of their
 // helpers.
 import { Breed, Dog, RESTS } from './dog.js';
-import { SCENES, sceneAt, sceneOf } from './scenes.js';
+import { anyWord, SCENES, sceneOf } from './scenes.js';
 
 const { min, max, floor } = Math;
 const ALL = ['bodhi', 'shadow', 'rusty', 'tiger', 'toffee'];
@@ -38,11 +38,11 @@ const PUP = {
   moves: [['tilt'], ['wag'], ['jump'], ['spin'], [{ mill: 'sniff' }], ['jump', 'wag']],
 };
 
-/** The name of the scene for what an agent does: its work, or else the word it shows. */
-function whatToPlay({ old, job, word, turn }) {
+/** The name of the scene for what an agent does: its work, or else a word. */
+function whatToPlay({ old, job }, word) {
   if (old || job === 'rest') return 'quiet';
   if (JOBS.has(job)) return job;
-  return word ? sceneOf(word) : sceneAt(turn);
+  return sceneOf(word);
 }
 
 /** Agents that need somebody come first, and those that have finished last. */
@@ -61,9 +61,19 @@ export class Pack {
   dogs = new Map(); // who plays which agent
   homes = {}; // where the pictures of dogs are that somebody made
 
-  /** folder: where the pictures of the five dogs are; kept: where the dog was when the page was closed */
-  constructor(stage, folder, kept) {
-    Object.assign(this, { stage, folder, kept });
+  /** folder: where the pictures of the five dogs are; kept: where the dog was when the page was closed; shown: is told when a
+   * dog has begun with a scene */
+  constructor(stage, folder, kept, shown) {
+    Object.assign(this, { stage, folder, kept, shown });
+  }
+  /** The word that the dog of this agent acts out, if it does that now. */
+  wordOf(id) {
+    const d = this.dogs.get(id);
+    return d?.speaks ? d.word : undefined;
+  }
+  /** Somebody is there. */
+  stir() {
+    this.here?.stir();
   }
   /** Where the pictures of a dog are that somebody made, that is all but the ending, and those of its puppies. */
   settle(id, at, pup) {
@@ -133,6 +143,7 @@ export class Pack {
     } else if (scene.duty && !stage.quiet && !(back && dog.rest === 'sit')) {
       dog.queue.push(...dog.path(scene.moves[0])); // it takes the news in before it rests
     }
+    dog.stir();
     void dog.run();
   }
   scene() {
@@ -192,6 +203,7 @@ export class Pack {
       this.put(here, 0);
       if (!here.scene.idle || here.pal) {
         here.pal = null;
+        here.speaks = false;
         clearTimeout(here.later);
         here.show(this.scene());
       }
@@ -234,10 +246,49 @@ export class Pack {
     d.act([{ clip: 'trot', to: stage.W / 2 + OUT, out: true, then: () => stage.remove(d) }]);
   }
 
+  /** The word for an agent that thinks or talks. The one it shows itself comes first. When the dog has acted that out for a
+   * while, or if there is none, as in the panel of Claude Code, the dog takes others. */
+  wordFor(d, p) {
+    if (p.word && p.word !== d.heard) {
+      d.heard = p.word;
+      d.word = p.word;
+      d.used = false;
+    } else if (!d.word || d.used) {
+      d.word = anyWord(d.last);
+      d.used = false;
+    }
+    return d.word;
+  }
+  /** The dog has performed for this word a few times, so there comes another one. */
+  tour(d) {
+    const p = d.pal;
+    if (!p || p.old || p.job === 'rest' || JOBS.has(p.job)) return false;
+    d.used = true;
+    const name = whatToPlay(p, this.wordFor(d, p));
+    d.scene = SCENES[name];
+    d.last = name;
+    d.t = 0;
+    d.shows = 0;
+    d.gone = 0;
+    d.next = performance.now();
+    this.shown?.(name);
+    return true;
+  }
+
   /** What an agent does, on the stage: everything for a moment at least. sure: there is no word to wait for. */
   play(d, p, first, sure) {
-    const mute = !p.old && p.job !== 'rest' && !JOBS.has(p.job) && !p.word;
-    const scene = SCENES[whatToPlay(p)];
+    const acts = !p.old && p.job !== 'rest' && !JOBS.has(p.job);
+    const mute = acts && !p.word && !sure && d.turnOf !== p.turn;
+    d.tour ??= () => this.tour(d);
+    // it was at work in between: when it thinks again, there comes another word
+    if (!acts && d.stage.lively) d.used = true;
+    if (d.wordOf !== p.turn) {
+      d.wordOf = p.turn;
+      d.heard = undefined;
+      d.used = true;
+    }
+    const name = whatToPlay(p, acts && this.wordFor(d, p));
+    const scene = SCENES[name];
     const now = performance.now();
     d.light = p.light;
     if (this.stage.dogs.includes(d)) {
@@ -264,6 +315,9 @@ export class Pack {
     d.turnOf = p.turn;
     d.mute = mute;
     d.pal = p;
+    d.speaks = acts;
+    if (acts) d.last = name;
+    this.shown?.(name);
     if (first && d.queue.length) {
       d.scene = scene;
       d.next = now;

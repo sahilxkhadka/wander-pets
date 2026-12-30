@@ -179,6 +179,7 @@ export class Session extends Agent {
     if (this.latest?.status === 'busy') return this.finish(); // it goes on at once
     this.ends();
     this.hidden = !this.spoke && this.over - this.since < 1300; // a command like /context is nothing to tell
+    if (!this.hidden) this.kept();
     this.stop();
     this.calls.clear();
     this.helpers.clear();
@@ -285,6 +286,7 @@ export class Session extends Agent {
     if (call.file && !r.is_error) {
       this.files.add(call.file);
       if (!DOCS.test(call.file)) this.wrote = at;
+      if (!old) this.agents.dog.wrote(call.file, more);
       this.agents.wrote = Math.max(this.agents.wrote, at);
     }
     if (call.job === 'test') this.ran(call, r, more, at, old);

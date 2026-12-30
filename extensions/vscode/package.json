@@ -1,8 +1,8 @@
 {
   "name": "wander-pets",
   "displayName": "Wander Pets: Find What Broke",
-  "description": "A pixel dog that acts out what Claude Code is doing, calls you when it needs you, and tracks down the change that broke your tests. One key takes you to the line.",
-  "version": "1.8.0",
+  "description": "A pixel dog that acts out what Claude Code is doing, calls you when it needs you, keeps your streak, and tracks down the change that broke your tests.",
+  "version": "1.9.0",
   "publisher": "wander-pets",
   "private": true,
   "license": "MIT",
@@ -163,6 +163,17 @@
         "command": "wanderPets.menu",
         "category": "Wander Pets",
         "title": "Show Everything the Dog Can Do"
+      },
+      {
+        "command": "wanderPets.diary",
+        "category": "Wander Pets",
+        "title": "Show the Diary",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "wanderPets.bone",
+        "category": "Wander Pets",
+        "title": "Give the Dog a Bone"
       }
     ],
     "menus": {
@@ -181,6 +192,11 @@
           "command": "wanderPets.makeDog",
           "when": "view == wanderPets.view",
           "group": "navigation@3"
+        },
+        {
+          "command": "wanderPets.diary",
+          "when": "view == wanderPets.view && config.wanderPets.diary",
+          "group": "navigation@4"
         }
       ]
     },
@@ -264,20 +280,20 @@
         },
         "wanderPets.motion": {
           "type": "string",
-          "default": "calm",
+          "default": "lively",
           "enum": [
-            "calm",
             "lively",
+            "calm",
             "still"
           ],
           "enumItemLabels": [
-            "Calm",
             "Lively",
+            "Calm",
             "Still"
           ],
           "enumDescriptions": [
-            "Moves for a few seconds when something new happens, then holds still",
-            "Performs at every new step of an agent. Takes more of the processor",
+            "Performs for as long as an agent works, with another scene every half minute, and finds something to do in between",
+            "Moves for a few seconds when something new happens, then holds still. Takes less of the processor",
             "Nothing moves by itself: the picture only changes with the news"
           ],
           "description": "How much the dog may move.",
@@ -307,6 +323,12 @@
           "minimum": 0,
           "description": "After how many minutes away the dog offers to show where you were. 0 turns it off.",
           "order": 8
+        },
+        "wanderPets.diary": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep a diary: on which days you worked, how many lines were written by hand and by Claude, badges and bones. Only numbers, and only on this computer.",
+          "order": 9
         }
       }
     }
@@ -318,9 +340,9 @@
     "package": "npm run check && npm run build && node tools/vsix.mjs"
   },
   "devDependencies": {
-    "@wander-pets/assets": "1.8.0",
-    "@wander-pets/engine": "1.8.0",
-    "@wander-pets/react": "1.8.0",
+    "@wander-pets/assets": "1.9.0",
+    "@wander-pets/engine": "1.9.0",
+    "@wander-pets/react": "1.9.0",
     "@types/node": "^20",
     "@types/vscode": "1.93.0",
     "@vscode/vsce": "^4.1.1",

@@ -1,6 +1,6 @@
 {
   "name": "@wander-pets/ui",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "What the web page and the Chrome extension share: colours, type, buttons, and the pickers for dogs, tricks and looks.",
   "license": "MIT",
@@ -13,8 +13,8 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/league-spartan": "^5.3.1",
-    "@wander-pets/engine": "1.8.0",
-    "@wander-pets/react": "1.8.0",
+    "@wander-pets/engine": "1.9.0",
+    "@wander-pets/react": "1.9.0",
     "react": "^19.3.0"
   }
 }

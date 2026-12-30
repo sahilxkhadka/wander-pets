@@ -73,19 +73,20 @@ export const SCENES = {
   burst: {
     fx: 'burst',
     moves: [['tilt'], ['gaze']],
-    verbs: 'clauding actualizing effecting accomplishing actioning channeling doing',
+    verbs:
+      'clauding actualizing effecting accomplishing actioning channeling channelling beaming doing',
   },
   garden: {
     fx: 'garden',
     moves: [['tilt'], ['gaze']],
     verbs:
-      'cultivating germinating sprouting unfurling pollinating blooming symbioting growing gathering',
+      'cultivating germinating sprouting unfurling pollinating blooming symbioting growing gathering propagating photosynthesizing',
   },
   flutter: {
     fx: 'flutter',
     pose: 'stand',
     moves: [['jump'], ['spin'], ['bow']],
-    verbs: 'fluttering frolicking pouncing booping playing chasing',
+    verbs: 'fluttering frolicking pouncing booping canoodling playing chasing',
   },
   rain: {
     fx: 'rain',
@@ -128,9 +129,13 @@ export const SCENES = {
   digits: {
     fx: 'digits',
     moves: [['gaze'], ['tilt']],
-    verbs: 'computing calculating deciphering inferring coding hacking decoding',
+    verbs: 'computing calculating deciphering inferring coding hacking decoding hashing generating',
   },
-  mesh: { fx: 'mesh', moves: [['gaze'], ['tilt']], verbs: 'reticulating newtonifying weaving' },
+  mesh: {
+    fx: 'mesh',
+    moves: [['gaze'], ['tilt']],
+    verbs: 'reticulating newtonifying weaving coalescing',
+  },
   road: {
     fx: 'road',
     pose: 'stand',
@@ -151,7 +156,7 @@ export const SCENES = {
     pose: 'stand',
     moves: [[SNIFF], ['bow']],
     verbs:
-      'debugging investigating finding searching looking tracing analyzing analysing burrowing spelunking unraveling digging delving exploring',
+      'debugging investigating finding searching looking tracing analyzing analysing burrowing spelunking unraveling unravelling digging delving exploring',
   },
   sea: {
     fx: 'sea',
@@ -195,7 +200,7 @@ export const SCENES = {
     fx: 'ponder',
     moves: [['tilt'], ['gaze']],
     verbs:
-      'cerebrating cogitating contemplating considering deliberating determining elucidating ideating mulling musing philosophizing pondering pontificating puzzling ruminating thinking bloviating gesticulating reasoning',
+      'cerebrating cogitating contemplating considering deliberating determining elucidating ideating mulling musing philosophizing philosophising pondering pontificating puzzling ruminating thinking bloviating gesticulating reasoning',
   },
   puzzle: {
     fx: 'puzzle',
@@ -247,6 +252,7 @@ export const SCENES = {
   running: { idle: true, duty: true, asleep: true, moves: [['gaze']] },
   broken: { idle: true, duty: true, moves: [['tilt']] },
   fixed: { idle: true, fx: 'party', moves: TREATS, once: true },
+  prize: { idle: true, fx: 'party', hat: 'party', moves: TREATS, once: true },
   tracking: { idle: true, duty: true, moves: [['sniff']] },
   found: { idle: true, duty: true, moves: [['wag']] },
 };
@@ -264,9 +270,47 @@ const VERBS = new Map(
       .map((v) => [plain(v), n]),
   ),
 );
-const WITH = Object.keys(SCENES).filter((n) => SCENES[n].verbs && n !== 'over' && n !== 'smoosh');
-/** Some scene for an agent that does not say a word: another one in each turn. */
-export const sceneAt = (turn) => WITH[(turn * 11) % WITH.length];
+/** The words that Claude Code itself uses, each with its capital letter: the dog picks from them when it can't see which
+ * one Claude shows. The list: https://deepakness.com/raw/claude-spinner-verbs/ */
+export const CLAUDE = (
+  "Accomplishing Actioning Actualizing Architecting Baking Beaming Beboppin' Befuddling Billowing Blanching Bloviating " +
+  'Boogieing Boondoggling Booping Bootstrapping Brewing Bunning Burrowing Calculating Canoodling Caramelizing Cascading ' +
+  'Catapulting Cerebrating Channeling Channelling Choreographing Churning Clauding Coalescing Cogitating Combobulating ' +
+  'Composing Computing Concocting Considering Contemplating Cooking Crafting Creating Crunching Crystallizing Cultivating ' +
+  'Deciphering Deliberating Determining Dilly-dallying Discombobulating Doing Doodling Drizzling Ebbing Effecting ' +
+  'Elucidating Embellishing Enchanting Envisioning Evaporating Fermenting Fiddle-faddling Finagling Flambéing ' +
+  'Flibbertigibbeting Flowing Flummoxing Fluttering Forging Forming Frolicking Frosting Gallivanting Galloping Garnishing ' +
+  'Generating Gesticulating Germinating Gitifying Grooving Gusting Harmonizing Hashing Hatching Herding Honking ' +
+  'Hullaballooing Hyperspacing Ideating Imagining Improvising Incubating Inferring Infusing Ionizing Jitterbugging ' +
+  'Julienning Kneading Leavening Levitating Lollygagging Manifesting Marinating Meandering Metamorphosing Misting ' +
+  'Moonwalking Moseying Mulling Mustering Musing Nebulizing Nesting Newspapering Noodling Nucleating Orbiting ' +
+  'Orchestrating Osmosing Perambulating Percolating Perusing Philosophising Photosynthesizing Pollinating Pondering ' +
+  'Pontificating Pouncing Precipitating Prestidigitating Processing Proofing Propagating Puttering Puzzling Quantumizing ' +
+  'Razzle-dazzling Razzmatazzing Recombobulating Reticulating Roosting Ruminating Sautéing Scampering Schlepping Scurrying ' +
+  'Seasoning Shenaniganing Shimmying Simmering Skedaddling Sketching Slithering Smooshing Sock-hopping Spelunking Spinning ' +
+  'Sprouting Stewing Sublimating Swirling Swooping Symbioting Synthesizing Tempering Thinking Thundering Tinkering ' +
+  'Tomfoolering Topsy-turvying Transfiguring Transmuting Twisting Undulating Unfurling Unravelling Vibing Waddling ' +
+  'Wandering Warping Whatchamacalliting Whirlpooling Whirring Whisking Wibbling Working Wrangling Zesting Zigzagging'
+).split(' ');
+const one = (all) => all[Math.floor(Math.random() * all.length)];
+const WORDS = Map.groupBy(CLAUDE, (w) => VERBS.get(plain(w)));
+/** The scenes for Claude's words. The diary has a place for each of them. */
+export const ALBUM = [...WORDS.keys()];
+export const nameOf = (scene) => WORDS.get(scene)[0];
+let deck = [];
+/** A word for an agent that does not say one, or has said the same one for a while. Every scene comes once before one comes
+ * again. not: the scene that is on now. */
+export function anyWord(not) {
+  if (!deck.length) {
+    deck = [...ALBUM];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const k = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[k]] = [deck[k], deck[i]];
+    }
+  }
+  if (deck.at(-1) === not && deck.length > 1) deck.unshift(deck.pop());
+  return one(WORDS.get(deck.pop()));
+}
 // for words that nobody knows
 const ANY = [
   'ponder',

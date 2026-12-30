@@ -2,6 +2,10 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.9.0
+
+- VS Code: the dog keeps performing for as long as Claude works, also beside the panel of Claude Code, and has a life of its own in between. It keeps a diary with a streak, the lines written by hand and by Claude, badges, and bones to give it. See [its own list](extensions/vscode/CHANGELOG.md).
+
 ## 1.8.0
 
 - A switch between light and dark, beside the links at the top of the web page and in the settings of the Chrome extension. Until you use it, both follow your system as before.

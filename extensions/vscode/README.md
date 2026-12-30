@@ -4,13 +4,15 @@
 
 ![Claude Code fixes a bug in the terminal. The dog stirs a pot, watches the test lamp, brings back a ball, and calls when Claude asks for permission.](images/demo.gif)
 
-It is made for people who already have a lot running. Until there is something to do, only 11 KB of it are loaded. There is nothing to set up, and nothing leaves your computer.
+It is made for people who already have a lot running. Until there is something to do, only 17 KB of it are loaded. There is nothing to set up, and nothing leaves your computer.
 
 ## While your agent works
 
 **It acts out the words.** The dog knows more than 300 of the words that Claude Code shows while it works, and has 50 small pixel scenes. It moonwalks, sails, herds sheep, waits for an egg to hatch or meets a goose. Words you have made up yourself get a scene too.
 
 ![Fifteen of the scenes, among them Simmering, Moonwalking, Orbiting, Enchanting, Herding and Sailing](images/verbs.png)
+
+**It does not stop.** The dog performs for as long as Claude works. When Claude thinks for long, the dog goes on to other words, so that a turn of ten minutes takes it through some twenty scenes. The panel of Claude Code keeps its words to itself, so there the dog picks its own from the same 187.
 
 **It shows the work.** With glasses on it reads the file that Claude reads. When Claude runs your tests, a lamp beside the dog turns green or red. Below it stands what is going on: _runs npm test_, _reads cart.js_.
 
@@ -20,9 +22,22 @@ It is made for people who already have a lot running. Until there is something t
 
 **Every agent has its own dog.** With three sessions of Claude Code in a project there are three dogs, as far as the side bar has room for them, and a puppy for every helper that one of them sends out.
 
-**And you can play.** Click a dog to pet it. Click beside it to throw a ball, and it brings the ball back. At Christmas and New Year it wears a hat.
+**And it has a life of its own.** Between two turns it strolls about, follows its nose and fetches its ball. Click a dog to pet it. Click beside it to throw a ball, and it brings the ball back. At Christmas and New Year it wears a hat.
 
 Claude Code is followed most closely. Codex and Gemini are followed by what they show in the terminal: when they are at work, what they run, when they ask, when they are done. The dog also looks for the same signs in Aider, Amp, Auggie, Copilot, Crush, Cursor, Droid, Goose, opencode and Qwen, but that has not been tested with the programs themselves.
+
+## The diary
+
+The dog keeps a diary of your days. The line below it says how today is going, and a click on it opens the rest.
+
+![The diary: a streak of 33 days, the lines of two weeks by hand and by Claude, half a year in squares, and badges](images/diary.png)
+
+- **A streak** that knows what a weekend is: up to two days off in a row do not end it.
+- **Lines written**, by hand and by Claude, for each day. A line counts when it is new in its file. Blank lines do not count, and neither does moving a line in or out. Nothing listens to your typing for that: the dog compares when you save. What Claude's helpers write is not counted, and what other agents write is not either, or counts as by hand if you save the file afterwards.
+- **17 badges**, from the first walk to a streak of 100 days, and an album of the scenes you have seen.
+- **Bones**, one for every new day, for every badge, and for everything that broke and works again. _Give a bone_ throws the dog one.
+
+It holds only numbers, no code and no names of files, and stays on your computer. The setting `wanderPets.diary` turns it off.
 
 ## When something breaks
 
@@ -66,11 +81,10 @@ People already have a lot running in their editor, and an agent on top. The dog 
 | Processor time while typing 336 letters                             | 0.99 s             | 0.97 s           |
 | Processor time while 32 MB run through the terminal                 | 0.20 s             | 0.20 s           |
 | All of VS Code while Claude Code works in its terminal, view closed | 10.4 % of one core | 10.5 %           |
-| The same with the view open                                         |                    | 14.3 %           |
 
-With the view closed the differences are smaller than what changes from one run to the next. Nothing listens to your typing. The drawn dog is loaded only when you open its view. Then it takes about 50 MB of memory and, while an agent works, 2 to 4 % of one processor core on a computer without a graphics card. If you set `wanderPets.motion` to `still`, it is about 2 %.
+With the view closed the differences are smaller than what changes from one run to the next. Nothing listens to your typing. The drawn dog is loaded only when you open its view. Then it takes about 50 MB of memory. On a computer without a graphics card all of VS Code used about 5 % of one processor core while an agent worked and the dog performed, and 3 % with `wanderPets.motion` set to `calm`.
 
-The longer an agent works without news, the less often the dog performs, in the end once in four minutes, and in between the picture stands still. When the work is over and nothing happens for half a minute, the dog lies down and sleeps, and costs nothing.
+When nobody works, a dog that finds something to do by itself takes about 4 %. Four minutes after the last sign of you it lies down and sleeps, and costs nothing. It also holds still while another window is in front, and when the view is closed there is no dog at all.
 
 ## What it knows about your code stays with you
 
@@ -85,7 +99,7 @@ The longer an agent works without news, the less often the dog performs, in the 
 - It finds the line in what Jest, Vitest, Mocha, node:test, Bun, ESLint, TypeScript, pytest, unittest, mypy, Ruff, Go, Rust, Java, C and C++, C#, Ruby and PHP print, and in most other output that names a file and a line. VS Code tasks and watch modes work too.
 - It hears the terminal through VS Code's shell integration, which is on by itself in bash, zsh, fish and PowerShell. The old Windows Command Prompt does not have it.
 - Remembering and tracking need git. Fetching and following an agent do not.
-- Tested with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 in the terminal. The panel of Claude Code runs the same program, which writes the same files. There the dog can know what Claude does, but not which word it shows, so it picks a scene of its own. This has not been tested with the panel itself.
+- Tested with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 in the terminal. The panel of Claude Code runs the same program, which writes the same files. There the dog can know what Claude does, but not which word it shows, so it picks words of its own. This was tested with Claude Code started the way its panel starts it, not with the panel itself.
 - While an agent is at work, a click on the dog in the status bar goes to that agent. Otherwise it opens the menu.
 - If you have your own list in the setting `terminal.integrated.commandsToSkipShell`, add `wanderPets.fetch` to it, so that the key works inside the terminal.
 
@@ -120,22 +134,25 @@ All of them are in the Command Palette under _Wander Pets_, and most of them in 
 | Leave a Note for Next Time          | It is shown when you come back                                           |
 | Never Mind                          | Forgets what is broken                                                   |
 | Go to the Agent That Needs You      | Or to the one that is at work, if nobody is needed                       |
+| Show the Diary                      | Streak, lines, badges and scenes. Also a button above the dog            |
+| Give the Dog a Bone                 | If there is one left                                                     |
 | Another Dog                         | The next of the five, or one that you made. Also a button above the dog  |
 | Another Look                        | Small pixels, large pixels, dots or letters. Also a button above the dog |
 | Make Your Own Dog                   | Opens the page where you make, change, pass on and remove your dogs      |
 
 ## Settings
 
-| Setting                          |                                                                                                                                                                                                       |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wanderPets.dog`                 | Which of the five dogs you see, or `own` for the one that you made                                                                                                                                    |
-| `wanderPets.look`                | How it is drawn: `pixels`, `large`, `dots` or `code`                                                                                                                                                  |
-| `wanderPets.name`                | Another name for one of the five                                                                                                                                                                      |
-| `wanderPets.motion`              | `calm`: it moves for a few seconds when something new happens. `lively`: at every step of an agent. `still`: nothing moves by itself. If your system asks for less motion, the dog holds still anyway |
-| `wanderPets.followAgents`        | Turn following Claude Code and other agents off                                                                                                                                                       |
-| `wanderPets.remember`            | Turn remembering off                                                                                                                                                                                  |
-| `wanderPets.showMessageInEditor` | Turn the message next to the line off                                                                                                                                                                 |
-| `wanderPets.welcomeBackAfter`    | Minutes until _Where was I?_, 0 for never                                                                                                                                                             |
+| Setting                          |                                                                                                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wanderPets.dog`                 | Which of the five dogs you see, or `own` for the one that you made                                                                                                                                                                                          |
+| `wanderPets.look`                | How it is drawn: `pixels`, `large`, `dots` or `code`                                                                                                                                                                                                        |
+| `wanderPets.name`                | Another name for one of the five                                                                                                                                                                                                                            |
+| `wanderPets.motion`              | `lively`: it performs for as long as an agent works, and finds something to do in between. `calm`: it moves for a few seconds when something new happens. `still`: nothing moves by itself. If your system asks for less motion, the dog holds still anyway |
+| `wanderPets.followAgents`        | Turn following Claude Code and other agents off                                                                                                                                                                                                             |
+| `wanderPets.remember`            | Turn remembering off                                                                                                                                                                                                                                        |
+| `wanderPets.showMessageInEditor` | Turn the message next to the line off                                                                                                                                                                                                                       |
+| `wanderPets.diary`               | Turn the diary off                                                                                                                                                                                                                                          |
+| `wanderPets.welcomeBackAfter`    | Minutes until _Where was I?_, 0 for never                                                                                                                                                                                                                   |
 
 ## Thanks
 

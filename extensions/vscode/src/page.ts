@@ -29,6 +29,10 @@ export const page = (source: string, address: (...file: string[]) => string) => 
         <button data-c="changed" class="quiet">What changed</button>
       </div>
     </div>
+    <div id="day">
+      <button id="diary" data-c="diary" title="Show the diary"></button>
+      <button id="bone" data-c="bone" hidden></button>
+    </div>
     <script type="module" src="${address('dist', 'page.js')}"></script>
   </body>
 </html>`;
