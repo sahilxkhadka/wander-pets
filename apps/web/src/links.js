@@ -9,7 +9,11 @@ export const CONTRIBUTING = `${REPO}/blob/main/CONTRIBUTING.md`;
 
 /** Where people get it, as soon as it is there: the address in the store, or true for npm. Until then the page says that it
  *  is not there yet, and how to go about it. */
-export const OUT = { npm: false, chrome: null, vscode: null };
+export const OUT = {
+  npm: false,
+  chrome: null,
+  vscode: 'https://marketplace.visualstudio.com/items?itemName=wander-pets.wander-pets',
+};
 
 /** Where Cursor, Windsurf, VSCodium and other editors that are made from VS Code get their extensions. */
 export const OPEN_VSX = 'https://open-vsx.org/extension/wander-pets/wander-pets';

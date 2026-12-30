@@ -93,7 +93,7 @@ The longer an agent works without news, the less often the dog performs, in the 
 
 For Cursor, Windsurf, VSCodium and others it is on [Open VSX](https://open-vsx.org/extension/wander-pets/wander-pets).
 
-For VS Code itself, download the `.vsix` file of the [newest release](https://github.com/sahilxkhadka/wander-pets/releases/latest). Then run _Extensions: Install from VSIX_ from the Command Palette and choose the file.
+For VS Code itself it is on the [Marketplace](https://marketplace.visualstudio.com/items?itemName=wander-pets.wander-pets).
 
 For people who work on it. In the [repository](https://github.com/sahilxkhadka/wander-pets), after `npm install`:
 
