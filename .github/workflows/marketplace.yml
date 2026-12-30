@@ -1,0 +1,27 @@
+# Puts the VS Code extension of a release on the Marketplace. After every release, or by hand. The Marketplace trusts this
+# file by its name, so there is no token: see docs/publishing.md before you call it something else.
+name: Marketplace
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # how GitHub says to the Marketplace who we are
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Take the file from the newest release
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern 'wander-pets-vscode-*.vsix'
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath wander-pets-vscode-*.vsix

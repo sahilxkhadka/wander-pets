@@ -64,9 +64,11 @@ You need a [developer account](https://chrome.google.com/webstore/devconsole), w
 
 ## Marketplace of VS Code
 
-1. Make a publisher on [the Marketplace](https://marketplace.visualstudio.com/manage).
-2. Its ID goes into `publisher` in `extensions/vscode/package.json`, where `wander-pets` is only a placeholder.
-3. `npm run package` makes `extensions/vscode/wander-pets-vscode-<version>.vsix`. Upload it there by hand under "New extension", or with `npx vsce publish`.
+1. Make a publisher on [the Marketplace](https://marketplace.visualstudio.com/manage). Its ID has to be the `publisher` in `extensions/vscode/package.json`.
+2. The first time, upload the `.vsix` of the release there by hand: "New extension", "Visual Studio Code".
+3. Then add a policy for Trusted Publishing on the same page: the owner and the name of the repository, and `marketplace.yml` as the workflow.
+
+From then on every release goes there by itself, without a token.
 
 The pictures in its readme come from the repository, so they are only seen once it is public.
 
