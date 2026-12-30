@@ -244,3 +244,15 @@ it('has the Chrome extension to download, and says how to add it', () => {
   );
   expect(screen.getByText('chrome://extensions')).toBeTruthy();
 });
+
+it('begins at the part of the page that the link names', () => {
+  const seen = [];
+  Element.prototype.scrollIntoView = function () {
+    seen.push(this.id);
+  };
+  history.replaceState(null, '', '#chrome');
+  render(<App />);
+  expect(seen).toContain('chrome');
+  history.replaceState(null, '', '/');
+  delete Element.prototype.scrollIntoView;
+});

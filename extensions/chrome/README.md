@@ -26,7 +26,7 @@ Two keys, which you can change at `chrome://extensions/shortcuts`: `Alt+Shift+D`
 
 ## Try it
 
-From a [release](https://github.com/sahilxkhadka/wander-pets/releases/latest): download `wander-pets-chrome-….zip` and unpack it into a folder that can stay where it is. Or build it yourself, in the root of the repository:
+The [web page](https://pets.wanderpx.com/#chrome) has the download and the steps. Or from a [release](https://github.com/sahilxkhadka/wander-pets/releases/latest): download `wander-pets-chrome-….zip` and unpack it into a folder that can stay where it is. Or build it yourself, in the root of the repository:
 
 ```sh
 npm install

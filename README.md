@@ -10,6 +10,11 @@
   They wag, sit, wave, spin and nap, down to single hairs, and cost a computer next to nothing.
 </p>
 
+<p align="center">
+  <a href="https://pets.wanderpx.com"><b>Play with them</b></a> &nbsp;·&nbsp;
+  <a href="https://pets.wanderpx.com/#chrome"><b>Add one to Chrome</b></a>
+</p>
+
 ![Rusty waves in the autumn woods, Bodhi spins on a meadow, Shadow tilts its head in the snow, Toffee gives a high five on the beach, and Tiger bows in the living room](docs/images/dogs.webp)
 
 <p align="center">

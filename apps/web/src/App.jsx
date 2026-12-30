@@ -24,6 +24,11 @@ export function App() {
   // The place where the dog is sets the colours of the whole page.
   useEffect(() => recolour('place', place), [place]);
 
+  // A link to a part of the page, like #chrome: the browser has looked for it before it was there.
+  useEffect(() => {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+
   return (
     <>
       <Header scheme={scheme} onScheme={setScheme} />
