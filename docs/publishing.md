@@ -37,6 +37,8 @@ GitHub tests it, builds both extensions, and makes a release with them and the p
 
 Settings, Pages, Source: "GitHub Actions". From then on every push to `main` puts the page on `https://<you>.github.io/wander-pets/`. The workflow does nothing until then.
 
+On [Vercel](https://vercel.com/new), import the repository and press Deploy: `vercel.json` says how to build it. An address of your own goes under Settings, Domains.
+
 Any other server works, too: `npm run build -w @wander-pets/web` makes `apps/web/dist`. If the page does not stand at the root of the server, say where: `BASE=/dogs/ npm run build -w @wander-pets/web`. The server has to answer range requests for the films, and nearly all of them do.
 
 ## npm
