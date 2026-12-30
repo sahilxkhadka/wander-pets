@@ -1,0 +1,221 @@
+/* Made by tools/album.mjs: where each picture is in album-dark.webp and album-light.webp. */
+.scene-burst {
+  --x: 0px;
+  --y: 0px;
+}
+.scene-paint {
+  --x: -130px;
+  --y: 0px;
+}
+.scene-cook {
+  --x: -260px;
+  --y: 0px;
+}
+.scene-music {
+  --x: -390px;
+  --y: 0px;
+}
+.scene-dizzy {
+  --x: -520px;
+  --y: 0px;
+}
+.scene-wind {
+  --x: -650px;
+  --y: 0px;
+}
+.scene-ponder {
+  --x: -780px;
+  --y: 0px;
+}
+.scene-flutter {
+  --x: 0px;
+  --y: -94px;
+}
+.scene-gears {
+  --x: -130px;
+  --y: -94px;
+}
+.scene-cup {
+  --x: -260px;
+  --y: -94px;
+}
+.scene-egg {
+  --x: -390px;
+  --y: -94px;
+}
+.scene-dig {
+  --x: -520px;
+  --y: -94px;
+}
+.scene-digits {
+  --x: -650px;
+  --y: -94px;
+}
+.scene-rain {
+  --x: -780px;
+  --y: -94px;
+}
+.scene-hyper {
+  --x: 0px;
+  --y: -188px;
+}
+.scene-mesh {
+  --x: -130px;
+  --y: -188px;
+}
+.scene-forge {
+  --x: -260px;
+  --y: -188px;
+}
+.scene-magic {
+  --x: -390px;
+  --y: -188px;
+}
+.scene-garden {
+  --x: -520px;
+  --y: -188px;
+}
+.scene-road {
+  --x: -650px;
+  --y: -188px;
+}
+.scene-sea {
+  --x: -780px;
+  --y: -188px;
+}
+.scene-fog {
+  --x: 0px;
+  --y: -282px;
+}
+.scene-snow {
+  --x: -130px;
+  --y: -282px;
+}
+.scene-dash {
+  --x: -260px;
+  --y: -282px;
+}
+.scene-sheep {
+  --x: -390px;
+  --y: -282px;
+}
+.scene-goose {
+  --x: -520px;
+  --y: -282px;
+}
+.scene-storm {
+  --x: -650px;
+  --y: -282px;
+}
+.scene-lift {
+  --x: -780px;
+  --y: -282px;
+}
+.scene-change {
+  --x: 0px;
+  --y: -376px;
+}
+.scene-moonwalk {
+  --x: -130px;
+  --y: -376px;
+}
+.scene-paper {
+  --x: -260px;
+  --y: -376px;
+}
+.scene-noodle {
+  --x: -390px;
+  --y: -376px;
+}
+.scene-space {
+  --x: -520px;
+  --y: -376px;
+}
+.scene-lab {
+  --x: -650px;
+  --y: -376px;
+}
+.scene-smoosh {
+  --x: -780px;
+  --y: -376px;
+}
+.scene-swirl {
+  --x: 0px;
+  --y: -470px;
+}
+.scene-over {
+  --x: -130px;
+  --y: -470px;
+}
+.scene-wobble {
+  --x: -260px;
+  --y: -470px;
+}
+.badge-first {
+  --x: 0px;
+  --y: -1128px;
+}
+.badge-streak-3 {
+  --x: -48px;
+  --y: -1128px;
+}
+.badge-streak-7 {
+  --x: -96px;
+  --y: -1128px;
+}
+.badge-streak-30 {
+  --x: -144px;
+  --y: -1128px;
+}
+.badge-streak-100 {
+  --x: -192px;
+  --y: -1128px;
+}
+.badge-day-100 {
+  --x: -240px;
+  --y: -1128px;
+}
+.badge-me-1000 {
+  --x: -288px;
+  --y: -1128px;
+}
+.badge-ai-1000 {
+  --x: -336px;
+  --y: -1128px;
+}
+.badge-ai-25000 {
+  --x: -384px;
+  --y: -1128px;
+}
+.badge-turns-50 {
+  --x: -432px;
+  --y: -1128px;
+}
+.badge-hours-10 {
+  --x: -480px;
+  --y: -1128px;
+}
+.badge-fixed-1 {
+  --x: -528px;
+  --y: -1128px;
+}
+.badge-fixed-25 {
+  --x: -576px;
+  --y: -1128px;
+}
+.badge-met-10 {
+  --x: -624px;
+  --y: -1128px;
+}
+.badge-met-30 {
+  --x: -672px;
+  --y: -1128px;
+}
+.badge-night {
+  --x: -720px;
+  --y: -1128px;
+}
+.badge-early {
+  --x: -768px;
+  --y: -1128px;
+}

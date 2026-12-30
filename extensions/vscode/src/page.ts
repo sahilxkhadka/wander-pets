@@ -31,7 +31,9 @@ export const page = (source: string, address: (...file: string[]) => string) => 
     </div>
     <div id="day">
       <button id="diary" data-c="diary" title="Show the diary"></button>
-      <button id="bone" data-c="bone" hidden></button>
+      <button id="bone" data-c="bone" title="One comes with each new day, with each badge and with everything that works again" hidden>
+        <span>Give a bone</span><span>Bone</span> <i></i>
+      </button>
     </div>
     <script type="module" src="${address('dist', 'page.js')}"></script>
   </body>

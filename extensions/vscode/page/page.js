@@ -1,5 +1,5 @@
-// The page in the side bar: the dogs, what they have to say, and what can be clicked. After a moment without news the
-// dog lies down and sleeps, and then nothing runs any more: a sleeping dog costs nothing.
+// The page in the side bar: the dogs, what they have to say, and what can be clicked. A few minutes after the last sign of
+// somebody the dog lies down and sleeps, and then nothing runs any more: a sleeping dog costs nothing.
 import { Pack } from './pack.js';
 import { ALBUM, SCENES } from './scenes.js';
 import { Stage } from './stage.js';
@@ -11,7 +11,9 @@ const scene = $('#scene');
 const stage = new Stage(scene, $('#dog'), $('#news'), {
   keep() {
     const d = pack.here;
-    if (d) vscode.setState({ dog: d.breed.id, rest: d.rest, x: d.x, face: d.face });
+    if (!d) return;
+    vscode.setState({ dog: d.breed.id, rest: d.rest, x: d.x, face: d.face });
+    if (due && !d.queue.length) feed(); // it had to come in first
   },
   fail(e) {
     console.error(e);
@@ -21,7 +23,7 @@ const stage = new Stage(scene, $('#dog'), $('#news'), {
 const met = new Set();
 const pack = new Pack(stage, document.body.dataset.dogs, vscode.getState(), (scene) => {
   lines(); // it may be another word
-  if (met.has(scene) || !ALBUM.includes(scene)) return;
+  if (!stage.there || met.has(scene) || !ALBUM.includes(scene)) return;
   met.add(scene);
   vscode.postMessage({ met: scene });
 });
@@ -29,6 +31,7 @@ const fail = (e) => stage.fail(e);
 let name = '';
 let news = { is: 'quiet' };
 let pals = [];
+let due = false; // a bone is waiting for the dog to come
 
 // ---- what the page says
 const buttons = document.querySelectorAll('#acts button');
@@ -102,14 +105,16 @@ function lines() {
 /** The line of the diary: the streak, and what was written today. */
 function diary({ streak, today: { me, ai }, bones }) {
   const number = (n) => n.toLocaleString('en');
-  $('#diary').textContent = join(
-    [streak && `${streak}-day streak`, me + ai && `${number(me + ai)} lines today`],
-    ', ',
+  // in pieces, so that a narrow view leaves out the last of them and cuts none in two
+  const span = (text) => Object.assign(document.createElement('span'), { textContent: text });
+  const lines = me + ai && [span(`${number(me + ai)} line${me + ai > 1 ? 's' : ''}`), ' ', 'today'];
+  $('#diary').replaceChildren(
+    ...[streak && [span(`${number(streak)}-day streak`), ' '], lines].filter(Boolean).flat(),
   );
   $('#diary').title =
     `${number(me)} lines by hand and ${number(ai)} by Claude today. Click to open the diary.`;
   const bone = $('#bone');
-  bone.textContent = `Give a bone (${bones})`;
+  bone.querySelector('i').textContent = `(${number(bones)})`;
   bone.hidden = !bones;
 }
 const label = () => {
@@ -167,6 +172,7 @@ addEventListener('message', ({ data: m }) => {
 
 // ---- what can be clicked
 const pet = (d) => {
+  pack.stir();
   if (d && d.scene !== SCENES.tracking && !(d.clip === 'pet' && d.at < 20) && d.clips.pet) {
     d.act(['pet']);
   } else if (d?.small) {
@@ -193,13 +199,25 @@ function hit(u, v) {
 /** A ball for this dog, unless it has one or has something better to do. */
 const toss = (d, u, v) => {
   if (!d?.clips.trot || d.leaving || stage.quiet || d.scene === SCENES.tracking) return;
+  pack.stir();
   if (!d.ball || d.ball.lies) d.fetch(u, v);
 };
 /** The bone comes flying from the side the dog looks at. */
-const feed = () => {
+function feed() {
   const d = pack.here;
-  if (d) d.fetch(stage.W / 2 + d.x + d.face * 20, stage.H / 3, 'bone');
-};
+  due = !d || d.leaving;
+  if (due) return;
+  if (stage.quiet) {
+    d.lay('bone');
+  } else if (d.ball?.thing) {
+    d.more++;
+  } else {
+    // away from the other dogs, if there are some
+    const outside = d.x < 0 ? -1 : 1;
+    const side = stage.places > 1 ? outside : d.face;
+    d.fetch(stage.W / 2 + d.x + side * 44, stage.H / 3, 'bone');
+  }
+}
 // A click on a dog pets it, and one beside it throws a ball.
 scene.addEventListener('click', (e) => {
   const r = scene.getBoundingClientRect();
@@ -234,7 +252,7 @@ scene.addEventListener('keydown', (e) => {
   }
 });
 const ask = (e) => {
-  const c = e.target.dataset?.c;
+  const c = e.target.closest('[data-c]')?.dataset.c;
   if (c) vscode.postMessage({ do: c });
 };
 $('#acts').addEventListener('click', ask);

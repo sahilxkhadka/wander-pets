@@ -23,6 +23,8 @@ export interface Pal {
 /** So long is what an agent has done news, and so long it keeps its place afterwards. */
 const SEEN = 45_000;
 const STAYS = 5 * 60_000;
+/** No turn counts for longer than that. */
+const LONGEST = 4 * 3_600_000;
 
 export abstract class Agent {
   abstract readonly id: string;
@@ -37,6 +39,8 @@ export abstract class Agent {
   asked = 0;
   /** Nothing has happened that somebody wants to know. */
   protected hidden = false;
+  /** So many milliseconds of this turn it has waited for answers. */
+  private waited = 0;
   /** When something about it changes by itself. */
   next = Infinity;
   private word?: string;
@@ -53,16 +57,24 @@ export abstract class Agent {
     this.began = at;
     this.over = 0;
     this.asked = 0;
+    this.waited = 0;
     this.word = this.last.at > Date.now() - 3000 ? this.last.word : undefined;
   }
   protected ends(): void {
     this.over = Date.now();
+    this.answered(this.over);
     this.seen = this.agents.focused ? this.over : 0;
     this.word = undefined;
   }
-  /** A turn is over: that goes into the diary. */
-  protected kept(): void {
-    this.agents.dog.diary.add({ turns: 1, ms: Math.max(this.over - this.began, 0) });
+  private answered(t: number): void {
+    if (this.asked) this.waited += t - this.asked;
+    this.asked = 0;
+  }
+  /** A turn is over: that goes into the diary. id: a name for it, if other windows know it too. */
+  protected kept(id?: string): void {
+    // a computer that was shut in the middle of it has slept, not worked
+    const ms = Math.min(Math.max(this.over - this.began - this.waited, 0), LONGEST);
+    this.agents.dog.diary.add({ turns: 1, ms }, id);
   }
   /** The word that it shows while it works. It may come a moment before anything else is known of a turn. */
   mutters(word: string): void {
@@ -84,7 +96,7 @@ export abstract class Agent {
     const now = this.now(t);
     const old = !!over && !!seen && t - seen >= SEEN;
     if (over && seen) this.next = Math.min(this.next, seen + (old ? STAYS + 1 : SEEN));
-    if (now.job !== 'ask') this.asked = 0;
+    if (now.job !== 'ask') this.answered(t);
     else this.asked ||= t;
     return {
       id: this.id,

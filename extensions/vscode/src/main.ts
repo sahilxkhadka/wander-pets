@@ -1,6 +1,6 @@
 // The part that is always there. It is small on purpose: it registers a few listeners and then sleeps.
-// Everything that takes work is in work.js, which is loaded the first time a check runs or a command fails, and in
-// agent.js, which is loaded the first time Claude Code or another agent is at work here.
+// Everything that takes work is in work.js, which is loaded the first time a check runs, a command fails, the view opens or
+// a badge is won, and in agent.js, which is loaded the first time Claude Code or another agent is at work here.
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -125,9 +125,10 @@ export class Dog {
     const s = this.diary.summary;
     if (!s?.streak) return '';
     const { me, ai } = s.today;
-    return `${s.streak}-day streak. Lines today: ${me} by hand, ${ai} by Claude`;
+    const number = (n: number) => n.toLocaleString('en');
+    return `${number(s.streak)}-day streak. Lines today: ${number(me)} by hand, ${number(ai)} by Claude`;
   }
-  private dayChanged(won: string[]): void {
+  dayChanged(won: string[] = []): void {
     const { bar } = this;
     if (bar.command === 'wanderPets.menu' && !bar.backgroundColor && !this.sign) {
       bar.tooltip = join(['Wander Pets: nothing is broken', this.today]);
@@ -135,20 +136,24 @@ export class Dog {
     if (won.length) this.work.won(won);
     this.worker?.day();
   }
+  /** Is this a file that somebody writes line by line? */
+  private counts({ uri }: vscode.TextDocument): boolean {
+    return (
+      (uri.scheme === 'file' || uri.scheme === 'vscode-remote') &&
+      isOurs(vscode.workspace.asRelativePath(uri, false))
+    );
+  }
   /** This file is as somebody else has left it: from here on new lines are written by hand. */
   private reads(doc: vscode.TextDocument): void {
-    const { scheme, fsPath } = doc.uri;
-    if ((scheme === 'file' || scheme === 'vscode-remote') && !doc.isDirty) {
-      this.diary.look(fsPath, doc);
-    }
+    if (!doc.isDirty && this.counts(doc)) this.diary.look(doc.uri.fsPath, doc);
   }
-  /** Claude has changed a file. If it is open here too, VS Code reads it again in a moment. result: what the tool said. */
-  wrote(file: string, result: unknown): void {
-    this.diary.add({ ai: isOurs(file) ? written(result) : 0 });
-    setTimeout(() => {
-      const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath === file);
-      if (doc) this.reads(doc);
-    }, 1500);
+  saves(doc: vscode.TextDocument): void {
+    if (this.counts(doc)) this.diary.saves(doc.uri.fsPath);
+  }
+  /** Claude has changed a file. result: what the tool said. id: of the call. */
+  wrote(file: string, result: unknown, id: string): void {
+    if (!this.near(file) || !isOurs(vscode.workspace.asRelativePath(file, false))) return;
+    this.diary.add({ ai: written(result) }, id);
   }
 
   // ---- the agents
@@ -192,15 +197,17 @@ export class Dog {
   }
   /** Is this one of the open folders, or in one? */
   near(dir: string): boolean {
-    return (vscode.workspace.workspaceFolders ?? []).some(({ uri }) => {
-      let root = uri.fsPath;
-      try {
-        root = fs.realpathSync.native(root);
-      } catch {
-        /* as it is, then */
-      }
+    const within = (root: string) => {
       const rel = path.relative(root, dir);
       return !/^\.\.(?:[\\/]|$)/.test(rel) && !path.isAbsolute(rel);
+    };
+    return (vscode.workspace.workspaceFolders ?? []).some(({ uri }) => {
+      if (within(uri.fsPath)) return true;
+      try {
+        return within(fs.realpathSync.native(uri.fsPath));
+      } catch {
+        return false;
+      }
     });
   }
   /** The view has been opened or closed. */
@@ -335,7 +342,7 @@ export class Dog {
   stored(doc: vscode.TextDocument): void {
     this.saved = Date.now();
     this.worker?.stored(doc);
-    if (doc.uri.scheme !== 'untitled') this.diary.saved(doc.uri.fsPath, doc);
+    if (this.counts(doc)) this.diary.saved(doc.uri.fsPath, doc);
     this.worker?.stir();
     const e = vscode.window.activeTextEditor;
     if (e?.document === doc) this.mark(e, true);
@@ -366,6 +373,10 @@ export class Dog {
     } satisfies Kept);
   }
   focus(on: boolean): void {
+    if (on) {
+      this.diary.write(); // another window may have written into it, and it may be another day
+      this.dayChanged();
+    }
     this.agency?.focus(on);
     this.worker?.there(on);
     if (!on) {
@@ -439,9 +450,11 @@ export function activate(ctx: vscode.ExtensionContext): void {
       focused = e.focused;
       dog.focus(focused);
     }),
+    workspace.onWillSaveTextDocument((e) => dog.saves(e.document)),
     workspace.onDidSaveTextDocument((d) => dog.stored(d)),
     workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('wanderPets.followAgents')) dog.follow();
+      if (e.affectsConfiguration('wanderPets.diary')) dog.dayChanged();
     }),
     { dispose: () => dog.forget() },
     window.registerWebviewViewProvider('wanderPets.view', {

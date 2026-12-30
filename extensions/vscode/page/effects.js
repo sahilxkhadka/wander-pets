@@ -274,7 +274,7 @@ export const FX = {
   },
   gears: {
     front(b, t, s) {
-      const x = s.front(25, 32);
+      const x = s.front(25, 38);
       b.big('gears', t, x, s.floor - 28);
       steam(b, t, x + 12, s.floor - 31, 'g');
       if (mod(t, 6) < 2) {
@@ -406,7 +406,7 @@ export const FX = {
     },
   },
   dig: {
-    front(b, t, s) {
+    back(b, t, s) {
       const x = s.front(24, 0);
       const n = min(t / 4, 4);
       for (let i = 0; i < 14; i++) {
@@ -419,7 +419,12 @@ export const FX = {
         );
         b.dot(X, Y, i % 3 ? 'c' : 'C', i % 2 ? 2 : 1, i % 2 ? 2 : 1);
       }
-      if (n > 0.8) b.big('heap', 0, s.x - s.face * 44 - 14, s.floor - min(n * 2.4, 9));
+      // it leaves the heap behind, and there comes another one
+      const far = mod(s.gone + 24, 100);
+      const high = min(n * 2.4, far * 0.6, 9);
+      if (high > 2) b.big('heap', 0, s.x - s.face * (20 + far) - 14, s.floor - high);
+    },
+    front(b, t, s) {
       if (t > 14) b.big('bone', 0, s.front(22, 24), s.floor - 12 - min((t - 14) * 2, 4));
     },
   },
@@ -743,13 +748,15 @@ function road(b, s, near) {
   }
 }
 function flock(b, t, s, near) {
+  const room = s.face > 0 ? s.W - s.x : s.x;
+  const ahead = min(37, room - 38); // all of them can be seen in a narrow view too
   for (let i = 0; i < 3; i++) {
     if (i % 2 === near) {
       const hop = abs(sin(t * 0.8 + i * 1.3));
       b.big(
         'sheep',
         s.moving ? t * 2 + i : 0,
-        s.x + s.face * (37 + i * 10) - 13 + sin(t * 0.3 + i * 2) * 3,
+        s.x + s.face * (ahead + i * 10) - 13 + sin(t * 0.3 + i * 2) * 3,
         s.floor - 16 - (s.moving ? hop * 6 : 0) - (near ? 0 : 6),
         { flip: s.face < 0 },
       );

@@ -10,6 +10,8 @@ export interface Run {
   output: string;
   /** It was a task: its errors may be in the Problems list. */
   task?: boolean;
+  /** An agent has run it: other windows may hear of it too, under this name. */
+  id?: string;
 }
 
 const START = 32 * 1024;

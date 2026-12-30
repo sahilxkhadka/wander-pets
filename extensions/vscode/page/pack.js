@@ -183,8 +183,11 @@ export class Pack {
     }
     // the dog that lives here plays an agent as well
     if (![...this.dogs.values()].includes(here)) {
-      const p = this.pals.find(({ id }) => !this.dogs.has(id));
+      const p = this.pals.find(({ id }) => !this.dogs.has(id)) ?? this.pals[0];
       if (p) {
+        // its own agent has gone: it takes over from another dog, which leaves
+        const other = this.dogs.get(p.id);
+        if (other) this.off(other);
         this.dogs.set(p.id, here);
         here.pal = null;
       }

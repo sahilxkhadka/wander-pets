@@ -52,7 +52,7 @@ export class View {
     private readonly root: vscode.Uri,
     act: (c: Command) => void,
     go: (agent: string) => void,
-    looked: () => void,
+    looked: (ready: boolean) => void,
     met: (scene: string) => void,
     closed: () => void,
   ) {
@@ -73,7 +73,7 @@ export class View {
           this.who();
           this.post({ there: vscode.window.state.focused });
           this.post(this.last);
-          looked();
+          looked(true);
         } else if (m.do) {
           act(m.do);
         } else if (m.go) {
@@ -82,7 +82,7 @@ export class View {
           met(m.met);
         }
       }),
-      v.onDidChangeVisibility(looked),
+      v.onDidChangeVisibility(() => looked(false)),
       vscode.workspace.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration('wanderPets.dog')) kennel.look();
         else if (e.affectsConfiguration('wanderPets')) this.who();
@@ -126,6 +126,9 @@ export class View {
   tell(n: News): void {
     this.last = n;
     this.post(n);
+  }
+  get visible(): boolean {
+    return this.v.visible;
   }
   /** A closed view has no page, and nobody to tell. */
   post(m: object): void {

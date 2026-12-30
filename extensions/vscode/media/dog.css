@@ -267,13 +267,30 @@ body.day #day {
 #day #diary {
   flex: 0 1 auto;
   min-width: 0;
+  height: 21px;
+  white-space: normal; /* what does not fit goes to a second line that nobody sees */
+}
+#diary span {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+#diary span + span::before {
+  content: '· ';
 }
 #day #bone {
   flex: none;
   color: var(--vscode-textLink-foreground);
 }
-#day #bone[hidden] {
+#day #bone[hidden],
+#bone span + span {
   display: none;
+}
+#bone i {
+  font-style: normal;
 }
 #day button:hover {
   text-decoration: underline;
@@ -284,7 +301,7 @@ body.day #day {
 #news:is([data-is='broken'], [data-is='found'], [data-is='tracking']) ~ #day,
 #pack.many ~ #day,
 #pack:not(:empty) ~ .low[data-rows='1'] ~ #day,
-#pack:empty ~ .low:not([data-is='quiet']) ~ #day {
+#pack:empty ~ .low:not([data-is='quiet'], [data-rows='3']) ~ #day {
   display: none !important;
 }
 /* in a low view it takes the place of the words for a quiet day */
@@ -294,8 +311,18 @@ body.day #day {
 body.day #news.low[data-is='quiet'] {
   display: none;
 }
-/* beside an agent it takes the last of the lines there is room for */
-#pack:not(:empty) ~ .low ~ #day {
+/* below other words it takes the last of the lines there is room for */
+body.day #pack:not(.many):has(~ .low:not([data-rows='1'])),
+body.day
+  #news.low:not([data-is='quiet'])[data-rows='3']:not(
+    [data-is='broken'],
+    [data-is='found'],
+    [data-is='tracking']
+  ) {
+  padding-bottom: 0;
+}
+#pack:not(:empty) ~ .low ~ #day,
+.low:not([data-is='quiet']) ~ #day {
   padding-top: 0;
 }
 body.day #pack:not(.many):has(~ .low) div {
@@ -305,4 +332,22 @@ body.day #pack:not(.many):has(~ .low[data-rows='2']) div {
   display: block;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* there the numbers need the room */
+@media (max-width: 339px) {
+  #bone span {
+    display: none;
+  }
+  #bone span + span {
+    display: inline;
+  }
+}
+@media (max-width: 259px) {
+  #news:not(.low) ~ #day {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  #news:not(.low) ~ #day #diary {
+    flex: 1 0 100%;
+  }
 }

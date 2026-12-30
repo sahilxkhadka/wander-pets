@@ -4,9 +4,9 @@
 
 A dog with more to do, and a diary.
 
-- **It goes on for as long as Claude does.** Until now the dog played one scene for a whole turn and moved less and less, and beside the panel of Claude Code, which does not tell it a word, it soon stood still. Now it performs every few seconds and takes another word about every half minute, from all 187 that Claude Code uses. On battery it goes on at half the pace instead of standing still.
+- **It goes on for as long as Claude does.** Until now the dog played one scene for a whole turn and moved less and less, and beside the panel of Claude Code, which does not tell it a word, it soon stood still. Now it performs every few seconds and takes another word about every twenty seconds, from all 187 that Claude Code uses. On battery it goes on at half the pace instead of standing still.
 - **A life of its own.** When nobody has a job for it, it strolls about, follows its nose, fetches its ball or asks for a paw. It falls asleep four minutes after the last sign of you, and wakes up when you save a file or come back to the window.
-- **A diary.** Your streak, where up to two days off in a row are fine, the lines written by hand and by Claude, how long your agents worked, half a year at a glance, 17 badges, and an album of the scenes you have seen. _Show the Diary_ opens it, and so does a click on the line below the dog. It holds only numbers and stays on your computer. `wanderPets.diary` turns it off.
+- **A diary.** Your streak, where up to two days off in a row are fine, the lines written by hand and by Claude, how long your agents worked, half a year at a glance, 17 badges, and an album with a picture of every scene you have seen. _Show the Diary_ opens it, and so does a click on the line below the dog. It holds only dates, numbers, badges and scenes, and stays on your computer. `wanderPets.diary` turns it off.
 - **Bones.** There is one for every new day, for every badge, and for everything that broke and works again. _Give a bone_ below the dog throws it one.
 - If you liked the dog better the way it was, set `wanderPets.motion` to `calm`.
 

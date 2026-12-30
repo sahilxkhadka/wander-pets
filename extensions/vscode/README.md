@@ -4,7 +4,7 @@
 
 ![Claude Code fixes a bug in the terminal. The dog stirs a pot, watches the test lamp, brings back a ball, and calls when Claude asks for permission.](images/demo.gif)
 
-It is made for people who already have a lot running. Until there is something to do, only 17 KB of it are loaded. There is nothing to set up, and nothing leaves your computer.
+It is made for people who already have a lot running. Until there is something to do, only 18 KB of it are loaded. There is nothing to set up, and nothing leaves your computer.
 
 ## While your agent works
 
@@ -12,7 +12,7 @@ It is made for people who already have a lot running. Until there is something t
 
 ![Fifteen of the scenes, among them Simmering, Moonwalking, Orbiting, Enchanting, Herding and Sailing](images/verbs.png)
 
-**It does not stop.** The dog performs for as long as Claude works. When Claude thinks for long, the dog goes on to other words, so that a turn of ten minutes takes it through some twenty scenes. The panel of Claude Code keeps its words to itself, so there the dog picks its own from the same 187.
+**It does not stop.** The dog performs for as long as Claude works. When Claude thinks for long, the dog goes on to other words, so that a turn of ten minutes takes it through some thirty scenes. The panel of Claude Code keeps its words to itself, so there the dog picks its own from the same 187.
 
 **It shows the work.** With glasses on it reads the file that Claude reads. When Claude runs your tests, a lamp beside the dog turns green or red. Below it stands what is going on: _runs npm test_, _reads cart.js_.
 
@@ -33,11 +33,11 @@ The dog keeps a diary of your days. The line below it says how today is going, a
 ![The diary: a streak of 33 days, the lines of two weeks by hand and by Claude, half a year in squares, and badges](images/diary.png)
 
 - **A streak** that knows what a weekend is: up to two days off in a row do not end it.
-- **Lines written**, by hand and by Claude, for each day. A line counts when it is new in its file. Blank lines do not count, and neither does moving a line in or out. Nothing listens to your typing for that: the dog compares when you save. What Claude's helpers write is not counted, and what other agents write is not either, or counts as by hand if you save the file afterwards.
+- **Lines written**, by hand and by Claude, for each day. A line counts when it is new in its file. Blank lines do not count, and neither does moving a line in or out. Nothing listens to your typing for that: the dog compares when you save. So by hand means saved in this editor, and what is pasted, completed or written by an agent inside the editor counts too. What git or an agent in the terminal writes to the disk does not. Claude's lines are those of its editing tools, without what its helpers or its shell commands write.
 - **17 badges**, from the first walk to a streak of 100 days, and an album of the scenes you have seen.
 - **Bones**, one for every new day, for every badge, and for everything that broke and works again. _Give a bone_ throws the dog one.
 
-It holds only numbers, no code and no names of files, and stays on your computer. The setting `wanderPets.diary` turns it off.
+There is one diary for all your projects. It holds only dates, numbers, badges and scenes, no code and no names of files, and stays on your computer, or on the other one if you work over Remote. The setting `wanderPets.diary` turns it off. To begin a new one, delete `diary.json` in the folder `User/globalStorage/wander-pets.wander-pets` of VS Code.
 
 ## When something breaks
 
@@ -92,7 +92,7 @@ When nobody works, a dog that finds something to do by itself takes about 4 %. F
 - To follow Claude Code, the dog reads what Claude Code itself writes down on your computer in `~/.claude`: the small files that say whether a session is at work, and the log of the sessions in this project. It changes nothing there and installs no hooks. If you do not want that, turn off `wanderPets.followAgents`.
 - It writes nothing into your git repository: no commits, no stash, no branches, no hooks. What it remembers is in VS Code's own storage for the folder. Files that git ignores and new files over 1 MB are left out. When it has grown to 200 MB, the dog starts afresh.
 - Tracking runs your own command again, so it asks you the first time for each command. If the command does something outside of the project, such as writing to a database, it does that every time.
-- In folders you have not trusted it only follows your agents and takes you to the line. It remembers nothing and runs nothing.
+- In folders you have not trusted it only follows your agents and takes you to the line. It remembers no code and runs nothing.
 
 ## Good to know
 

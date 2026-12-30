@@ -15,6 +15,7 @@ npm run paint look rusty wag,sit     # look at a dog without a browser: look.png
 - **Nothing leaves the computer.** No requests, no telemetry.
 - The side bar page of VS Code (`extensions/vscode/page`) has no framework on purpose. React is for the web app, the Chrome panel and the dog maker.
 - `packages/assets/film`, `packages/assets/cutout`, `packages/assets/pixel` and `extensions/vscode/pictures` are made by `npm run paint`. Never edit them by hand, and paint only the clips that have changed.
+- `extensions/vscode/media/album*` are the pictures of the diary. `npm run build && npm run album -w wander-pets` takes them from the page after a scene has changed.
 - `packages/engine/src/painter/fur.wasm` is built from `fur.c` with `npm run build:wasm -w packages/engine`. A test compares them.
 - A trick must begin and end in one of the rests with exactly the same pose. See [docs/add-a-trick.md](docs/add-a-trick.md).
 - Dogs that come from outside go through `clean()` or `fromCode()`.

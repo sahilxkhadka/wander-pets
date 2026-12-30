@@ -47,6 +47,7 @@ export class Session extends Agent {
   /** When this turn was first noticed, what it does between its calls, whether the model has said anything, whether
    * that was its last word, and why it does not answer. */
   private since = 0;
+  private prompt?: string; // a name for the turn that every window knows
   private says: Job = 'think';
   private spoke = false;
   private ended = false;
@@ -119,6 +120,7 @@ export class Session extends Agent {
     const at = asked ?? t;
     this.since = t;
     this.begins(at < t && (!this.turn || t - at < 5000) ? at : t);
+    this.prompt = this.began === asked ? `${this.state.sessionId} ${asked}` : undefined;
     this.says = 'think';
     this.spoke = false;
     this.ended = false;
@@ -179,7 +181,7 @@ export class Session extends Agent {
     if (this.latest?.status === 'busy') return this.finish(); // it goes on at once
     this.ends();
     this.hidden = !this.spoke && this.over - this.since < 1300; // a command like /context is nothing to tell
-    if (!this.hidden) this.kept();
+    if (!this.hidden) this.kept(this.prompt);
     this.stop();
     this.calls.clear();
     this.helpers.clear();
@@ -286,7 +288,7 @@ export class Session extends Agent {
     if (call.file && !r.is_error) {
       this.files.add(call.file);
       if (!DOCS.test(call.file)) this.wrote = at;
-      if (!old) this.agents.dog.wrote(call.file, more);
+      if (!old) this.agents.dog.wrote(call.file, more, r.tool_use_id);
       this.agents.wrote = Math.max(this.agents.wrote, at);
     }
     if (call.job === 'test') this.ran(call, r, more, at, old);
@@ -308,7 +310,8 @@ export class Session extends Agent {
       what: `${short(b.command, 30)} ${code ? 'fails' : 'passes'}`,
       till: Date.now() + FLASH,
     };
-    const run: Run = { command: b.command, cwd: there.cwd, started: call.at, code, output };
+    const id = r.tool_use_id;
+    const run: Run = { id, command: b.command, cwd: there.cwd, started: call.at, code, output };
     if (code) {
       this.broken = run;
       return;

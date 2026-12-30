@@ -292,7 +292,7 @@
             "Still"
           ],
           "enumDescriptions": [
-            "Performs for as long as an agent works, with another scene every half minute, and finds something to do in between",
+            "Performs for as long as an agent works, with another scene about every twenty seconds, and finds something to do in between",
             "Moves for a few seconds when something new happens, then holds still. Takes less of the processor",
             "Nothing moves by itself: the picture only changes with the news"
           ],
@@ -327,7 +327,7 @@
         "wanderPets.diary": {
           "type": "boolean",
           "default": true,
-          "description": "Keep a diary: on which days you worked, how many lines were written by hand and by Claude, badges and bones. Only numbers, and only on this computer.",
+          "description": "Keep a diary: on which days you worked, how many lines were written by hand and by Claude, badges and bones. No code and no names of files, and only on this computer.",
           "order": 9
         }
       }
@@ -337,6 +337,7 @@
     "dev": "node tools/build.mjs --watch",
     "build": "node tools/build.mjs",
     "check": "tsc -p .",
+    "album": "node tools/album.mjs",
     "package": "npm run check && npm run build && node tools/vsix.mjs"
   },
   "devDependencies": {

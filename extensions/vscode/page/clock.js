@@ -76,3 +76,5 @@ export function until(due) {
 }
 /** The computer has too much to do. For a minute nothing moves here then. */
 export const busy = () => now() < rest;
+/** Until when that goes on, or for ever if nothing keeps it. */
+export const rested = () => (busy() ? rest + 50 : Infinity);

@@ -293,7 +293,12 @@ export const CLAUDE = (
   'Wandering Warping Whatchamacalliting Whirlpooling Whirring Whisking Wibbling Working Wrangling Zesting Zigzagging'
 ).split(' ');
 const one = (all) => all[Math.floor(Math.random() * all.length)];
-const WORDS = Map.groupBy(CLAUDE, (w) => VERBS.get(plain(w)));
+// without Map.groupBy: src/book.ts takes this file along to the Node of older versions of VS Code
+const WORDS = new Map();
+for (const w of CLAUDE) {
+  const scene = VERBS.get(plain(w));
+  WORDS.set(scene, [...(WORDS.get(scene) ?? []), w]);
+}
 /** The scenes for Claude's words. The diary has a place for each of them. */
 export const ALBUM = [...WORDS.keys()];
 export const nameOf = (scene) => WORDS.get(scene)[0];

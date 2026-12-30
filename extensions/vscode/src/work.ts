@@ -133,10 +133,19 @@ export class Work {
   private checked = new Set<string>();
 
   // ---- a command has ended
+  private checking = false;
   running(command: string): void {
-    if (isCheck(command)) this.view?.tell({ is: 'running', title: short(command) });
+    if (!isCheck(command)) return;
+    this.checking = true;
+    if (this.calm) {
+      // that was the good news before
+      this.settle();
+      if (!this.trouble && this.dog.bar.command !== 'wanderPets.back') this.dog.quiet();
+    }
+    this.view?.tell({ is: 'running', title: short(command) });
   }
   stopped(): void {
+    this.checking = false;
     this.refresh();
   }
   /** What the agents are doing, and whether the window is in front: only the view wants to know. */
@@ -160,27 +169,45 @@ export class Work {
     this.stirred = Date.now();
     this.view.post({ stir: true });
   }
-  /** New badges. The dog celebrates, unless there is something more important. */
+  /** New badges. The dog celebrates them when there is nothing more important. */
   won(ids: string[]): void {
-    if (this.trouble || this.tracking || this.calm || this.dog.sign?.call) return;
-    const [first, ...more] = BADGES.filter(({ id }) => ids.includes(id));
+    this.prizes.push(...ids);
+    this.prize();
+  }
+  private prizes: string[] = [];
+  private prize(): void {
+    const { trouble, tracking, calm, checking, prizes } = this;
+    if (trouble || tracking || calm || checking || this.dog.sign?.call) return;
+    const [first, ...more] = BADGES.filter(({ id }) => prizes.includes(id));
     if (!first) return;
-    const title = `${first.name}${more.length ? ` and ${some(more.length, 'more badge')}` : ''}`;
+    this.prizes = [];
+    const title = more.length
+      ? `${more.length + 1} new badges: ${first.name} and ${more.length} more`
+      : `New badge: ${first.name}`;
     if (!this.dog.sign && this.dog.bar.command !== 'wanderPets.back') {
       this.dog.bar.text = `$(wander-pets) ${title}`;
     }
-    this.cheer({ is: 'prize', title, text: `${first.how}. A bone for the dog.` });
+    this.cheer({
+      is: 'prize',
+      title,
+      text: `${first.how}. ${more.length ? `${more.length + 1} more bones` : 'One more bone'} in the bowl.`,
+    });
   }
   /** Good news stay for a moment. */
   private cheer(news: News): void {
     this.view?.tell(news);
-    clearTimeout(this.calm);
+    this.settle();
     this.calm = setTimeout(() => {
       this.calm = undefined;
       if (this.trouble) return;
       if (this.dog.bar.command !== 'wanderPets.back') this.dog.quiet();
       this.view?.tell({ is: 'quiet' });
+      this.prize();
     }, 8000);
+  }
+  private settle(): void {
+    clearTimeout(this.calm);
+    this.calm = undefined;
   }
   private book?: vscode.WebviewPanel;
   private showBook(): void {
@@ -213,29 +240,34 @@ export class Work {
     const five = id in DOGS ? id : 'bodhi';
     const html = bookPage(this.dog.diary.pages, {
       source: webview.cspSource,
-      css: at('media', 'diary.css'),
+      css: ['diary.css', 'album.css'].map((f) => at('media', f)),
       face: own ? own.face : at('dist', 'assets', 'img', `${five}-face.webp`),
       name: own?.name ?? (c.get<string>('name')?.trim() || DOGS[five]),
     });
     if (html !== this.written || !webview.html) webview.html = this.written = html;
   }
+  private treat = false; // a bone waits for the view to open
   private bone(): void {
-    if (!this.dog.diary.eat()) {
-      window.setStatusBarMessage(
-        'Wander Pets: no bones left. There is one for every new day, every badge, and everything that works again.',
-        6000,
-      );
-      return;
+    const { diary } = this.dog;
+    const say = (s: string) => window.setStatusBarMessage(`Wander Pets: ${s}`, 6000);
+    if (!diary.summary) {
+      say('the bones are in the diary, and that is turned off.');
+    } else if (!diary.eat()) {
+      say('no bones left. A new day, a badge or something that works again brings one.');
+    } else if (this.view?.visible) {
+      this.view.post({ bone: true });
+    } else {
+      this.treat = true;
+      void commands.executeCommand('wanderPets.view.focus');
     }
-    if (this.view) this.view.post({ bone: true });
-    else void commands.executeCommand('wanderPets.view.focus');
   }
 
   async worked(run: Run): Promise<void> {
-    this.dog.diary.add({ passed: 1 });
+    this.checking = false;
+    this.dog.diary.add({ passed: 1 }, run.id);
     const old = this.trouble;
     const fixed = !!old && (covers(run.command, old.command) || this.covered(old, run.command));
-    if (fixed) this.fixed(run.command);
+    if (fixed) this.fixed(run);
     else this.refresh();
     if (this.dog.saved > run.started) return; // it may have worked with the code from before that
     try {
@@ -263,6 +295,7 @@ export class Work {
   }
 
   async failed(run: Run): Promise<void> {
+    this.checking = false;
     let finds: Find[] = [];
     try {
       run = { ...run, cwd: (await this.home(run.cwd)) ?? run.cwd };
@@ -413,17 +446,19 @@ export class Work {
   }
 
   // ---- what the person sees
-  private fixed(command: string): void {
+  private fixed({ command, id }: Run): void {
     this.trouble = undefined;
     this.point();
     this.dog.quiet();
     this.dog.bar.text = `$(wander-pets) ${short(command, 30)} works again`;
-    this.dog.diary.add({ fixed: 1 });
+    this.dog.diary.add({ fixed: 1 }, id && `${id} fixed`);
     this.view?.tell({ is: 'fixed', title: `${short(command)} works again` });
-    clearTimeout(this.calm);
+    this.settle();
     this.calm = setTimeout(() => {
       this.calm = undefined;
-      if (!this.trouble) this.dog.quiet();
+      if (this.trouble) return;
+      this.dog.quiet();
+      this.prize();
     }, 8000);
   }
   refresh(): void {
@@ -433,7 +468,8 @@ export class Work {
     if (this.tracking) return;
     if (!t) {
       if (call || (!this.calm && bar.command !== 'wanderPets.back')) this.dog.quiet();
-      if (!this.calm) this.view?.tell({ is: 'quiet' });
+      if (!this.calm && !this.checking) this.view?.tell({ is: 'quiet' });
+      this.prize();
       return;
     }
     if (call) {
@@ -1092,9 +1128,12 @@ export class Work {
       this.dog.ctx.extensionUri,
       (c) => this.act(c),
       (id) => this.dog.agents.go(id),
-      () => {
+      (ready) => {
         this.dog.looked(v.visible);
         this.day();
+        if (!ready || !this.treat) return;
+        this.treat = false;
+        this.view?.post({ bone: true });
       },
       (scene) => this.dog.diary.meet(scene),
       () => {

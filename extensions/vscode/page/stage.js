@@ -229,6 +229,7 @@ export class Stage {
 
   // ---- painting
   all() {
+    if (!this.paper) return; // nothing has been laid out yet
     this.wiped = this.whole;
     changed();
   }
@@ -315,7 +316,13 @@ export class Stage {
     if (d.sheet?.length !== size) d.sheet = new Uint8Array(size);
     const now = strip.picture(at, d.sheet);
     const k = f / looks.FINE;
-    const head = floor(now.head * k);
+    const { hat, high } = this.hatOf(d);
+    const on = c.head;
+    // where it begins at the top, with its hat
+    const head = min(
+      floor(now.head * k),
+      high && on ? floor((on[at * 3 + 1] - c.top - high) * f) : 1e9,
+    );
     const foot = floor(now.foot * k);
     const my = c.y * k;
     let p = { grid: now.grid, w: strip.w, h: strip.h, coat: d.breed.coat };
@@ -326,7 +333,6 @@ export class Stage {
     if (p.y + head < f) p.y += min(f - p.y - head, max((H - 4) * f - p.y - foot, 0));
     else p.y = min(p.y, (H - 2) * f - foot); // it jumps as high as the room allows, and rolls on the floor
     const up = p.y / f - (H - FEET + c.top);
-    const on = c.head;
     const crown = on
       ? {
           x: x + d.face * on[at * 3],
@@ -347,7 +353,7 @@ export class Stage {
       head: crown,
       front: (dx, w) => (left ? min(x + dx, W - w - 1) : max(x - dx - w, 1)),
     };
-    const free = d.small || d.ball;
+    const free = d.small || d.ball || d.walks;
     const fx = free ? null : FX[scene.fx];
     const bend = free ? null : BEND[scene.bend];
     if (bend) {
@@ -363,39 +369,47 @@ export class Stage {
       looks.shade(p, this.paper, (H - 5) * f, T);
       back.used(p.x - 9 * f, (H - 11) * f, p.w + 18 * f, 11 * f);
     }
+    if (d.ball?.lies) this.ball(d, null, back);
     back.used(p.x - 1, p.y - 1, p.w + 2, p.h + 2);
     if (colours) looks.pixels(p, this.paper, p.coat, T);
     else if (look === 'dots') looks.dots(p, this.paper, p.coat, T);
-    const hat = d.small ? null : (scene.hat ?? d.hat);
     if (hat && scene.bend !== 'over' && scene.bend !== 'smoosh') {
       this.wear(d, hat, c, crown, up, x, front);
     }
     fx?.front?.(front, t, s);
-    if (d.ball) {
-      this.ball(
-        d.ball,
-        c.mouth && { x: x + d.face * c.mouth[at * 2], y: H - FEET + c.mouth[at * 2 + 1] + up },
-        front,
-      );
+    if (d.ball && !d.ball.lies) {
+      // only the trot says where its mouth is. When it is down, that is as far below its crown.
+      const { mouth, head } = d.clips.trot;
+      const m = c.mouth
+        ? { x: x + d.face * c.mouth[at * 2], y: H - FEET + c.mouth[at * 2 + 1] + up }
+        : { x: crown.x + d.face * (mouth[0] - head[0]), y: crown.y + mouth[1] - head[1] };
+      this.ball(d, m, front);
     }
     this.marks(d, front, x, !!hat);
   }
-  /** The ball: it flies and jumps on, or the dog has it in its mouth, or it lies there. */
-  ball({ held, lies, x, side, high, at, thing }, mouth, b) {
-    const { W, H } = this;
+  /** The ball: it flies and jumps on, or the dog has it in its mouth, or it lies there. A bone gets shorter while the
+   * dog is down with it. */
+  ball({ ball, clip, at: now, face, clips }, mouth, b) {
+    const { held, lies, x, side, speed, high, at, thing } = ball;
     const t = (performance.now() - at) / 1000;
-    if (thing) {
-      const flies = W / 2 + x + side * 95 * t;
-      const y = H - 9 - (held || lies ? 0 : bounce(high, t));
-      if (!held) b.big(thing, 0, (lies ? W / 2 + x : flies) - 12, y - 5);
-      else if (mouth) b.big(thing, 0, mouth.x - 12, mouth.y - 6);
-    } else if (held) {
-      if (mouth) b.art('ball', 0, mouth.x - 3, mouth.y - 3);
-    } else if (lies) {
-      b.art('ball', 0, W / 2 + x - 3, H - 9);
-    } else {
-      b.art('ball', 0, W / 2 + x + side * 95 * t - 3, H - 9 - bounce(high, t));
+    const u = held ? mouth.x : this.W / 2 + x + (lies ? 0 : side * speed * t);
+    const v = held ? mouth.y : this.H - 6 - (this.quiet && lies ? 0 : bounce(high, t));
+    if (!thing) {
+      b.art('ball', 0, u - 3, v - 3);
+      return;
     }
+    const bites =
+      held && clip === 'bow' ? [0.3, 0.45, 0.6].filter((s) => now > s * clips.bow.n) : [];
+    // what is left of it is what sticks out of its mouth
+    if (bites.length < 3) {
+      b.big(thing, bites.length, u - 12, v - (held ? 6 : 8), { flip: face > 0 });
+    }
+  }
+  /** What a dog wears, and how high above the crown of its head that begins. */
+  hatOf({ small, scene, hat: own }) {
+    const hat = small ? null : (scene.hat ?? own);
+    if (!hat || hat === 'glasses') return { hat, high: 0 };
+    return { hat, high: looks.size(hat)[1] - (hat === 'phones' ? 6 : 2) };
   }
   wear(d, hat, c, crown, up, x, b) {
     const { at, face } = d;
@@ -407,8 +421,8 @@ export class Stage {
       return;
     }
     if (!c.head) return;
-    const [w, h] = looks.size(hat);
-    b.art(hat, 0, crown.x - (w >> 1), crown.y - h + (hat === 'phones' ? 6 : 2), {
+    const [w] = looks.size(hat);
+    b.art(hat, 0, crown.x - (w >> 1), crown.y - this.hatOf(d).high, {
       lean: crown.lean,
       flip: face < 0,
     });

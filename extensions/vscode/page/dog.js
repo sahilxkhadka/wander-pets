@@ -1,7 +1,7 @@
-// One dog on the stage: its pictures, its moves, and what it is doing. It moves for a few seconds when something has
-// changed and then holds still, because most of the time nobody looks, and everybody needs the computer for something
-// else.
-import { BEAT, beat, changed, until } from './clock.js';
+// One dog on the stage: its pictures, its moves, and what it is doing. A lively dog performs for as long as an agent works,
+// and finds something to do by itself while somebody is there. A calm one moves for a few seconds when something has
+// changed and then holds still. Both sleep when nobody is there, because everybody needs the computer for something else.
+import { BEAT, beat, changed, rested, until } from './clock.js';
 import * as looks from './looks.js';
 import { SCENES } from './scenes.js';
 
@@ -16,6 +16,8 @@ for (const n of ['wag', 'jump', 'spin', 'bow', 'shake', 'go', 'trot', 'sniff']) 
   FROM[n] = TO[n] = 'stand';
 }
 for (const n of ['tilt', 'pet', 'gaze', 'wave', 'beg', 'five']) FROM[n] = TO[n] = 'sit';
+/** So many units high these moves are. In a low view there is no room for them, least of all with a hat. */
+const TALL = { jump: 90, beg: 78 };
 const FREE = [...RESTS, 'gaze', 'tilt', 'pet']; // these can be broken off at any moment, because only the head moves
 /** So long a lively dog stays awake after the last sign of somebody, in milliseconds. */
 const AWAKE = 4 * 60_000;
@@ -188,6 +190,7 @@ export class Dog {
   sign = false; // it says that something is broken
   hat = null; // what it wears when it has no other hat
   ball = null; // what it plays with
+  more = 0; // so many bones come after the one it has
 
   constructor(stage, breed, small = false) {
     this.stage = stage;
@@ -204,10 +207,15 @@ export class Dog {
   /** Can all of this clip be seen from where the dog is? */
   fits(n) {
     const { left: a, wide: w } = this.clips[n];
+    if (!this.small && TALL[n] + this.stage.hatOf(this).high > this.stage.H + 2) return false;
     return max(abs(this.x + this.face * a), abs(this.x + this.face * (a + w))) <= this.stage.W / 2;
   }
 
   // ---- moving
+  /** Has it run out of the view, after a ball? */
+  get away() {
+    return !this.leaving && !this.left && abs(this.x) > this.stage.W / 2;
+  }
   /** What it takes to make these moves from the rest the dog is in. A move is the name of a clip, or the same with something
    * to do afterwards: { play, then }, or a walk: { clip, to, from, out, then } or { mill }. */
   path(moves) {
@@ -231,11 +239,19 @@ export class Dog {
   /** Somebody is there: a lively dog stays awake for a while. */
   stir() {
     if (this.stage.lively && !this.small) {
+      const { scene, clip, queue, rest } = this;
       this.awake = now() + AWAKE;
-      if (this.scene.idle) this.next = min(this.next, now() + 9000);
-      if (this.scene.idle && this.rest === 'sleep') {
+      if (scene.idle) this.next = min(this.next, now() + 9000);
+      if (
+        scene.idle &&
+        (rest === 'sleep' || clip === 'down-sleep' || queue.at(-1) === 'down-sleep')
+      ) {
         this.looked = 0;
         this.next = now() + 4000;
+        if (rest !== 'sleep') {
+          this.queue = [];
+          this.hurry = clip === 'down-sleep';
+        }
       }
     }
     this.wake();
@@ -312,6 +328,7 @@ export class Dog {
       (k) => !fast || k % 2 === 0 || k === p.order.length - 1,
     );
     this.face = sign(to - x);
+    this.walks = true; // the things of its scene do not come along
     await this.play(
       p.n,
       shown.map((k) => p.order[k]),
@@ -320,6 +337,7 @@ export class Dog {
         this.x = x + this.face * at[shown[k]];
       },
     );
+    if (mine === this.turn) this.walks = false;
   }
   /** Somebody has thrown a ball from this point of the scene. It rolls out of the view on that side, and the dog brings
    * it back. thing: or a bone, which it eats then. */
@@ -328,6 +346,8 @@ export class Dog {
     const x = u - stage.W / 2;
     const side = x < this.x ? -1 : 1;
     const away = side * (stage.W / 2 + 46);
+    // it is out of the view before the dog is, however wide that is
+    const speed = max(95, (stage.W / 2 + 46 - side * x) / 0.7);
     this.act([
       {
         clip: 'trot',
@@ -344,22 +364,41 @@ export class Dog {
         to: home,
         fast: true,
         then: () => {
-          this.ball = { lies: true, thing, x: this.x + this.face * 29 };
+          if (!thing) this.ball = this.laid(); // it keeps the bone, and goes down with it
         },
       },
       ...(thing
         ? [
             {
-              play: 'bow', // down to it
+              play: 'bow',
               then: () => {
                 this.ball = null;
+                if (!this.more || this.scene.call) return;
+                this.more--;
+                this.fetch(stage.W / 2 + this.x + this.face * 20, stage.H / 3, thing);
               },
             },
             'wag',
           ]
         : one([['wag'], ['jump'], ['bow'], ['spin']].filter(([n]) => this.fits(n)))),
     ]);
-    this.ball = { x, side, thing, high: max(stage.H - 4 - v, 6), at: now() };
+    this.ball = { x, side, speed, thing, high: max(stage.H - 4 - v, 6), at: now() };
+  }
+  /** It has just fallen out of its mouth. thing: or it is no ball. */
+  laid(thing) {
+    const x = this.stage.within(this.x + this.face * 29, this.stage.W / 2 - 13);
+    return { lies: true, thing, x, high: 38, at: now() };
+  }
+  /** Where nothing may move, the bone lies before the dog for a moment, and then it is eaten. */
+  lay(thing) {
+    const ball = { ...this.laid(thing), high: 0 };
+    this.ball = ball;
+    this.fresh();
+    setTimeout(() => {
+      if (this.ball !== ball) return;
+      this.ball = null;
+      this.fresh();
+    }, 4000);
   }
   /** Walks on the spot for some seconds: the ground goes by instead. */
   async mill(n, mine) {
@@ -404,7 +443,12 @@ export class Dog {
       });
     };
     await steps(range(0, a));
-    while (mine === this.turn && this.scene === SCENES.tracking && !this.todo) {
+    while (
+      mine === this.turn &&
+      this.scene === SCENES.tracking &&
+      !this.todo &&
+      !this.stage.quiet
+    ) {
       await steps(range(a, b));
     }
     if (mine === this.turn) await steps(range(b, many));
@@ -415,6 +459,10 @@ export class Dog {
     const { stage, scene, queue } = this;
     if (queue.length) return queue.shift();
     if (stage.quiet) return null;
+    if (this.away) {
+      this.queue = this.path([{ clip: 'trot', to: this.home, fast: true }]);
+      return this.queue.shift();
+    }
     if (scene === SCENES.tracking) {
       this.queue = this.path(['sniff']);
       return this.queue.shift();
@@ -539,11 +587,15 @@ export class Dog {
   /** One move after the other, until somebody else takes over. */
   async run() {
     const mine = ++this.turn;
+    this.walks = false;
     this.wake();
     try {
       while (mine === this.turn) {
         if (this.todo) {
-          this.queue = this.path(this.todo);
+          // from outside it comes back before it does anything else
+          const home = this.away && !this.todo[0].clip;
+          const back = home ? [{ clip: 'trot', to: this.home, fast: true }] : [];
+          this.queue = this.path([...back, ...this.todo]);
           this.todo = null;
         }
         this.hurry = false;
@@ -566,9 +618,13 @@ export class Dog {
       await this.pause(min(this.next, this.awake, now() + 5000));
     }
   }
-  /** Nothing runs until there is news. */
+  /** Nothing runs until there is news, or until the computer has less to do again. */
   async wait(mine) {
     const { scene, stage } = this;
+    if (this.away) {
+      this.x = this.home;
+      stage.keep();
+    }
     const works = stage.quiet && (!scene.idle || scene.duty);
     const n = works ? (scene.pose ?? 'sit') : this.clip;
     if (this.clip !== n || !this.breed.strips.get(n)?.strip) {
@@ -581,7 +637,7 @@ export class Dog {
       }
     }
     this.fresh();
-    await this.pause(Infinity);
+    await this.pause(rested());
   }
   /** Makes one move. */
   async make(m, mine) {
@@ -594,7 +650,7 @@ export class Dog {
       await this.sniff(mine);
     } else {
       // with a ball to chase it moves twice as fast
-      const every = this.ball && !this.ball.lies ? 2 : 1;
+      const every = this.ball && !this.ball.lies && n !== 'bow' ? 2 : 1;
       const order = range(0, this.clips[n].n).filter((k) => k % every === 0);
       const canStop = FREE.includes(n) || n === 'down-sleep';
       await this.play(n, order, mine, null, canStop ? () => this.hurry : null);

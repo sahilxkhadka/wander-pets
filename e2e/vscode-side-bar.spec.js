@@ -66,8 +66,8 @@ test.describe('the dog', () => {
     await bar.open({ kept: sitting, motion: 'calm' });
     await expect(page.locator('#day')).toBeHidden();
     await bar.tell({ day: diary });
-    await expect(page.locator('#diary')).toHaveText('6-day streak, 1,450 lines today');
-    await page.getByRole('button', { name: 'Give a bone (3)' }).click();
+    await expect(page.locator('#diary')).toHaveText('6-day streak 1,450 lines today');
+    await page.getByRole('button', { name: 'Bone (3)', exact: true }).click();
     expect(await bar.told()).toEqual({ do: 'bone' });
     await bar.tell({ bone: true, day: { ...diary, bones: 0 } });
     await expect(page.locator('#bone')).toBeHidden();
@@ -78,6 +78,69 @@ test.describe('the dog', () => {
     expect(await bar.told()).toEqual({ do: 'diary' });
     await bar.tell({ day: null });
     await expect(page.locator('#day')).toBeHidden();
+  });
+
+  test('has a bone lying before it for a moment if nothing may move', async ({ bar }) => {
+    await bar.open({ kept: sitting, motion: 'still' });
+    const alone = await bar.look();
+    await bar.tell({ bone: true });
+    const bone = await bar.look();
+    expect(bone.right, 'it lies in front of the dog').toBeGreaterThan(alone.right + 0.05);
+    expect(bone.top, 'and not in the air').toBeCloseTo(alone.top, 2);
+    await bar.run(5);
+    expect(await bar.look()).toEqual(alone);
+  });
+
+  test('gets two bones one after the other', async ({ bar }) => {
+    await bar.open({ kept: sitting, motion: 'calm' });
+    await bar.tell({ bone: true });
+    await bar.run(1);
+    await bar.tell({ bone: true });
+    let eaten = 0;
+    let away = false;
+    for (let i = 0; i < 300; i++) {
+      await bar.run(0.1);
+      const gone = (await bar.look()).count < 500; // of the dog there are thousands
+      if (gone && !away) eaten++;
+      away = gone;
+    }
+    expect(eaten, 'so often it runs out of the view for one').toBe(2);
+  });
+
+  for (const [how, more] of [
+    ['nothing may move', { there: false }],
+    ['there is work', {}],
+  ]) {
+    test(`comes home if something happens while it is outside and ${how}`, async ({ bar }) => {
+      await bar.open({ kept: sitting });
+      await bar.tell({ bone: true });
+      let gone = false;
+      for (let i = 0; i < 60 && !gone; i++) {
+        await bar.run(0.1);
+        gone = (await bar.look()).count < 500;
+      }
+      expect(gone).toBe(true);
+      await bar.tell(more);
+      await bar.tell({ pack: [agent({ job: 'ask', what: 'may it push?' })] });
+      await bar.run(6);
+      expect((await bar.look()).count).toBeGreaterThan(500);
+      expect(Math.abs((await bar.kept()).x)).toBeLessThan(0.01);
+    });
+  }
+
+  test('of an agent that has gone takes over from another dog', async ({ bar, page }) => {
+    await page.setViewportSize({ width: 420, height: 300 });
+    await bar.open({ kept: sitting });
+    const other = agent({ id: 'b', title: 'Docs', word: 'Cooking' });
+    await bar.tell({ pack: [agent(), other] });
+    await bar.run(8);
+    const both = await bar.look();
+    await bar.tell({ pack: [other] });
+    await bar.run(12);
+    const one = await bar.look();
+    expect(one.right - one.left, 'one dog is not as wide as two').toBeLessThan(
+      (both.right - both.left) * 0.8,
+    );
   });
 
   test('is petted by a click, Enter and the space bar', async ({ bar, page }) => {
