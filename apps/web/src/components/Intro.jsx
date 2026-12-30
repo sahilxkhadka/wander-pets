@@ -11,15 +11,14 @@ export function Intro({ name, onTrick }) {
     <>
       <header className={css.head} id="top">
         <h1>
-          Five dogs that <span>{word('sit', 'sit')},</span> {word('spin', 'spin')} and{' '}
-          {word('roll', 'roll over')} on your page
+          <span>
+            Dogs that {word('sit', 'sit')}, {word('spin', 'spin')}
+          </span>{' '}
+          <span>and {word('roll', 'roll over')}</span>
         </h1>
       </header>
       <div className={css.lead}>
-        <p>
-          Painted hair by hair, for React, Chrome and VS Code. Click an underlined word and {name}{' '}
-          does it.
-        </p>
+        <p>Five dogs for React, Chrome and VS Code. Click an underlined word and {name} does it.</p>
         <div>
           <a className="button main" href="#react">
             Use it in React

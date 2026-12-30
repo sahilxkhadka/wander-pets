@@ -1,11 +1,20 @@
+/* Always two lines, as large as the column lets them be. */
+.head {
+  container-type: inline-size;
+}
+.head h1 {
+  font-size: min(4.9rem, 12.6cqi);
+}
 .head span {
+  display: block;
   white-space: nowrap;
 }
 .word,
 .word:enabled:active {
   display: inline;
   min-height: 0;
-  padding: 0;
+  margin: -0.1em -0.08em; /* more to touch on a small phone, without moving the lines */
+  padding: 0.1em 0.08em;
   border: 0;
   border-radius: 0.08em;
   background: none;
