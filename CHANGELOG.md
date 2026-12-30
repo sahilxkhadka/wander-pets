@@ -5,6 +5,7 @@ One version counts for everything in this repository. The [VS Code extension](ex
 ## 1.8.0
 
 - A switch between light and dark, beside the links at the top of the web page and in the settings of the Chrome extension. Until you use it, both follow your system as before.
+- The web page has a download of the Chrome extension, with the steps to add it.
 
 ## 1.7.0
 

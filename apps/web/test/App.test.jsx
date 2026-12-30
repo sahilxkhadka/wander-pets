@@ -235,3 +235,12 @@ it('is light or dark as the system is, until somebody switches', async () => {
   act(() => setSystem(false));
   expect(button('Switch to dark mode')).toBeTruthy();
 });
+
+it('has the Chrome extension to download, and says how to add it', () => {
+  render(<App />);
+  const link = screen.getByRole('link', { name: 'Download for Chrome' });
+  expect(link.getAttribute('href')).toMatch(
+    /\/releases\/latest\/download\/wander-pets-chrome\.zip$/,
+  );
+  expect(screen.getByText('chrome://extensions')).toBeTruthy();
+});

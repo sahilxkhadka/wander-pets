@@ -1,4 +1,6 @@
 export const REPO = 'https://github.com/sahilxkhadka/wander-pets';
+/** The newest one of the releases, see .github/workflows/release.yml. */
+export const CHROME_ZIP = `${REPO}/releases/latest/download/wander-pets-chrome.zip`;
 export const REACT_DOCS = `${REPO}/tree/main/packages/react#readme`;
 export const CHROME = `${REPO}/tree/main/extensions/chrome#readme`;
 export const VSCODE = `${REPO}/tree/main/extensions/vscode#readme`;

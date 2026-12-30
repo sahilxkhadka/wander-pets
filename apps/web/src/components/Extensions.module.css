@@ -30,6 +30,32 @@
   color: var(--soft);
   font-size: 0.95rem;
 }
+.extensions ol {
+  display: grid;
+  gap: 10px;
+  max-width: 50ch;
+  margin-top: 8px;
+  padding-left: 1.3em;
+}
+.extensions li::marker {
+  color: var(--soft);
+  font-weight: 600;
+}
+.extensions code {
+  font:
+    0.94em ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+/* small and beside the address */
+.extensions .copy {
+  min-height: 34px;
+  margin-left: 8px;
+  padding: 4px 11px;
+  font-size: 0.92rem;
+}
 @media (min-width: 760px) {
   .extensions {
     grid-template-columns: 1fr 1fr;

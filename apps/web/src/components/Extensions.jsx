@@ -1,10 +1,12 @@
 import chrome from '../images/chrome.webp';
 import vscode from '../images/vscode.webp';
 import { CHROME, OUT, VSCODE } from '../links.js';
+import { AddToChrome } from './AddToChrome.jsx';
 import css from './Extensions.module.css';
 
 const LIST = [
   {
+    id: 'chrome',
     title: 'A break timer in Chrome',
     text: 'The dog lives in the side panel, with a focus timer, a to-do list and reminders to drink and to stand up. While the timer runs it lies down. When the time is up it stretches, and so should you.',
     image: chrome,
@@ -12,8 +14,7 @@ const LIST = [
     store: OUT.chrome,
     get: 'Get it for Chrome',
     docs: CHROME,
-    byHand: 'Load it into Chrome by hand',
-    note: 'Not in the Chrome Web Store yet.',
+    ByHand: AddToChrome,
   },
   {
     title: 'A lookout in VS Code',
@@ -32,17 +33,21 @@ export function Extensions() {
   return (
     <section className={css.extensions} id="extensions">
       <h2>The same dogs in Chrome and VS Code</h2>
-      {LIST.map(({ title, text, image, alt, store, get, docs, byHand, note }) => (
-        <article key={title}>
+      {LIST.map(({ id, title, text, image, alt, store, get, docs, byHand, ByHand, note }) => (
+        <article key={title} id={id}>
           <img src={image} alt={alt} width="1500" height="1067" loading="lazy" />
           <h3>{title}</h3>
           <p>{text}</p>
-          <div>
-            <a className="button" href={store ?? docs}>
-              {store ? get : byHand}
-            </a>
-            {store ? <a href={docs}>Read more</a> : <span>{note}</span>}
-          </div>
+          {ByHand && !store ? (
+            <ByHand docs={docs} />
+          ) : (
+            <div>
+              <a className="button" href={store ?? docs}>
+                {store ? get : byHand}
+              </a>
+              {store ? <a href={docs}>Read more</a> : <span>{note}</span>}
+            </div>
+          )}
         </article>
       ))}
     </section>
