@@ -33,6 +33,7 @@ jobs:
           OVSX_PAT: ${{ secrets.OVSX_TOKEN }}
       # the store looks through a new version first, so this only tells
       - name: Can people see it?
+        if: always()
         run: |
           for wait in 0 20 40; do
             sleep $wait
