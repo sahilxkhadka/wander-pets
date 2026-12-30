@@ -26,6 +26,15 @@ jobs:
       - run: node tools/news.js > news.md
       # under a name that stays, for the button of the web page
       - run: cp extensions/chrome/wander-pets-chrome-*.zip wander-pets-chrome.zip
-      - run: gh release create "$GITHUB_REF_NAME" --title "Wander Pets ${GITHUB_REF_NAME#v}" --notes-file news.md wander-pets-chrome.zip extensions/chrome/*.zip extensions/vscode/*.vsix
+      # it is there already when somebody made the tag on the page for releases
+      - run: |
+          files=(wander-pets-chrome.zip extensions/chrome/*.zip extensions/vscode/*.vsix)
+          title="Wander Pets ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file news.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$title" --notes-file news.md "${files[@]}"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
