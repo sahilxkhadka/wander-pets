@@ -1,0 +1,33 @@
+# Puts the VS Code extension of a release on Open VSX, where Cursor, Windsurf, VSCodium and others get theirs. After every
+# release, or by hand. It waits until there is a secret OVSX_TOKEN, see docs/publishing.md.
+name: Open VSX
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Take the file from the newest release
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern 'wander-pets-vscode-*.vsix'
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish it
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "::notice::There is no secret OVSX_TOKEN yet, so nothing was published."
+            exit 0
+          fi
+          # only the first time: afterwards the name is there already
+          npx --yes ovsx@1.5.0 create-namespace wander-pets || true
+          npx --yes ovsx@1.5.0 publish wander-pets-vscode-*.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_TOKEN }}

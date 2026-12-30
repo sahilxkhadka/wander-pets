@@ -38,3 +38,8 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ github.token }}
+
+  open-vsx:
+    needs: release
+    uses: ./.github/workflows/open-vsx.yml
+    secrets: inherit

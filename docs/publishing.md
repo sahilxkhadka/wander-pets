@@ -68,4 +68,16 @@ You need a [developer account](https://chrome.google.com/webstore/devconsole), w
 2. Its ID goes into `publisher` in `extensions/vscode/package.json`, where `wander-pets` is only a placeholder.
 3. `npm run package` makes `extensions/vscode/wander-pets-vscode-<version>.vsix`. Upload it there by hand under "New extension", or with `npx vsce publish`.
 
-The pictures in its readme come from the repository, so they are only seen once it is public. [Open VSX](https://open-vsx.org) takes the same file, for editors that are made from VS Code.
+The pictures in its readme come from the repository, so they are only seen once it is public.
+
+## Open VSX, for Cursor and others
+
+Cursor, Windsurf, VSCodium and other editors that are made from VS Code get their extensions from [Open VSX](https://open-vsx.org). It is free.
+
+1. Make an account at [Eclipse](https://accounts.eclipse.org/user/register), with your name on GitHub in it.
+2. Log in to Open VSX with GitHub. In your profile there, log in with Eclipse and agree to the Publisher Agreement.
+3. Make a token under Settings, Access Tokens. It goes into the repository under Settings, Secrets and variables, Actions, as `OVSX_TOKEN`.
+
+From then on every release goes there by itself. For the newest one that is out already, start the workflow "Open VSX" by hand under Actions.
+
+Zed can't take it: its extensions can't draw a view of their own.
