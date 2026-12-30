@@ -1,6 +1,6 @@
 import chrome from '../images/chrome.webp';
 import vscode from '../images/vscode.webp';
-import { CHROME, OUT, VSCODE } from '../links.js';
+import { CHROME, OPEN_VSX, OUT, VSCODE } from '../links.js';
 import { AddToChrome } from './AddToChrome.jsx';
 import css from './Extensions.module.css';
 
@@ -25,7 +25,7 @@ const LIST = [
     get: 'Get it for VS Code',
     docs: VSCODE,
     byHand: 'Install it from a file',
-    note: 'Not in the Marketplace yet.',
+    other: { text: 'For Cursor, Windsurf and others', href: OPEN_VSX },
   },
 ];
 
@@ -33,7 +33,7 @@ export function Extensions() {
   return (
     <section className={css.extensions} id="extensions">
       <h2>The same dogs in Chrome and VS Code</h2>
-      {LIST.map(({ id, title, text, image, alt, store, get, docs, byHand, ByHand, note }) => (
+      {LIST.map(({ id, title, text, image, alt, store, get, docs, byHand, ByHand, other }) => (
         <article key={title} id={id}>
           <img src={image} alt={alt} width="1500" height="1067" loading="lazy" />
           <h3>{title}</h3>
@@ -45,7 +45,7 @@ export function Extensions() {
               <a className="button" href={store ?? docs}>
                 {store ? get : byHand}
               </a>
-              {store ? <a href={docs}>Read more</a> : <span>{note}</span>}
+              <a href={other?.href ?? docs}>{other?.text ?? 'Read more'}</a>
             </div>
           )}
         </article>
