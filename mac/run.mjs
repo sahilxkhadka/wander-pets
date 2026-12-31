@@ -1,50 +1,64 @@
-// A real VS Code on a Mac beside the real Claude Code CLI with a pretend model: node run.mjs <vsix> <case>...
+// The real editor beside the real Claude Code with a pretend model: node run.mjs <vsix> <code|cursor> <case>...
 import { spawn, execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs'; import net from 'node:net'; import os from 'node:os'; import path from 'node:path';
 import { _electron } from '@playwright/test';
-const [, , vsix, ...cases] = process.argv; const here = import.meta.dirname; const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const APP = '/Applications/Visual Studio Code.app/Contents'; const bin = fs.readdirSync(APP + '/MacOS')[0]; const claude = execSync('which claude').toString().trim();
-const until = async (f, ms, what) => { const t = Date.now(); for (;;) { const v = await f().catch(() => 0); if (v) return v; if (Date.now() - t > ms) throw Error('waited for ' + what); await wait(100); } };
-fs.mkdirSync('/tmp/out', { recursive: true }); let k = 0;
+const [, , vsix, which, ...cases] = process.argv; const here = import.meta.dirname; const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const win32 = process.platform === 'win32', H = os.homedir(), OUT = path.join(here, 'out'); fs.mkdirSync(OUT, { recursive: true });
+const local = process.env.LOCALAPPDATA ?? '';
+const first = (l) => l.find((p) => fs.existsSync(p)) ?? (() => { throw Error('none of ' + l); })();
+const mac = (n) => `/Applications/${n}.app/Contents`;
+const [EXE, CLI] = win32
+  ? which === 'code' ? (() => { const d = first(['C:\\Program Files\\Microsoft VS Code', local + '\\Programs\\Microsoft VS Code']); return [d + '\\Code.exe', d + '\\bin\\code.cmd']; })()
+    : (() => { const d = first([local + '\\Programs\\cursor', 'C:\\Program Files\\cursor']); return [d + '\\Cursor.exe', d + '\\resources\\app\\bin\\cursor.cmd']; })()
+  : which === 'code' ? [mac('Visual Studio Code') + '/MacOS/' + fs.readdirSync(mac('Visual Studio Code') + '/MacOS')[0], mac('Visual Studio Code') + '/Resources/app/bin/code'] : [mac('Cursor') + '/MacOS/Cursor', mac('Cursor') + '/Resources/app/bin/cursor'];
+const until = async (f, ms, what) => { const t = Date.now(); for (;;) { const v = await Promise.resolve().then(f).catch(() => 0); if (v) return v; if (Date.now() - t > ms) throw Error('waited for ' + what); await wait(100); } };
+const cli = (...a) => (win32 ? execSync(`"${CLI}" ${a.map((x) => `"${x}"`).join(' ')}`, { stdio: 'pipe' }) : execFileSync(CLI, a, { stdio: 'pipe' })).toString();
+let k = 0;
 for (const C of cases) {
-  const B = fs.mkdtempSync(path.join(os.homedir(), 'case-')), D = B + '/Shop', S = '/tmp/w' + process.pid + ++k, port = 9500 + k; fs.mkdirSync(S + '/user/User', { recursive: true }); fs.mkdirSync(B + '/else');
+  const B = fs.mkdtempSync(path.join(H, 'case-')), D = path.join(B, 'Shop'), S = path.join(os.tmpdir(), 'w' + process.pid + ++k), port = 9500 + k; fs.mkdirSync(S + '/user/User', { recursive: true }); fs.mkdirSync(path.join(B, 'else'));
   fs.cpSync(here + '/shop', D, { recursive: true }); execSync('git init -q && git add -A && git -c user.name=a -c user.email=a@b commit -qm shop', { cwd: D });
-  if (C !== 'first') fs.mkdirSync(os.homedir() + '/.claude/sessions', { recursive: true });
-  const trust = { hasTrustDialogAccepted: true, allowedTools: [], hasCompletedProjectOnboarding: true, projectOnboardingSeenCount: 5 };
-  fs.writeFileSync(os.homedir() + '/.claude.json', JSON.stringify({ numStartups: 8, theme: 'dark', hasCompletedOnboarding: true, lastOnboardingVersion: '2.1.358', customApiKeyResponses: { approved: ['00000000000000000000'], rejected: [] }, projects: { [D]: trust, [B]: trust } }));
-  const mock = spawn('node', [here + '/mock.mjs', port, here + '/play.mjs'], { env: { ...process.env, PLAYDIR: D }, stdio: 'ignore' });
+  const trust = { hasTrustDialogAccepted: true, allowedTools: [], hasCompletedProjectOnboarding: true, projectOnboardingSeenCount: 5 }; const slash = (p) => p.replaceAll('\\', '/');
+  fs.writeFileSync(path.join(H, '.claude.json'), JSON.stringify({ numStartups: 8, theme: 'dark', hasCompletedOnboarding: true, lastOnboardingVersion: '2.1.358', customApiKeyResponses: { approved: ['00000000000000000000'], rejected: [] }, projects: Object.fromEntries([D, B].flatMap((p) => [[p, trust], [slash(p), trust]])) }));
+  fs.mkdirSync(path.join(H, '.claude'), { recursive: true }); fs.writeFileSync(path.join(H, '.claude', 'settings.json'), JSON.stringify({ permissions: { allow: ['Bash', 'PowerShell', 'Edit', 'Read', 'Write', 'Agent', 'Task'] } }));
+  const mock = spawn('node', [path.join(here, 'mock.mjs'), port, here.startsWith('/') ? here + '/play.mjs' : 'file:///' + slash(here) + '/play.mjs'], { env: { ...process.env, PLAYDIR: D }, stdio: 'inherit' });
   const vars = { ANTHROPIC_BASE_URL: `http://127.0.0.1:${port}`, ANTHROPIC_API_KEY: 'sk-ant-test-000000000000000000000000', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_AUTOUPDATER: '1' };
-  fs.writeFileSync(S + '/user/User/settings.json', JSON.stringify({ 'telemetry.telemetryLevel': 'off', 'update.mode': 'none', 'extensions.autoCheckUpdates': false, 'workbench.startupEditor': 'none', 'security.workspace.trust.enabled': false, 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'window.titleBarStyle': 'custom', 'terminal.integrated.env.osx': vars }));
-  execFileSync(APP + '/Resources/app/bin/code', [`--user-data-dir=${S}/user`, `--extensions-dir=${S}/ext`, '--install-extension', vsix], { stdio: 'pipe' });
-  const sock = S + '/d.sock'; const folder = C === 'other' ? B + '/else' : D;
-  const app = await _electron.launch({ executablePath: `${APP}/MacOS/${bin}`, args: ['--use-mock-keychain', '--skip-welcome', '--disable-workspace-trust', '--disable-updates', `--user-data-dir=${S}/user`, `--extensions-dir=${S}/ext`, `--extensionDevelopmentPath=${here}/driver`, folder], env: { ...process.env, DRIVER_SOCK: sock }, timeout: 90000 });
-  const win = await app.firstWindow(); const t0 = Date.now(); const say = (...a) => console.log(C.padEnd(7), ((Date.now() - t0) / 1000).toFixed(1).padStart(5), ...a);
-  let command;
+  fs.writeFileSync(S + '/user/User/settings.json', JSON.stringify({ 'telemetry.telemetryLevel': 'off', 'update.mode': 'none', 'extensions.autoCheckUpdates': false, 'workbench.startupEditor': 'none', 'security.workspace.trust.enabled': false, 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'window.titleBarStyle': 'custom', [`terminal.integrated.env.${win32 ? 'windows' : 'osx'}`]: vars, 'claudeCode.environmentVariables': Object.entries(vars).map(([name, value]) => ({ name, value })), 'claudeCode.disableLoginPrompt': true, 'claudeCode.preferredLocation': 'panel' }));
+  const dirs = [`--user-data-dir=${S}/user`, `--extensions-dir=${S}/ext`]; const t0 = Date.now(); const say = (...a) => console.log('>>', which, C.padEnd(6), ((Date.now() - t0) / 1000).toFixed(1).padStart(5), ...a);
+  let app;
   try {
-    const c = await until(() => new Promise((ok, no) => { const s = net.connect(sock, () => ok(s)); s.on('error', no); }), 60000, 'the driver');
-    let id = 0, buf = ''; const open = new Map(); c.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); open.get(m.id)(m); } });
-    const run = (code, arg) => new Promise((ok, no) => { open.set(++id, (m) => (m.err ? no(Error(m.err)) : ok(m.ok))); c.write(JSON.stringify({ id, code, arg }) + '\n'); });
-    const inside = async (f) => { for (const fr of win.frames()) { try { if (await fr.evaluate(() => !!document.querySelector('#scene'))) return await fr.evaluate(f); } catch {} } return null; };
-    const text = () => inside(() => [document.querySelector('#pack').textContent, document.body.classList.contains('day') ? document.querySelector('#diary').textContent : ''].join(' | '));
-    const hash = () => inside(() => { const c = document.querySelector('#dog'); const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let s = 0; for (const x of d) s = (s * 31 + x) | 0; return s; });
-    const info = () => inside(() => ({ less: matchMedia('(prefers-reduced-motion: reduce)').matches, hidden: document.hidden }));
-    const diary = () => { const f = execSync(`find ${S}/user -name diary.json`).toString().trim(); return f ? JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8')).days) : '-'; };
-    await run(`await vscode.commands.executeCommand('wanderPets.view.focus')`); await until(hash, 30000, 'the dog'); await wait(1500);
-    if (C === 'inside') {
-      await run(`const t = G.t = vscode.window.createTerminal({ name: 'claude' }); t.show(false); await new Promise(ok => { const d = vscode.window.onDidChangeTerminalShellIntegration(() => { d.dispose(); ok(); }); setTimeout(ok, 10000); })`);
-      await run(`G.t.sendText(arg)`, `claude --allowedTools Bash,Edit,Read,Write,Agent -- "Fix the total"`);
-    } else {
-      command = S + '/claude.command'; fs.writeFileSync(command, `#!/bin/zsh\ncd "${D}"\n${Object.entries(vars).map(([a, b]) => `export ${a}='${b}'`).join('\n')}\n"${claude}" --allowedTools Bash,Edit,Read,Write,Agent -- "Fix the total"\n`, { mode: 0o755 });
-      execSync(`open -a Terminal "${command}"`);
-    }
-    let last, seen, still = 0, n = 0, shot = 0; const end = Date.now() + 38000;
-    while (Date.now() < end) { await wait(400); const t = await text(), h = await hash(); if (/\S/.test((t ?? '').split('|')[0]) && !/is done/.test(t)) { n++; if (h === last) still++; } last = h; if (t !== seen) { say(t); seen = t; }
-      if (shot < 2 && Date.now() - end > -38000 + 9000 * (shot + 1)) { shot++; try { execSync(`screencapture -x /tmp/out/${path.basename(vsix, '.vsix')}-${C}-${shot}.png`); } catch (e) { say('no picture'); } say('in front', await run('return vscode.window.state.focused'), JSON.stringify(await info())); } }
-    say(`WHILE IT WORKS still ${n ? Math.round((still / n) * 100) + '%' : '(never seen)'}`, 'LINES (10 expected)', diary());
-    say('sessions', execSync(`cat ~/.claude/sessions/*.json 2>/dev/null | head -c 700 || true`).toString().replace(/"messagingSocketPath":"[^"]*"/, ''));
-    await run(`await vscode.commands.executeCommand('wanderPets.sees')`).then(async () => { await wait(800); console.log(await run('return vscode.window.activeTextEditor.document.getText()')); }, () => say('no command "sees"'));
-    c.destroy();
-  } catch (e) { say('BAD', e.stack.slice(0, 600)); try { execSync(`screencapture -x /tmp/out/bad-${C}.png`); } catch {} }
-  mock.kill(); try { execSync(`pkill -f "allowedTools Bash,Edit"`); } catch {} await app.close().catch(() => {}); try { execSync('killall Terminal'); } catch {} await wait(1000);
+    cli(...dirs, '--install-extension', vsix); if (C === 'panel') say(cli(...dirs, '--install-extension', 'anthropic.claude-code').trim().split('\n').at(-1));
+    say(cli(...dirs, '--list-extensions', '--show-versions').trim().split(/\r?\n/).join(', '), '|', cli('--version').split(/\r?\n/).slice(0, 1).join());
+    const sock = win32 ? `\\\\.\\pipe\\dog${process.pid}${k}` : S + '/d.sock';
+    app = await _electron.launch({ executablePath: EXE, args: ['--use-mock-keychain', '--skip-welcome', '--disable-workspace-trust', '--disable-updates', ...dirs, `--extensionDevelopmentPath=${path.join(here, 'driver')}`, C === 'other' ? path.join(B, 'else') : D], env: { ...process.env, DRIVER_SOCK: sock }, timeout: 90000 });
+    const win = await app.firstWindow(); const shoot = (n) => win.screenshot({ path: path.join(OUT, `${process.platform}-${which}-${C}-${n}.png`) }).catch((e) => say('no picture', e.message.slice(0, 80)));
+    try {
+      const c = await until(() => new Promise((ok, no) => { const s = net.connect(sock, () => ok(s)); s.on('error', no); }), 60000, 'the driver');
+      let id = 0, buf = ''; const open = new Map(); c.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); open.get(m.id)(m); } });
+      const run = (code, arg) => new Promise((ok, no) => { open.set(++id, (m) => (m.err ? no(Error(m.err)) : ok(m.ok))); c.write(JSON.stringify({ id, code, arg }) + '\n'); });
+      const inside = async (f) => { for (const w of app.windows()) for (const fr of w.frames()) { try { if (await fr.evaluate(() => !!document.querySelector('#scene'))) return await fr.evaluate(f); } catch {} } return null; };
+      const text = () => inside(() => [document.querySelector('#pack').textContent, document.body.classList.contains('day') ? document.querySelector('#diary').textContent : ''].join(' | '));
+      const hash = () => inside(() => { const c = document.querySelector('#dog'); const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let s = 0; for (const x of d) s = (s * 31 + x) | 0; return s; });
+      const info = () => inside(() => ({ less: matchMedia('(prefers-reduced-motion: reduce)').matches, hidden: document.hidden }));
+      const diary = () => { const f = path.join(S, 'user/User/globalStorage/wander-pets.wander-pets/diary.json'); return fs.existsSync(f) ? JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8')).days) : '-'; };
+      await run(`await vscode.commands.executeCommand('wanderPets.view.focus')`); await until(hash, 45000, 'the dog'); await wait(1500); say('dog is there', await run('return vscode.window.state.focused'), JSON.stringify(await info()));
+      if (C === 'panel') {
+        say((await run(`await vscode.extensions.getExtension('anthropic.claude-code').activate(); return (await vscode.commands.getCommands(true)).filter(c => /claude/.test(c) && !/view|walk/i.test(c)).join(' ')`)).slice(0, 700));
+        await run(`await vscode.commands.executeCommand('claude-vscode.editor.open', undefined, 'Fix the total')`).catch((e) => say('open:', e.message.slice(0, 200)));
+        const box = await until(async () => { for (const fr of win.frames()) { const l = fr.locator('[contenteditable]:not([contenteditable=false]), textarea').first(); if (/claude/i.test(fr.url() + (await fr.title().catch(() => ''))) || (await fr.evaluate(() => /Claude/.test(document.body.innerText) && !document.querySelector('.monaco-workbench')).catch(() => false))) if (await l.count().catch(() => 0)) return l; } return null; }, 30000, 'the box of the panel');
+        await wait(2500); await shoot('0'); if (!/Fix/.test((await box.textContent()) ?? '')) await box.fill('Fix the total'); await box.focus(); await wait(300); await box.press('Enter'); say('sent');
+      } else {
+        await run(`const t = G.t = vscode.window.createTerminal({ name: 'claude' }); t.show(false); await new Promise(ok => { const d = vscode.window.onDidChangeTerminalShellIntegration(() => { d.dispose(); ok(); }); setTimeout(ok, 15000); }); return !!t.shellIntegration`).then((x) => say('shell integration', x));
+        if (C === 'other') { await run(`G.t.sendText(arg)`, `cd "${D}"`); await wait(800); }
+        await run(`G.t.sendText(arg)`, `claude "Fix the total"`);
+      }
+      let last, seen, still = 0, n = 0, shot = 0; const t1 = Date.now(), end = t1 + 45000;
+      while (Date.now() < end) { await wait(400); const t = await text(), h = await hash(); if (/\S/.test((t ?? '').split('|')[0]) && !/is done/.test(t)) { n++; if (h === last) still++; } last = h; if (t !== seen) { say(t); seen = t; } if (shot < 2 && Date.now() - t1 > 11000 * (shot + 1)) await shoot(++shot); }
+      say(`RESULT while it works still ${n ? Math.round((still / n) * 100) + '%' : '(never seen)'}`, '| lines, 10 expected:', diary());
+      await run(`await vscode.commands.executeCommand('wanderPets.sees')`).then(async () => { await wait(800); console.log(await run('return vscode.window.activeTextEditor.document.getText()')); }, () => say('no command "sees"'));
+      c.destroy();
+    } catch (e) { say('BAD', e.stack.slice(0, 500)); await shoot('bad'); say(app.windows().length, 'windows', win.frames().map((f) => f.url().slice(0, 90)).join(' | ')); }
+  } catch (e) { say('BAD', (e.stderr?.toString() ?? '') + e.stack.slice(0, 700)); }
+  mock.kill(); await Promise.race([app?.close().catch(() => {}), wait(8000)]); try { app?.process().kill('SIGKILL'); } catch {}
+  await wait(1000);
 }
 process.exit();
