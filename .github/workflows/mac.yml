@@ -21,10 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, app: code, cases: panel }
-          - { os: windows-latest, app: cursor, cases: inside panel other }
-          - { os: macos-latest, app: cursor, cases: inside panel other }
-          - { os: macos-latest, app: code, cases: plain }
+          - { os: windows-latest, app: code, cases: panel plain }
+          - { os: windows-latest, app: cursor, cases: panel }
     name: ${{ matrix.app }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

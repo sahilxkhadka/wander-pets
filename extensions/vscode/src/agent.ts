@@ -104,9 +104,9 @@ export class Agents {
     }
     if (!x) {
       const shell = this.shellOf(s);
+      if (!alive(s.pid)) return;
       const guest = !shell && !this.dog.ours(s.cwd) && !(await startedHere(s.pid));
       if (guest && s.kind && s.kind !== 'interactive') return; // a program that uses Claude for itself
-      if (!alive(s.pid)) return;
       x = new Session(this, s, shell, guest);
       this.sessions.set(f, x);
       if (shell) this.opened(shell).session = x;
@@ -350,9 +350,21 @@ async function terminalOf(pid: number): Promise<vscode.Terminal | undefined> {
 }
 /** A process, the one that has started it, and so on. */
 async function family(pid: number): Promise<number[]> {
-  if (process.platform === 'win32') return [];
+  const [program, args] =
+    process.platform === 'win32'
+      ? [
+          'powershell.exe',
+          [
+            '-NoProfile',
+            '-Command',
+            'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId)" }',
+          ],
+        ]
+      : ['ps', ['-axo', 'pid=,ppid=']];
   const rows = await new Promise<string>((ok) =>
-    execFile('ps', ['-axo', 'pid=,ppid='], (e, out) => ok(e ? '' : out)),
+    execFile(program as string, args as string[], { windowsHide: true, timeout: 15000 }, (e, out) =>
+      ok(e ? '' : out),
+    ),
   );
   const parent = new Map(
     rows.split('\n').map((r) => r.trim().split(/\s+/).map(Number) as [number, number]),
