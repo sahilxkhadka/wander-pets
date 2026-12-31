@@ -104,7 +104,7 @@ export class Agents {
     }
     if (!x) {
       const shell = this.shellOf(s);
-      const guest = !shell && !this.dog.ours(s.cwd);
+      const guest = !shell && !this.dog.ours(s.cwd) && !(await startedHere(s.pid));
       if (guest && s.kind && s.kind !== 'interactive') return; // a program that uses Claude for itself
       if (!alive(s.pid)) return;
       x = new Session(this, s, shell, guest);
@@ -345,15 +345,22 @@ async function terminalOf(pid: number): Promise<vscode.Terminal | undefined> {
     const p = await t.processId;
     if (p) shells.set(p, t);
   }
-  if (!shells.size || process.platform === 'win32') return undefined;
+  if (!shells.size) return undefined;
+  return (await family(pid)).map((p) => shells.get(p)).find(Boolean);
+}
+/** A process, the one that has started it, and so on. */
+async function family(pid: number): Promise<number[]> {
+  if (process.platform === 'win32') return [];
   const rows = await new Promise<string>((ok) =>
     execFile('ps', ['-axo', 'pid=,ppid='], (e, out) => ok(e ? '' : out)),
   );
   const parent = new Map(
     rows.split('\n').map((r) => r.trim().split(/\s+/).map(Number) as [number, number]),
   );
-  for (let p: number | undefined = pid, i = 0; p && i < 9; p = parent.get(p), i++) {
-    if (shells.has(p)) return shells.get(p);
-  }
-  return undefined;
+  const all = [];
+  for (let p: number | undefined = pid; p && all.length < 9; p = parent.get(p)) all.push(p);
+  return all;
 }
+/** Was it started in this window, in a terminal or by the extension of Claude Code? */
+const startedHere = async (pid: number) =>
+  !!(await terminalOf(pid)) || (await family(pid)).includes(process.pid);

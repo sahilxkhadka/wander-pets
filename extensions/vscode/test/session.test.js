@@ -36,8 +36,8 @@ function claude(state, { ours = true, log = true } = {}) {
   );
   const say = (more) => {
     write(join(home, 'sessions'), {
-      [`${process.pid}.json`]: JSON.stringify({
-        pid: process.pid,
+      [`${process.ppid}.json`]: JSON.stringify({
+        pid: process.ppid,
         sessionId: 's',
         cwd,
         startedAt: 1,
@@ -47,7 +47,7 @@ function claude(state, { ours = true, log = true } = {}) {
         ...more,
       }),
     });
-    agents.spot(`${process.pid}.json`);
+    agents.spot(`${process.ppid}.json`);
   };
   const logs = (...lines) => {
     mkdirSync(join(file, '..'), { recursive: true });
