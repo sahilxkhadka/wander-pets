@@ -14,6 +14,11 @@ const [EXE, CLI] = win32
   : which === 'code' ? [mac('Visual Studio Code') + '/MacOS/' + fs.readdirSync(mac('Visual Studio Code') + '/MacOS')[0], mac('Visual Studio Code') + '/Resources/app/bin/code'] : (() => { const c = fs.realpathSync(execSync('which cursor').toString().trim()), d = c.split('/Contents/')[0] + '/Contents'; console.log('>>', c); return [d + '/MacOS/' + fs.readdirSync(d + '/MacOS')[0], c]; })();
 const until = async (f, ms, what) => { const t = Date.now(); for (;;) { const v = await Promise.resolve().then(f).catch(() => 0); if (v) return v; if (Date.now() - t > ms) throw Error('waited for ' + what); await wait(100); } };
 const cli = (...a) => (win32 ? execSync(`"${CLI}" ${a.map((x) => `"${x}"`).join(' ')}`, { stdio: 'pipe' }) : execFileSync(CLI, a, { stdio: 'pipe' })).toString();
+const screen = (name) => { const f = path.join(os.tmpdir(), `s${Date.now()}.jpg`); try {
+  if (win32) { fs.writeFileSync(f + '.ps1', `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $p=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($p).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $p.Save('${f}',[System.Drawing.Imaging.ImageFormat]::Jpeg)`); execSync(`powershell -ExecutionPolicy Bypass -File "${f}.ps1"`, { stdio: 'pipe' }); }
+  else { execSync(`screencapture -x -t jpg "${f}" && sips -Z 1300 -s formatOptions 45 "${f}"`, { stdio: 'pipe' }); }
+  console.log(`PIC ${process.platform}-${name} ${fs.readFileSync(f).toString('base64')}`); } catch (e) { console.log('>> no picture', String(e.message).slice(0, 200)); } };
+const enter = () => { if (win32) { const f = path.join(os.tmpdir(), 'enter.ps1'); fs.writeFileSync(f, "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')"); execSync(`powershell -ExecutionPolicy Bypass -File "${f}"`, { stdio: 'pipe' }); } else execSync(`osascript -e 'tell application "System Events" to key code 36'`, { stdio: 'pipe' }); };
 let k = 0;
 for (const C of cases) {
   const B = fs.mkdtempSync(path.join(H, 'case-')), D = path.join(B, 'Shop'), S = path.join(os.tmpdir(), 'w' + process.pid + ++k), port = 9500 + k; fs.mkdirSync(S + '/user/User', { recursive: true }); fs.mkdirSync(path.join(B, 'else'));
@@ -31,9 +36,10 @@ for (const C of cases) {
     say(cli(...dirs, '--list-extensions', '--show-versions').trim().split(/\r?\n/).join(', '), '|', cli('--version').split(/\r?\n/).slice(0, 1).join());
     const sock = win32 ? `\\\\.\\pipe\\dog${process.pid}${k}` : S + '/d.sock';
     const debug = 9700 + k; const child = spawn(EXE, [`--remote-debugging-port=${debug}`, ...['--use-mock-keychain', '--skip-welcome', '--disable-workspace-trust', '--disable-updates', ...dirs, `--extensionDevelopmentPath=${path.join(here, 'driver')}`, C === 'other' ? path.join(B, 'else') : D]], { env: { ...process.env, DRIVER_SOCK: sock, ELECTRON_RUN_AS_NODE: undefined }, stdio: 'ignore' });
-    const b = await until(() => chromium.connectOverCDP(`http://127.0.0.1:${debug}`), 60000, 'the editor'); const pages = () => b.contexts().flatMap((x) => x.pages());
-    app = { windows: pages, close: async () => { await b.close(); child.kill(); }, process: () => child };
-    const win = await until(() => pages().find((p) => /workbench/.test(p.url())), 60000, 'the window'); const shoot = async (n) => { try { const j = (await win.screenshot({ type: 'jpeg', quality: 45, scale: 'css', timeout: 10000 })).toString('base64'); console.log(`PIC ${process.platform}-${which}-${C}-${n} ${j}`); } catch (e) { say('no picture', e.message.slice(0, 80)); } };
+    child.on('exit', (code) => say('the editor has ended', code));
+    const b = await until(() => chromium.connectOverCDP(`http://127.0.0.1:${debug}`), 40000, 'the editor').catch(() => null); const pages = () => (b ? b.contexts().flatMap((x) => x.pages()) : []); const bare = !b; if (bare) say('BARE: no look into it');
+    app = { windows: pages, close: async () => { await b?.close(); child.kill(); }, process: () => child };
+    const win = bare ? { frames: () => [] } : await until(() => pages().find((p) => /workbench/.test(p.url())), 60000, 'the window'); const shoot = async (n) => { if (bare) return screen(`${which}-${C}-${n}`); try { const j = (await win.screenshot({ type: 'jpeg', quality: 45, scale: 'css', timeout: 10000 })).toString('base64'); console.log(`PIC ${process.platform}-${which}-${C}-${n} ${j}`); } catch (e) { say('no picture', e.message.slice(0, 80)); } };
     try {
       const c = await until(() => new Promise((ok, no) => { const s = net.connect(sock, () => ok(s)); s.on('error', no); }), 60000, 'the driver');
       let id = 0, buf = ''; const open = new Map(); c.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); open.get(m.id)(m); } });
@@ -43,19 +49,20 @@ for (const C of cases) {
       const hash = () => inside(() => { const c = document.querySelector('#dog'); const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let s = 0; for (const x of d) s = (s * 31 + x) | 0; return s; });
       const info = () => inside(() => ({ less: matchMedia('(prefers-reduced-motion: reduce)').matches, hidden: document.hidden }));
       const diary = () => { const f = path.join(S, 'user/User/globalStorage/wander-pets.wander-pets/diary.json'); return fs.existsSync(f) ? JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8')).days) : '-'; };
-      await run(`await vscode.commands.executeCommand('wanderPets.view.focus')`); await until(hash, 45000, 'the dog'); await wait(1500); say('dog is there', await run('return vscode.window.state.focused'), JSON.stringify(await info()));
+      await run(`await vscode.commands.executeCommand('wanderPets.view.focus')`); if (bare) await wait(15000); else await until(hash, 45000, 'the dog'); await wait(1500); say('dog is there', await run('return vscode.window.state.focused'), JSON.stringify(await info()));
       if (C === 'panel') {
         say((await run(`await vscode.extensions.getExtension('anthropic.claude-code').activate(); return (await vscode.commands.getCommands(true)).filter(c => /claude/.test(c) && !/view|walk/i.test(c)).join(' ')`)).slice(0, 700));
         await run(`await vscode.commands.executeCommand('claude-vscode.editor.open', undefined, 'Fix the total')`).catch((e) => say('open:', e.message.slice(0, 200)));
+        if (bare) { await wait(9000); await shoot('0'); enter(); say('pressed Enter'); } else {
         const box = await until(async () => { for (const fr of win.frames()) { const l = fr.locator('[contenteditable]:not([contenteditable=false]), textarea').first(); if (/claude/i.test(fr.url() + (await fr.title().catch(() => ''))) || (await fr.evaluate(() => /Claude/.test(document.body.innerText) && !document.querySelector('.monaco-workbench')).catch(() => false))) if (await l.count().catch(() => 0)) return l; } return null; }, 30000, 'the box of the panel');
-        await wait(2500); await shoot('0'); if (!/Fix/.test((await box.textContent()) ?? '')) await box.fill('Fix the total'); await box.focus(); await wait(300); await box.press('Enter'); say('sent');
+        await wait(2500); await shoot('0'); if (!/Fix/.test((await box.textContent()) ?? '')) await box.fill('Fix the total'); await box.focus(); await wait(300); await box.press('Enter'); say('sent'); }
       } else {
         await run(`const t = G.t = vscode.window.createTerminal({ name: 'claude' }); t.show(false); await new Promise(ok => { const d = vscode.window.onDidChangeTerminalShellIntegration(() => { d.dispose(); ok(); }); setTimeout(ok, 15000); }); return !!t.shellIntegration`).then((x) => say('shell integration', x));
         if (C === 'other') { await run(`G.t.sendText(arg)`, `cd "${D}"`); await wait(800); }
         await run(`G.t.sendText(arg)`, `claude --dangerously-skip-permissions "Fix the total"`);
       }
-      let last, seen, still = 0, n = 0, shot = 0; const t1 = Date.now(), end = t1 + 45000;
-      while (Date.now() < end) { await wait(400); const t = await text(), h = await hash(); if (/\S/.test((t ?? '').split('|')[0]) && !/is done/.test(t)) { n++; if (h === last) still++; } last = h; if (t !== seen) { say(t); seen = t; } if (shot < 1 && Date.now() - t1 > 12000) await shoot(++shot); }
+      let last, seen, still = 0, n = 0, shot = 0; const t1 = Date.now(); let end = t1 + 45000;
+      while (Date.now() < end) { await wait(400); if (C === 'panel' && !bare && !n && Date.now() - t1 < 100000) end = Date.now() + 45000; const t = await text(), h = await hash(); if (/\S/.test((t ?? '').split('|')[0]) && !/is done/.test(t)) { n++; if (h === last) still++; } last = h; if (t !== seen) { say(t); seen = t; } if (shot < (bare ? 3 : 1) && Date.now() - t1 > 12000 + shot * 5000) await shoot(++shot); }
       if (C === 'panel' && !n) { for (const fr of win.frames()) { const x = await fr.evaluate(() => (document.querySelector('.monaco-workbench') ? '' : document.body.innerText)).catch(() => ''); if (x) say('frame', x.replace(/\s+/g, ' ').slice(0, 500)); } await shoot('unseen'); }
       say(`RESULT while it works still ${n ? Math.round((still / n) * 100) + '%' : '(never seen)'}`, '| lines, 10 expected:', diary());
       await run(`await vscode.commands.executeCommand('wanderPets.sees')`).then(async () => { await wait(800); console.log(await run('return vscode.window.activeTextEditor.document.getText()')); }, () => say('no command "sees"'));
