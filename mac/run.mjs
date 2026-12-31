@@ -7,12 +7,11 @@ const [, , vsix, which, ...cases] = process.argv; const here = import.meta.dirna
 const win32 = process.platform === 'win32', H = os.homedir(), OUT = path.join(here, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const local = process.env.LOCALAPPDATA ?? '';
 const first = (l) => l.find((p) => fs.existsSync(p)) ?? (() => { throw Error('none of ' + l); })();
-if (!win32 && which === 'cursor') console.log('>>', fs.readdirSync('/Applications').join(' '), '|', fs.readdirSync('/Applications/Cursor.app/Contents/MacOS').join(' '), '|', ['Resources/app', 'Resources/app/bin'].map((d) => { try { return fs.readdirSync('/Applications/Cursor.app/Contents/' + d).join(' '); } catch (e) { return e.code; } }).join(' | '));
 const mac = (n) => `/Applications/${n}.app/Contents`;
 const [EXE, CLI] = win32
   ? which === 'code' ? (() => { const d = first(['C:\\Program Files\\Microsoft VS Code', local + '\\Programs\\Microsoft VS Code']); return [d + '\\Code.exe', d + '\\bin\\code.cmd']; })()
     : (() => { const d = first([local + '\\Programs\\cursor', 'C:\\Program Files\\cursor']); return [d + '\\Cursor.exe', d + '\\resources\\app\\bin\\cursor.cmd']; })()
-  : which === 'code' ? [mac('Visual Studio Code') + '/MacOS/' + fs.readdirSync(mac('Visual Studio Code') + '/MacOS')[0], mac('Visual Studio Code') + '/Resources/app/bin/code'] : [mac('Cursor') + '/MacOS/Cursor', first(['cursor', 'code'].map((n) => mac('Cursor') + '/Resources/app/bin/' + n))];
+  : which === 'code' ? [mac('Visual Studio Code') + '/MacOS/' + fs.readdirSync(mac('Visual Studio Code') + '/MacOS')[0], mac('Visual Studio Code') + '/Resources/app/bin/code'] : (() => { const c = fs.realpathSync(execSync('which cursor').toString().trim()), d = c.split('/Contents/')[0] + '/Contents'; console.log('>>', c); return [d + '/MacOS/' + fs.readdirSync(d + '/MacOS')[0], c]; })();
 const until = async (f, ms, what) => { const t = Date.now(); for (;;) { const v = await Promise.resolve().then(f).catch(() => 0); if (v) return v; if (Date.now() - t > ms) throw Error('waited for ' + what); await wait(100); } };
 const cli = (...a) => (win32 ? execSync(`"${CLI}" ${a.map((x) => `"${x}"`).join(' ')}`, { stdio: 'pipe' }) : execFileSync(CLI, a, { stdio: 'pipe' })).toString();
 let k = 0;
