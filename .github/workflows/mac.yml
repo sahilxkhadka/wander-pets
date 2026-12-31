@@ -1,0 +1,38 @@
+name: Mac
+on:
+  push:
+    branches: [mac-check]
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.9.0', '1.9.1']
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install -g @anthropic-ai/claude-code && claude --version
+      - run: ls -d "/Applications/Visual Studio Code.app" || brew install --cask visual-studio-code
+      - if: matrix.version == '1.9.1'
+        run: npm run package -w wander-pets && cp extensions/vscode/wander-pets-vscode-*.vsix /tmp/dog-1.9.1.vsix
+      - if: matrix.version == '1.9.0'
+        run: gh release download v1.9.0 -p '*.vsix' -O /tmp/dog-1.9.0.vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node mac/run.mjs /tmp/dog-${{ matrix.version }}.vsix outside inside other
+      - if: matrix.version == '1.9.1'
+        run: npx vitest run extensions/vscode
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.version }}
+          path: /tmp/out
+          if-no-files-found: ignore
