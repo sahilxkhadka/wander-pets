@@ -1,16 +1,18 @@
 // The real editor beside the real Claude Code with a pretend model: node run.mjs <vsix> <code|cursor> <case>...
 import { spawn, execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs'; import net from 'node:net'; import os from 'node:os'; import path from 'node:path';
-import { _electron } from '@playwright/test';
+import { chromium } from '@playwright/test';
+process.on('unhandledRejection', (e) => console.log('>> loose', String(e).slice(0, 200)));
 const [, , vsix, which, ...cases] = process.argv; const here = import.meta.dirname; const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const win32 = process.platform === 'win32', H = os.homedir(), OUT = path.join(here, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const local = process.env.LOCALAPPDATA ?? '';
 const first = (l) => l.find((p) => fs.existsSync(p)) ?? (() => { throw Error('none of ' + l); })();
+if (!win32 && which === 'cursor') console.log('>>', fs.readdirSync('/Applications').join(' '), '|', fs.readdirSync('/Applications/Cursor.app/Contents/MacOS').join(' '), '|', ['Resources/app', 'Resources/app/bin'].map((d) => { try { return fs.readdirSync('/Applications/Cursor.app/Contents/' + d).join(' '); } catch (e) { return e.code; } }).join(' | '));
 const mac = (n) => `/Applications/${n}.app/Contents`;
 const [EXE, CLI] = win32
   ? which === 'code' ? (() => { const d = first(['C:\\Program Files\\Microsoft VS Code', local + '\\Programs\\Microsoft VS Code']); return [d + '\\Code.exe', d + '\\bin\\code.cmd']; })()
     : (() => { const d = first([local + '\\Programs\\cursor', 'C:\\Program Files\\cursor']); return [d + '\\Cursor.exe', d + '\\resources\\app\\bin\\cursor.cmd']; })()
-  : which === 'code' ? [mac('Visual Studio Code') + '/MacOS/' + fs.readdirSync(mac('Visual Studio Code') + '/MacOS')[0], mac('Visual Studio Code') + '/Resources/app/bin/code'] : [mac('Cursor') + '/MacOS/Cursor', mac('Cursor') + '/Resources/app/bin/cursor'];
+  : which === 'code' ? [mac('Visual Studio Code') + '/MacOS/' + fs.readdirSync(mac('Visual Studio Code') + '/MacOS')[0], mac('Visual Studio Code') + '/Resources/app/bin/code'] : [mac('Cursor') + '/MacOS/Cursor', first(['cursor', 'code'].map((n) => mac('Cursor') + '/Resources/app/bin/' + n))];
 const until = async (f, ms, what) => { const t = Date.now(); for (;;) { const v = await Promise.resolve().then(f).catch(() => 0); if (v) return v; if (Date.now() - t > ms) throw Error('waited for ' + what); await wait(100); } };
 const cli = (...a) => (win32 ? execSync(`"${CLI}" ${a.map((x) => `"${x}"`).join(' ')}`, { stdio: 'pipe' }) : execFileSync(CLI, a, { stdio: 'pipe' })).toString();
 let k = 0;
@@ -18,19 +20,21 @@ for (const C of cases) {
   const B = fs.mkdtempSync(path.join(H, 'case-')), D = path.join(B, 'Shop'), S = path.join(os.tmpdir(), 'w' + process.pid + ++k), port = 9500 + k; fs.mkdirSync(S + '/user/User', { recursive: true }); fs.mkdirSync(path.join(B, 'else'));
   fs.cpSync(here + '/shop', D, { recursive: true }); execSync('git init -q && git add -A && git -c user.name=a -c user.email=a@b commit -qm shop', { cwd: D });
   const trust = { hasTrustDialogAccepted: true, allowedTools: [], hasCompletedProjectOnboarding: true, projectOnboardingSeenCount: 5 }; const slash = (p) => p.replaceAll('\\', '/');
-  fs.writeFileSync(path.join(H, '.claude.json'), JSON.stringify({ numStartups: 8, theme: 'dark', hasCompletedOnboarding: true, lastOnboardingVersion: '2.1.358', customApiKeyResponses: { approved: ['00000000000000000000'], rejected: [] }, projects: Object.fromEntries([D, B].flatMap((p) => [[p, trust], [slash(p), trust]])) }));
-  fs.mkdirSync(path.join(H, '.claude'), { recursive: true }); fs.writeFileSync(path.join(H, '.claude', 'settings.json'), JSON.stringify({ permissions: { allow: ['Bash', 'PowerShell', 'Edit', 'Read', 'Write', 'Agent', 'Task'] } }));
+  fs.writeFileSync(path.join(H, '.claude.json'), JSON.stringify({ numStartups: 8, theme: 'dark', hasCompletedOnboarding: true, lastOnboardingVersion: '2.1.358', bypassPermissionsModeAccepted: true, customApiKeyResponses: { approved: ['00000000000000000000'], rejected: [] }, projects: Object.fromEntries([D, B].flatMap((p) => [[p, trust], [slash(p), trust]])) }));
+  fs.mkdirSync(path.join(H, '.claude'), { recursive: true }); fs.writeFileSync(path.join(H, '.claude', 'settings.json'), JSON.stringify({ skipDangerousModePermissionPrompt: true, permissions: { allow: ['Bash', 'PowerShell', 'Edit', 'Read', 'Write', 'Agent', 'Task'] } }));
   const mock = spawn('node', [path.join(here, 'mock.mjs'), port, here.startsWith('/') ? here + '/play.mjs' : 'file:///' + slash(here) + '/play.mjs'], { env: { ...process.env, PLAYDIR: D }, stdio: 'inherit' });
   const vars = { ANTHROPIC_BASE_URL: `http://127.0.0.1:${port}`, ANTHROPIC_API_KEY: 'sk-ant-test-000000000000000000000000', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_AUTOUPDATER: '1' };
-  fs.writeFileSync(S + '/user/User/settings.json', JSON.stringify({ 'telemetry.telemetryLevel': 'off', 'update.mode': 'none', 'extensions.autoCheckUpdates': false, 'workbench.startupEditor': 'none', 'security.workspace.trust.enabled': false, 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'window.titleBarStyle': 'custom', [`terminal.integrated.env.${win32 ? 'windows' : 'osx'}`]: vars, 'claudeCode.environmentVariables': Object.entries(vars).map(([name, value]) => ({ name, value })), 'claudeCode.disableLoginPrompt': true, 'claudeCode.preferredLocation': 'panel' }));
+  fs.writeFileSync(S + '/user/User/settings.json', JSON.stringify({ 'telemetry.telemetryLevel': 'off', 'update.mode': 'none', 'extensions.autoCheckUpdates': false, 'workbench.startupEditor': 'none', 'security.workspace.trust.enabled': false, 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'window.titleBarStyle': 'custom', [`terminal.integrated.env.${win32 ? 'windows' : 'osx'}`]: vars, 'claudeCode.environmentVariables': Object.entries(vars).map(([name, value]) => ({ name, value })), 'claudeCode.disableLoginPrompt': true, 'claudeCode.allowDangerouslySkipPermissions': true, 'claudeCode.initialPermissionMode': 'bypassPermissions', 'claudeCode.preferredLocation': 'panel' }));
   const dirs = [`--user-data-dir=${S}/user`, `--extensions-dir=${S}/ext`]; const t0 = Date.now(); const say = (...a) => console.log('>>', which, C.padEnd(6), ((Date.now() - t0) / 1000).toFixed(1).padStart(5), ...a);
   let app;
   try {
     cli(...dirs, '--install-extension', vsix); if (C === 'panel') say(cli(...dirs, '--install-extension', 'anthropic.claude-code').trim().split('\n').at(-1));
     say(cli(...dirs, '--list-extensions', '--show-versions').trim().split(/\r?\n/).join(', '), '|', cli('--version').split(/\r?\n/).slice(0, 1).join());
     const sock = win32 ? `\\\\.\\pipe\\dog${process.pid}${k}` : S + '/d.sock';
-    app = await _electron.launch({ executablePath: EXE, args: ['--use-mock-keychain', '--skip-welcome', '--disable-workspace-trust', '--disable-updates', ...dirs, `--extensionDevelopmentPath=${path.join(here, 'driver')}`, C === 'other' ? path.join(B, 'else') : D], env: { ...process.env, DRIVER_SOCK: sock }, timeout: 90000 });
-    const win = await app.firstWindow(); const shoot = (n) => win.screenshot({ path: path.join(OUT, `${process.platform}-${which}-${C}-${n}.png`) }).catch((e) => say('no picture', e.message.slice(0, 80)));
+    const debug = 9700 + k; const child = spawn(EXE, [`--remote-debugging-port=${debug}`, ...['--use-mock-keychain', '--skip-welcome', '--disable-workspace-trust', '--disable-updates', ...dirs, `--extensionDevelopmentPath=${path.join(here, 'driver')}`, C === 'other' ? path.join(B, 'else') : D]], { env: { ...process.env, DRIVER_SOCK: sock, ELECTRON_RUN_AS_NODE: undefined }, stdio: 'ignore' });
+    const b = await until(() => chromium.connectOverCDP(`http://127.0.0.1:${debug}`), 60000, 'the editor'); const pages = () => b.contexts().flatMap((x) => x.pages());
+    app = { windows: pages, close: async () => { await b.close(); child.kill(); }, process: () => child };
+    const win = await until(() => pages().find((p) => /workbench/.test(p.url())), 60000, 'the window'); const shoot = async (n) => { try { const j = (await win.screenshot({ type: 'jpeg', quality: 45, scale: 'css', timeout: 10000 })).toString('base64'); console.log(`PIC ${process.platform}-${which}-${C}-${n} ${j}`); } catch (e) { say('no picture', e.message.slice(0, 80)); } };
     try {
       const c = await until(() => new Promise((ok, no) => { const s = net.connect(sock, () => ok(s)); s.on('error', no); }), 60000, 'the driver');
       let id = 0, buf = ''; const open = new Map(); c.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); open.get(m.id)(m); } });
@@ -49,10 +53,11 @@ for (const C of cases) {
       } else {
         await run(`const t = G.t = vscode.window.createTerminal({ name: 'claude' }); t.show(false); await new Promise(ok => { const d = vscode.window.onDidChangeTerminalShellIntegration(() => { d.dispose(); ok(); }); setTimeout(ok, 15000); }); return !!t.shellIntegration`).then((x) => say('shell integration', x));
         if (C === 'other') { await run(`G.t.sendText(arg)`, `cd "${D}"`); await wait(800); }
-        await run(`G.t.sendText(arg)`, `claude "Fix the total"`);
+        await run(`G.t.sendText(arg)`, `claude --dangerously-skip-permissions "Fix the total"`);
       }
       let last, seen, still = 0, n = 0, shot = 0; const t1 = Date.now(), end = t1 + 45000;
-      while (Date.now() < end) { await wait(400); const t = await text(), h = await hash(); if (/\S/.test((t ?? '').split('|')[0]) && !/is done/.test(t)) { n++; if (h === last) still++; } last = h; if (t !== seen) { say(t); seen = t; } if (shot < 2 && Date.now() - t1 > 11000 * (shot + 1)) await shoot(++shot); }
+      while (Date.now() < end) { await wait(400); const t = await text(), h = await hash(); if (/\S/.test((t ?? '').split('|')[0]) && !/is done/.test(t)) { n++; if (h === last) still++; } last = h; if (t !== seen) { say(t); seen = t; } if (shot < 1 && Date.now() - t1 > 12000) await shoot(++shot); }
+      if (C === 'panel' && !n) { for (const fr of win.frames()) { const x = await fr.evaluate(() => (document.querySelector('.monaco-workbench') ? '' : document.body.innerText)).catch(() => ''); if (x) say('frame', x.replace(/\s+/g, ' ').slice(0, 500)); } await shoot('unseen'); }
       say(`RESULT while it works still ${n ? Math.round((still / n) * 100) + '%' : '(never seen)'}`, '| lines, 10 expected:', diary());
       await run(`await vscode.commands.executeCommand('wanderPets.sees')`).then(async () => { await wait(800); console.log(await run('return vscode.window.activeTextEditor.document.getText()')); }, () => say('no command "sees"'));
       c.destroy();

@@ -36,9 +36,15 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code && claude --version
       - if: runner.os == 'macOS'
         run: brew install --cask ${{ matrix.app == 'code' && 'visual-studio-code' || 'cursor' }}
+      - if: runner.os == 'macOS' && matrix.app == 'code'
+        run: gh release download v1.9.0 -p '*.vsix' -O old.vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
       - if: runner.os == 'Windows'
         run: choco install -y --no-progress ${{ matrix.app == 'code' && 'vscode' || 'cursoride' }}
       - run: node mac/run.mjs "${{ github.workspace }}/dog.vsix" ${{ matrix.app }} inside panel other
+      - if: runner.os == 'macOS' && matrix.app == 'code'
+        run: node mac/run.mjs "${{ github.workspace }}/old.vsix" code panel other
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'pictures-${{ matrix.app }}-${{ matrix.os }}', path: mac/out, if-no-files-found: ignore }
