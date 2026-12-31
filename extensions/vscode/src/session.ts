@@ -1,14 +1,18 @@
 // A session of Claude Code, followed by its small file and its log, see claude.ts.
 import type { Agents } from './agent';
 import { Call, callOf, HELPS, Job, short } from './calls';
-import { logOf, State, Tail } from './claude';
+import { awaitLog, logOf, type State, Tail } from './claude';
 import { bare, goThere, Run, saysPassed, wasStopped } from './ear';
 import type { Shell } from './main';
+import { bringsBack, type Meter, typed } from './meter';
+import * as path from 'path';
 import { Agent } from './pal';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /** Most of what it does takes no time at all, but somebody wants to see it: so long it is shown. */
 const FLASH = 3000;
+/** A turn of which nothing was heard for so long is over, whatever the log says. */
+const SILENT = 10 * 60_000;
 const pause = () => new Promise<void>((ok) => setTimeout(ok, 250));
 /** The log holds whole files and pictures too. Such lines are known by how they begin. */
 const USELESS = /"attachment":\{|^\{"type":"(?!assistant|user|system|call-started|queue-operation)/;
@@ -62,19 +66,39 @@ export class Session extends Agent {
   private broken?: Run;
   private tail?: Tail;
   private later?: NodeJS.Timeout;
+  /** Counts what it writes with commands and through helpers. */
+  meter?: Meter;
+  /** The last prompt in the log. */
+  private asks?: { id: string; at: number };
+  /** Whether the log says that a turn is on, since when, and what tells of a log that is not there yet. */
+  private going = false;
+  private heard = 0;
+  private hopes?: { close(): void };
 
+  /** guest: it works in another project. */
   constructor(
     agents: Agents,
     private state: State,
     shell?: Shell,
+    guest = false,
   ) {
     super(agents, shell);
     this.id = `claude-${state.pid}`;
+    this.guest = guest;
+    this.mute = !state.status;
     this.name();
   }
-  /** Older versions of Claude Code do not say what they are doing. */
+  /** Older versions of Claude Code do not say in the small file what they are doing. In a terminal that can be seen,
+   * and otherwise the log shows it. */
+  private mute: boolean;
   get known(): boolean {
-    return !!this.state.status;
+    return !this.mute || !this.shell;
+  }
+  get sends(): boolean {
+    return this.helpers.size > 0;
+  }
+  protected override get where(): string {
+    return this.guest ? path.basename(this.state.cwd) : '';
   }
   get from(): State {
     return this.state;
@@ -88,6 +112,18 @@ export class Session extends Agent {
    * whether that is over. While a command of Claude goes on in the background the state is "shell", and Claude itself
    * rests. */
   told(s: State, sure = false): void {
+    this.mute = !s.status;
+    if (this.mute && !this.shell) {
+      if (s.sessionId !== this.state.sessionId) this.other();
+      this.state = this.latest = s;
+      this.checked = Date.now();
+      this.name();
+      void this.guess();
+      return;
+    }
+    this.goes(s, sure);
+  }
+  private goes(s: State, sure = false): void {
     const was = this.busy;
     const other = s.sessionId !== this.state.sessionId;
     const menu = s.waitingFor === 'dialog open';
@@ -96,7 +132,7 @@ export class Session extends Agent {
     this.checked = Date.now();
     if (!sure && (menu ? was : busy && !was)) {
       void (menu ? this.caughtUp() : pause()).then(() => {
-        this.told(this.latest!, true);
+        this.goes(this.latest!, true);
         this.agents.changed();
       });
       return;
@@ -105,14 +141,40 @@ export class Session extends Agent {
     this.busy = busy;
     if (!menu) this.runs = s.status === 'shell';
     this.name();
-    if (other) {
-      this.stop();
-      this.tail = undefined;
-      this.calls.clear();
-      this.helpers.clear();
-    }
+    if (other) this.other();
     if (this.busy && !was) this.start(s.promptedAt);
     else if (was && !this.busy) void this.finish();
+  }
+  /** The same process goes on with another log. */
+  private other(): void {
+    this.stop();
+    this.tail = undefined;
+    this.going = false;
+    this.calls.clear();
+    this.helpers.clear();
+  }
+  /** Learns from the log whether a turn is on. */
+  private async guess(): Promise<void> {
+    if (await this.open(true)) {
+      this.hopes?.close();
+      this.hopes = undefined;
+      return;
+    }
+    this.hopes ??= awaitLog(this.state, () => {
+      this.hopes?.close();
+      this.hopes = undefined;
+      void this.guess();
+    });
+  }
+  /** The log has been read, or nothing has been heard of it for a while. */
+  read(): void {
+    if (this.mute && !this.shell) {
+      const t = Date.now();
+      // a command may take long, but nothing else does
+      const on = this.going && (this.calls.size > 0 || t - this.heard < SILENT);
+      if (on !== this.busy) this.goes({ ...this.state, status: on ? 'busy' : 'idle' });
+    }
+    this.agents.changed();
   }
   /** A turn has begun. asked: when somebody sent the prompt, if the state says so. */
   private start(asked?: number): void {
@@ -127,6 +189,7 @@ export class Session extends Agent {
     this.stuck = undefined;
     this.files.clear();
     this.listen();
+    void this.agents.measure(this);
   }
   /** Follows the log. It may be a moment before there is one. */
   listen(tries = 0): void {
@@ -148,7 +211,7 @@ export class Session extends Agent {
       this.tail = new Tail(
         f,
         (l, old) => this.line(l, old),
-        () => this.agents.changed(),
+        () => this.read(),
         () => (this.agents.looking && this.agents.focused ? 100 : 700),
       );
     }
@@ -162,11 +225,13 @@ export class Session extends Agent {
   }
   stop(): void {
     clearTimeout(this.later);
+    this.hopes?.close();
+    this.hopes = undefined;
     this.tail?.stop();
   }
 
   /** The last lines of the log come a moment after the state. */
-  private async caughtUp(): Promise<void> {
+  async caughtUp(): Promise<void> {
     await pause();
     if (!this.tail && this.agents.curious) await this.open(true);
     await this.tail?.read();
@@ -176,13 +241,17 @@ export class Session extends Agent {
     await this.caughtUp();
     const run = this.broken;
     this.broken = undefined;
-    if (run && this.agents.wrote <= run.started) this.agents.dog.done(run); // it has stopped, and this is still broken
+    if (run && this.agents.wrote <= run.started && !this.guest) this.agents.dog.done(run); // it has stopped, and this is still broken
     if (this.busy || this.turn !== turn) return;
     if (this.latest?.status === 'busy') return this.finish(); // it goes on at once
     this.ends();
     this.hidden = !this.spoke && this.over - this.since < 1300; // a command like /context is nothing to tell
+    if (!this.prompt && this.asks && this.asks.at > this.since - 5000) {
+      this.prompt = `${this.state.sessionId} ${this.asks.id}`;
+    }
     if (!this.hidden) this.kept(this.prompt);
-    this.stop();
+    void this.agents.measured(this);
+    if (!this.mute) this.stop();
     this.calls.clear();
     this.helpers.clear();
     this.flash = undefined;
@@ -201,7 +270,8 @@ export class Session extends Agent {
     }
     if (j.isSidechain) return;
     const at = Date.parse(j.timestamp) || Date.now();
-    const old = before && at < this.began - 400;
+    const old = before && at < (this.mute && !this.busy ? Date.now() : this.began) - 400;
+    this.heard = at;
     switch (j.type) {
       case 'assistant':
         this.model(j, old);
@@ -234,6 +304,7 @@ export class Session extends Agent {
     this.spoke ||= !old;
     this.stuck = j.isApiErrorMessage ? first(textOf(content)) : undefined;
     this.ended = j.message?.stop_reason === 'end_turn';
+    this.going = !this.ended && !j.isApiErrorMessage;
     if (this.stuck || !Array.isArray(content)) return;
     for (const b of content) {
       if (b.type !== 'tool_use') {
@@ -249,6 +320,10 @@ export class Session extends Agent {
     const content = j.message?.content;
     const said = textOf(content);
     this.says = 'think';
+    if (!j.isMeta) {
+      this.going = !/^(?:\[Request interrupted|<local-command-)/.test(said);
+      if (said.trim()) this.asks = { id: j.uuid, at };
+    }
     if (Array.isArray(content)) {
       for (const r of content) {
         if (r.type === 'tool_result') this.result(r, j.toolUseResult, at, old);
@@ -288,10 +363,26 @@ export class Session extends Agent {
     if (call.file && !r.is_error) {
       this.files.add(call.file);
       if (!DOCS.test(call.file)) this.wrote = at;
-      if (!old) this.agents.dog.wrote(call.file, more, r.tool_use_id);
+      if (!old) this.writes(call.file, more, r.tool_use_id, at);
       this.agents.wrote = Math.max(this.agents.wrote, at);
     }
+    if (call.command && !old) this.did(call, r.tool_use_id, at);
     if (call.job === 'test') this.ran(call, r, more, at, old);
+  }
+  private writes(file: string, result: unknown, id: string, at: number): void {
+    const n = this.agents.dog.wrote(file, this.state.cwd, result, id);
+    this.meter?.said(file, n, at);
+  }
+  /** A command may have written something. */
+  private did({ command = '', cwd }: Call, id: string, at: number): void {
+    if (this.meter) {
+      if (bringsBack(command)) this.meter.spoil();
+      this.meter.soon();
+    } else if (!this.guest) {
+      typed(command).forEach(({ file, content }, i) =>
+        this.writes(path.resolve(cwd, file), { type: 'create', content }, `${id} ${i}`, at),
+      );
+    }
   }
 
   /** Claude has run a test or the like. When it passes, that counts as if somebody had run it here. When it fails,
@@ -317,7 +408,7 @@ export class Session extends Agent {
       return;
     }
     if (this.broken?.command === run.command) this.broken = undefined;
-    if (this.agents.wrote <= call.at) this.agents.dog.done(run);
+    if (this.agents.wrote <= call.at && !this.guest) this.agents.dog.done(run);
   }
 
   // ---- what it is doing

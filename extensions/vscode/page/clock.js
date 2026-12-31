@@ -40,7 +40,7 @@ async function ring() {
   }
   if (late > 12) {
     late = 0;
-    rest = t + 60_000;
+    rest = t + 15_000;
   }
   for (let i = 0; i < 12; i++) await null; // whoever was waiting goes on first
   ringing = false;
@@ -74,7 +74,7 @@ export function until(due) {
     },
   };
 }
-/** The computer has too much to do. For a minute nothing moves here then. */
+/** The computer has too much to do. For a moment nothing moves here then. */
 export const busy = () => now() < rest;
 /** Until when that goes on, or for ever if nothing keeps it. */
 export const rested = () => (busy() ? rest + 50 : Infinity);

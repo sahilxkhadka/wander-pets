@@ -172,6 +172,7 @@ export class Pack {
   /** All agents that are there now. As many as there is room for have a dog here, first those that need somebody. */
   follow(pals) {
     const { stage, here } = this;
+    stage.works(pals.some((p) => p.took === undefined));
     const places = stage.invite(pals.length);
     this.pals =
       pals.length > places ? pals.toSorted((a, b) => rank(a) - rank(b)).slice(0, places) : pals;

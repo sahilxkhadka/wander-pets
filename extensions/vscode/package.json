@@ -2,7 +2,7 @@
   "name": "wander-pets",
   "displayName": "Wander Pets: Find What Broke",
   "description": "A pixel dog that acts out what Claude Code is doing, calls you when it needs you, keeps your streak, and tracks down the change that broke your tests.",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "publisher": "wander-pets",
   "private": true,
   "license": "MIT",
@@ -174,6 +174,11 @@
         "command": "wanderPets.bone",
         "category": "Wander Pets",
         "title": "Give the Dog a Bone"
+      },
+      {
+        "command": "wanderPets.sees",
+        "category": "Wander Pets",
+        "title": "What Does the Dog See?"
       }
     ],
     "menus": {
@@ -292,17 +297,17 @@
             "Still"
           ],
           "enumDescriptions": [
-            "Performs for as long as an agent works, with another scene about every twenty seconds, and finds something to do in between",
+            "Performs for as long as an agent works, with another scene about every twenty seconds, also while another window is in front, and finds something to do in between",
             "Moves for a few seconds when something new happens, then holds still. Takes less of the processor",
             "Nothing moves by itself: the picture only changes with the news"
           ],
-          "description": "How much the dog may move.",
+          "description": "How much the dog may move. Until you choose here, it holds still if your system asks for less motion.",
           "order": 4
         },
         "wanderPets.followAgents": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Follow Claude Code, Codex, Gemini and other coding agents that work in this project: the dog acts out what they do, and the status bar says when one of them needs you. For Claude Code the dog reads the state and the log of its sessions in `~/.claude` on this computer. Nothing of it is sent anywhere.",
+          "markdownDescription": "Follow Claude Code, Codex, Gemini and other coding agents: the dog acts out what they do, and the status bar says when one of them needs you. For Claude Code the dog reads the state and the log of its sessions in `~/.claude` on this computer. While nobody is at work in this project, it shows what Claude Code does in others. Nothing of it is sent anywhere.",
           "order": 5
         },
         "wanderPets.remember": {
@@ -341,9 +346,9 @@
     "package": "npm run check && npm run build && node tools/vsix.mjs"
   },
   "devDependencies": {
-    "@wander-pets/assets": "1.9.0",
-    "@wander-pets/engine": "1.9.0",
-    "@wander-pets/react": "1.9.0",
+    "@wander-pets/assets": "1.9.1",
+    "@wander-pets/engine": "1.9.1",
+    "@wander-pets/react": "1.9.1",
     "@types/node": "^20",
     "@types/vscode": "1.93.0",
     "@vscode/vsce": "^4.1.1",

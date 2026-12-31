@@ -9,6 +9,7 @@ import { BADGES } from './badges';
 import { bookPage } from './book';
 import type { Command, Dog } from './main';
 import { Find, sniff } from './nose';
+import { sees } from './sees';
 import { Trail, track } from './track';
 import { Kennel } from './kennel';
 import { Maker } from './maker';
@@ -604,6 +605,8 @@ export class Work {
         this.showBook();
       } else if (c === 'bone') {
         this.bone();
+      } else if (c === 'sees') {
+        await this.sees();
       } else if (c === 'toAgent') {
         await this.dog.agents.go();
       } else if (c === 'neverMind') {
@@ -1111,6 +1114,7 @@ export class Work {
       { label: '$(graph) Show the diary', description: this.dog.today, c: 'diary' },
       { label: '$(wander-pets) Show the dog', show: true },
       { label: '$(paintcan) Make your own dog', c: 'makeDog' },
+      { label: '$(eye) What does the dog see?', description: 'if it does nothing', c: 'sees' },
     );
     if (this.undo) rows.push({ label: '$(redo) Undo taking files back', c: 'undoTakeBack' });
     const x = await window.showQuickPick(rows, {
@@ -1135,6 +1139,7 @@ export class Work {
         this.treat = false;
         this.view?.post({ bone: true });
       },
+      () => void this.held(),
       (scene) => this.dog.diary.meet(scene),
       () => {
         this.view = undefined;
@@ -1143,6 +1148,30 @@ export class Work {
     );
     this.kennel.look();
     this.refresh();
+  }
+
+  /** The dog holds still because the system asks every program for less motion. Many do not know that it does. */
+  private async held(): Promise<void> {
+    const { globalState } = this.dog.ctx;
+    if (globalState.get('held')) return;
+    await globalState.update('held', true);
+    const [move, keep] = ['Let It Move', 'Keep It Still'];
+    const x = await window.showInformationMessage(
+      'Your system asks programs for less motion, so the dog holds still. It can move all the same if you like.',
+      move,
+      keep,
+    );
+    if (!x) return;
+    await workspace
+      .getConfiguration('wanderPets')
+      .update('motion', x === move ? 'lively' : 'still', vscode.ConfigurationTarget.Global);
+  }
+  /** What the dog knows about this computer and the agents on it, for somebody who wonders why it does nothing. */
+  private async sees(): Promise<void> {
+    const text = await sees(this.dog, this.view);
+    await window.showTextDocument(
+      await workspace.openTextDocument({ language: 'markdown', content: text }),
+    );
   }
 
   private out?: vscode.LogOutputChannel;

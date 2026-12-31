@@ -2,6 +2,10 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
+## 1.9.1
+
+- VS Code: the dog no longer sits still beside a Claude Code that works. It goes on in a window in the back, finds sessions it did not see before, counts lines that Claude writes with commands and helpers, and says what keeps it still. See [its own list](extensions/vscode/CHANGELOG.md).
+
 ## 1.9.0
 
 - VS Code: the dog keeps performing for as long as Claude works, also beside the panel of Claude Code, and has a life of its own in between. It keeps a diary with a streak, the lines written by hand and by Claude, badges, and bones to give it. See [its own list](extensions/vscode/CHANGELOG.md).

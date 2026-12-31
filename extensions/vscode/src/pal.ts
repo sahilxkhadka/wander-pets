@@ -10,6 +10,8 @@ export interface Pal {
   id: string;
   who: string;
   title: string;
+  /** The project it works in, if that is not the one of this window. */
+  where?: string;
   job: Job;
   what: string;
   word?: string;
@@ -30,6 +32,8 @@ export abstract class Agent {
   abstract readonly id: string;
   abstract readonly who: string;
   title = '';
+  /** It works in another project than the one of this window. */
+  guest = false;
   /** How many turns there were, when the last one began, and when it was over. */
   turn = 0;
   began = 0;
@@ -87,6 +91,9 @@ export abstract class Agent {
     return this.word;
   }
 
+  protected get where(): string {
+    return '';
+  }
   protected abstract now(t: number): Pick<Pal, 'job' | 'what'> & Partial<Pal>;
   /** What the view shows of it, if anything. What it has done stays news until somebody has been there to see it. */
   pal(t: number): Pal | undefined {
@@ -102,6 +109,7 @@ export abstract class Agent {
       id: this.id,
       who: this.who,
       title: this.title,
+      ...(this.where && { where: this.where }),
       helpers: 0,
       turn: this.turn,
       ...now,

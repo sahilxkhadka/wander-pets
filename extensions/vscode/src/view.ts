@@ -24,6 +24,20 @@ export async function anotherDog(kennel: Kennel): Promise<void> {
   await kennel.moveIn(all[(all.indexOf(now) + 1) % all.length]);
 }
 
+/** Somebody has said how much the dog may move. That counts more than what the system asks of every program. */
+export const motionIsSet = () => {
+  const c = vscode.workspace.getConfiguration('wanderPets').inspect('motion');
+  return [c?.globalValue, c?.workspaceValue, c?.workspaceFolderValue].some((v) => v !== undefined);
+};
+
+/** What the page has to say. */
+interface Said {
+  ready?: boolean;
+  less?: boolean;
+  do?: Command;
+  go?: string;
+  met?: string;
+}
 export interface News {
   is: 'quiet' | 'running' | 'broken' | 'fixed' | 'tracking' | 'found' | 'prize';
   title?: string;
@@ -45,6 +59,8 @@ const fiveOf = (id?: string): Five => (id && id in DOGS ? (id as Five) : 'bodhi'
 
 export class View {
   private last: News = { is: 'quiet' };
+  /** Does the system ask for less motion? */
+  less = false;
   private five?: Five; // which of the five was here last
   constructor(
     private readonly v: vscode.WebviewView,
@@ -53,6 +69,7 @@ export class View {
     act: (c: Command) => void,
     go: (agent: string) => void,
     looked: (ready: boolean) => void,
+    held: () => void,
     met: (scene: string) => void,
     closed: () => void,
   ) {
@@ -68,7 +85,12 @@ export class View {
       w.asWebviewUri(vscode.Uri.joinPath(root, ...f)).toString(),
     );
     const off = [
-      w.onDidReceiveMessage((m: { ready?: boolean; do?: Command; go?: string; met?: string }) => {
+      w.onDidReceiveMessage((m: Said) => {
+        if (m.less !== undefined && m.less !== this.less) {
+          this.less = m.less;
+          this.who();
+          if (this.held) held();
+        }
         if (m.ready) {
           this.who();
           this.post({ there: vscode.window.state.focused });
@@ -106,10 +128,11 @@ export class View {
     const { five = 'bodhi' } = this;
     const name = pictures ? own.name : c.get<string>('name')?.trim() || DOGS[five];
     v.title = name;
-    v.description =
-      own && painting && !painting.failed
-        ? `${own.name} is on the way: ${Math.floor(painting.share * 100)}%`
-        : undefined;
+    if (own && painting && !painting.failed) {
+      v.description = `${own.name} is on the way: ${Math.floor(painting.share * 100)}%`;
+    } else {
+      v.description = this.held ? 'system motion is off' : undefined;
+    }
     const address = (file: vscode.Uri) => v.webview.asWebviewUri(file).toString();
     const puppies = vscode.Uri.joinPath(root, 'dist', 'dogs', `${five}-pup`);
     this.post({
@@ -121,7 +144,12 @@ export class View {
       name,
       look: LOOKS.find((l) => l === c.get('look')) ?? LOOKS[0],
       motion: MOTIONS.find((m) => m === c.get('motion')) ?? MOTIONS[0],
+      moves: motionIsSet(),
     });
+  }
+  /** Does the dog hold still only because of the system? */
+  get held(): boolean {
+    return this.less && !motionIsSet();
   }
   tell(n: News): void {
     this.last = n;

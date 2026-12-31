@@ -5,8 +5,14 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-const HOME = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-export const SESSIONS = path.join(HOME, 'sessions');
+/** The folder of Claude Code. Its extension for VS Code may be told to use another one. */
+let home = '';
+export const homeIs = (dir?: string) => {
+  home = dir || process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+};
+homeIs();
+export const homeOf = () => home;
+export const sessions = () => path.join(home, 'sessions');
 /** The files with the state are named after the process. What else lies beside them is not for others. */
 export const isSession = (f?: string): f is string => !!f && /^\d+\.json$/.test(f);
 
@@ -21,13 +27,15 @@ export interface State {
   name?: string;
   nameSource?: string;
   entrypoint?: string;
+  kind?: string;
+  version?: string;
 }
 
 /** What one of the small files says now, or nothing when it is gone. */
 export async function stateOf(f: string): Promise<State | undefined> {
   for (let i = 0; i < 4; i++) {
     try {
-      const s = JSON.parse(await fs.promises.readFile(path.join(SESSIONS, f), 'utf8')) as State;
+      const s = JSON.parse(await fs.promises.readFile(path.join(sessions(), f), 'utf8')) as State;
       return typeof s.sessionId === 'string' && typeof s.cwd === 'string' ? s : undefined;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code) return undefined;
@@ -37,16 +45,18 @@ export async function stateOf(f: string): Promise<State | undefined> {
   return undefined;
 }
 
+const projects = () => path.join(home, 'projects');
+const logs = (s: State) => path.join(projects(), s.cwd.replace(/[^a-zA-Z0-9]/g, '-'));
 /** The log of a session. Its folder is named after the one in which Claude Code was started. */
 export async function logOf(s: State): Promise<string | undefined> {
-  const all = path.join(HOME, 'projects');
+  const all = projects();
   const name = `${s.sessionId}.jsonl`;
   const there = (f: string) =>
     fs.promises.access(f).then(
       () => true,
       () => false,
     );
-  const first = path.join(all, s.cwd.replace(/[^a-zA-Z0-9]/g, '-'), name);
+  const first = path.join(logs(s), name);
   if (await there(first)) return first;
   for (const d of await fs.promises.readdir(all).catch(() => [] as string[])) {
     if (await there(path.join(all, d, name))) return path.join(all, d, name);
@@ -78,6 +88,18 @@ export function watch(what: string, changed: (file?: string) => void): { close()
       clearInterval(timer);
     },
   };
+}
+
+/** Calls when there may be a log that was not there before. */
+export function awaitLog(s: State, changed: () => void): { close(): void } | undefined {
+  for (const dir of [logs(s), projects(), home]) {
+    try {
+      return watch(dir, changed);
+    } catch {
+      /* not there yet either */
+    }
+  }
+  return undefined;
 }
 
 const PIECE = 256 * 1024;

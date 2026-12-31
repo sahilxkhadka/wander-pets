@@ -52,6 +52,8 @@ export class Stage {
   // how much may move
   motion = 'lively';
   there = true; // the window is in front
+  till = 0; // so long an agent is at work
+  moves = false; // somebody wants it to move, whatever the system says
   saving = false; // the computer runs on its battery
   less = matchMedia('(prefers-reduced-motion: reduce)');
   fuel = 8; // a dog needs it to perform
@@ -89,13 +91,19 @@ export class Stage {
   }
 
   // ---- how much may move
-  /** Nothing moves by itself: the picture only changes with the news. */
+  /** Nothing moves by itself: the picture only changes with the news. A window in the back can still be seen, for example
+   * beside the one of an agent, so a lively dog goes on there for as long as an agent works. */
   get quiet() {
-    return this.less.matches || this.motion === 'still' || !this.there || busy();
+    const still = this.motion === 'still' || (this.less.matches && !this.moves);
+    return still || !(this.there || (this.lively && performance.now() < this.till)) || busy();
+  }
+  /** Half as much is enough. */
+  get spares() {
+    return this.saving || !this.there;
   }
   /** The things around a dog go on slowly while it holds still. */
   get slow() {
-    return !this.quiet && (!this.saving || this.lively);
+    return !this.quiet && (!this.spares || this.lively);
   }
   /** The dog goes on for as long as an agent does, and has a life of its own in between. */
   get lively() {
@@ -113,16 +121,26 @@ export class Stage {
     this.fuel -= 4;
     return true;
   }
+  /** An agent is at work, or no longer: then there is a moment left to show how it went. */
+  works(on) {
+    const { quiet } = this;
+    if (on) this.till = Infinity;
+    else if (this.till === Infinity) this.till = performance.now() + 8000;
+    if (quiet) this.rouse();
+  }
+  /** It may be that the dogs can move again. */
+  rouse() {
+    if (this.quiet) return;
+    for (const d of this.dogs) {
+      d.next = min(d.next, performance.now());
+      d.stir();
+    }
+  }
   /** The window is in front again, or no longer. */
   front(there) {
     if (there === this.there) return;
     this.there = there;
-    if (there) {
-      for (const d of this.dogs) {
-        d.next = min(d.next, performance.now());
-        d.stir();
-      }
-    }
+    if (there) this.rouse();
   }
   shown() {
     return new Promise((ok) => document.addEventListener('visibilitychange', ok, { once: true }));

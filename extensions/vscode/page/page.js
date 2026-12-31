@@ -67,6 +67,7 @@ function words(p, many) {
     [
       state ? p.what : doing(p),
       p.helpers && !isOver && `${p.helpers} helper${p.helpers > 1 ? 's' : ''}`,
+      p.where && `in ${p.where}`,
       isOver && p.took && long(p.took),
     ],
     ', ',
@@ -134,7 +135,11 @@ addEventListener('message', ({ data: m }) => {
   }
   if (m.dog) {
     name = m.name;
-    if (m.motion) stage.motion = m.motion;
+    if (m.motion) {
+      const { quiet } = stage;
+      Object.assign(stage, { motion: m.motion, moves: m.moves });
+      if (quiet) stage.rouse();
+    }
     if (m.look !== stage.look) {
       stage.look = m.look;
       stage.measure();
@@ -273,4 +278,8 @@ const go = (e) => {
 $('#pack').addEventListener('click', go);
 $('#pack').addEventListener('keydown', keys(go));
 for (const b of buttons) b.hidden = true;
-vscode.postMessage({ ready: true });
+vscode.postMessage({ ready: true, less: stage.less.matches });
+stage.less.addEventListener('change', () => {
+  vscode.postMessage({ less: stage.less.matches });
+  stage.rouse();
+});

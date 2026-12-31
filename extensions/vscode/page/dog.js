@@ -490,7 +490,7 @@ export class Dog {
   live() {
     const { scene, stage } = this;
     if (now() >= this.next) {
-      this.next = now() + (12 + random() * 14) * (stage.saving ? 2000 : 1000);
+      this.next = now() + (12 + random() * 14) * (stage.spares ? 2000 : 1000);
       const want = one(scene.duty ? scene.moves : OWN);
       this.ball = null;
       if (want === 'ball') {
@@ -536,7 +536,7 @@ export class Dog {
       } else {
         const steady = stage.lively && !scene.call;
         const wait = steady
-          ? (6 + random() * 5) * (stage.saving ? 2 : 1)
+          ? (6 + random() * 5) * (stage.spares ? 2 : 1)
           : [18, 35, 60, 120, 240][min(this.shows, 4)];
         // it has shown this word often enough: another one
         if (steady && this.shows >= 2 && this.tour?.()) return this.work();
@@ -577,7 +577,7 @@ export class Dog {
         await this.pause(this.next);
         continue;
       }
-      await this.pause(stage.saving ? beat(now() + 800, 1000) : beat(now() + 400, 500));
+      await this.pause(stage.spares ? beat(now() + 800, 1000) : beat(now() + 400, 500));
       if (over()) return;
       this.at = (this.at + 1) % this.clips[n].n;
       this.t++;

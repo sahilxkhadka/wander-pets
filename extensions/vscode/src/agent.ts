@@ -4,8 +4,10 @@
 import { execFile } from 'child_process';
 import * as vscode from 'vscode';
 import type { Job } from './calls';
-import { isSession, State, stateOf } from './claude';
+import { homeIs, isSession, type State, stateOf } from './claude';
+import { repoOf, useGit } from './git';
 import type { Dog, Shell } from './main';
+import { Meter } from './meter';
 import type { Agent, Pal } from './pal';
 import { Screen } from './screen';
 import { Session } from './session';
@@ -51,8 +53,6 @@ export class Agents {
   /** Sessions of Claude Code, by the name of their small file, and agents by the command that has started them. */
   private sessions = new Map<string, Session>();
   private screens = new Map<Shell, Screen>();
-  /** Sessions in other folders, and when they were looked at. */
-  private foreign = new Map<string, number>();
   private due = new Set<string>();
   private reading = Promise.resolve();
   private timer?: NodeJS.Timeout;
@@ -66,9 +66,15 @@ export class Agents {
   looking: boolean;
   focused = vscode.window.state.focused;
 
-  constructor(readonly dog: Dog) {
+  constructor(
+    readonly dog: Dog,
+    home: string,
+  ) {
     this.looking = dog.looking;
+    this.homeIs(home);
   }
+  /** Where Claude Code keeps its files. */
+  readonly homeIs = homeIs;
   /** The logs are only read if somebody wants to know what is in them. */
   get curious(): boolean {
     const c = vscode.workspace.getConfiguration('wanderPets');
@@ -76,15 +82,9 @@ export class Agents {
   }
 
   // ---- who is there
-  /** One of the small files of Claude Code has changed. Without a name: any of them may have. */
-  spot(f?: string): void {
-    if (!f) {
-      for (const known of this.sessions.keys()) this.spot(known);
-      return;
-    }
-    if (!isSession(f) || this.due.has(f) || (this.foreign.get(f) ?? 0) > Date.now() - 10_000) {
-      return;
-    }
+  /** One of the small files of Claude Code has changed. */
+  spot(f: string): void {
+    if (!isSession(f) || this.due.has(f)) return;
     this.due.add(f);
     setTimeout(() => {
       this.due.delete(f);
@@ -95,7 +95,6 @@ export class Agents {
     const s = await stateOf(f);
     let x = this.sessions.get(f);
     if (!s) {
-      this.foreign.delete(f);
       if (x) {
         x.stop();
         this.sessions.delete(f);
@@ -105,12 +104,10 @@ export class Agents {
     }
     if (!x) {
       const shell = this.shellOf(s);
-      if (!shell && !this.dog.near(s.cwd)) {
-        this.foreign.set(f, Date.now());
-        return;
-      }
+      const guest = !shell && !this.dog.ours(s.cwd);
+      if (guest && s.kind && s.kind !== 'interactive') return; // a program that uses Claude for itself
       if (!alive(s.pid)) return;
-      x = new Session(this, s, shell);
+      x = new Session(this, s, shell, guest);
       this.sessions.set(f, x);
       if (shell) this.opened(shell).session = x;
     }
@@ -164,7 +161,50 @@ export class Agents {
   stop(): void {
     clearTimeout(this.timer);
     for (const x of [...this.sessions.values(), ...this.screens.values()]) x.stop();
+    for (const m of this.meters.values()) m.stop();
     this.dog.told([], undefined);
+  }
+
+  // ---- the lines they write without saying so
+  /** By the folder of the repository. */
+  private meters = new Map<string, Meter>();
+  /** The one for a folder, if that has git and somebody wants to know. */
+  private async meter(cwd: string): Promise<Meter | undefined> {
+    const { workspace } = vscode;
+    if (!workspace.isTrusted || !workspace.getConfiguration('wanderPets').get('diary', true)) {
+      return undefined;
+    }
+    useGit([workspace.getConfiguration('git').get<string | string[]>('path')].flat()[0] || 'git');
+    const r = await repoOf(cwd, '');
+    if (!r) return undefined;
+    let m = this.meters.get(r.root);
+    if (!m) {
+      const all = () => [...this.sessions.values()].filter((x) => x.meter === m && x.busy);
+      m = new Meter(
+        r,
+        (ai) => this.dog.diary.add({ ai }),
+        async () => void (await Promise.all(all().map((x) => x.caughtUp()))),
+      );
+      this.meters.set(r.root, m);
+    }
+    return m;
+  }
+  /** A turn has begun. */
+  async measure(x: Session): Promise<void> {
+    if (x.guest) return; // the window with that project does it
+    x.meter ??= await this.meter(x.from.cwd);
+    const { meter } = x;
+    if (!meter) return;
+    const alone = ![...this.sessions.values()].some((y) => y !== x && y.meter === meter && y.busy);
+    if (alone && x.busy) meter.begin();
+  }
+  /** A turn is over. */
+  async measured({ meter }: Session): Promise<void> {
+    await meter?.count(![...this.sessions.values()].some((y) => y.meter === meter && y.busy));
+  }
+  /** Somebody has saved this file. */
+  byHand(file: string): void {
+    for (const m of this.meters.values()) m.byHand(file);
   }
 
   // ---- what is told about them
@@ -190,21 +230,25 @@ export class Agents {
   private tell(): void {
     const t = Date.now();
     let next = this.visit(t);
-    const seen: Seen[] = [];
+    const all: Seen[] = [];
     for (const x of this.all()) {
       const p = x.pal(t);
       if (!p) continue;
-      seen.push({ x, p });
+      all.push({ x, p });
       for (const at of [x.next, x.asked && x.asked + CALLS, x.over && x.seen && x.seen + TELLS]) {
         if (at > t) next = Math.min(next, at);
       }
     }
+    // the dog has time for those in other projects when nobody is at work in this one
+    const own = all.filter(({ x }) => !x.guest);
+    const seen = own.length ? own : all.filter(({ x }) => !x.over || x.over + TELLS > t);
+    for (const { x } of own.length ? [] : seen) if (x.over) next = Math.min(next, x.over + TELLS);
     if (next < Infinity) this.changed(Math.max(next, t + 50));
     this.pals = seen.map((a) => a.p);
-    const sign = signOf(seen, t);
-    const all = JSON.stringify([this.pals, sign]);
-    if (all === this.sent) return;
-    this.sent = all;
+    const sign = signOf(own, t);
+    const news = JSON.stringify([this.pals, sign]);
+    if (news === this.sent) return;
+    this.sent = news;
     this.dog.told(this.pals, sign);
   }
   /** A session that was killed leaves its small file behind. Returns when to look again. */
@@ -219,7 +263,9 @@ export class Agents {
           this.sessions.delete(f);
           continue;
         }
+        x.read();
       }
+      if (x.sends) x.meter?.soon(); // helpers do not say when they write something
       next = Math.min(next, x.checked + MINUTE);
     }
     return next;

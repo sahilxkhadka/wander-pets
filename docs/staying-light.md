@@ -6,12 +6,12 @@ People have a dog open beside their work, the whole day. So what counts is not o
 
 1. **Hold still.** Between two moves the dog is a picture, and nothing runs: no video, no timer for every frame, no `requestAnimationFrame`.
 2. **Notice when nobody is there.** 25 seconds after the last sign of somebody, the dog only moves now and then: every 22 to 42 seconds. After two and a half minutes it goes to sleep. Then it takes a breath or two every half minute.
-   In VS Code a lively dog goes on for longer, because there it is what people look at while they wait: for as long as an agent works, and for four minutes after the last sign of somebody. On battery it does half as much. It holds still when the window is not in front, and for a minute when the computer has too much to do. `wanderPets.motion` makes it calm or still for good.
+   In VS Code a lively dog goes on for longer, because there it is what people look at while they wait: for as long as an agent works, and for four minutes after the last sign of somebody. On battery it does half as much. In a window in the back that can still be seen it goes on at half the pace while an agent works, and otherwise holds still. When the computer has too much to do it rests for 15 seconds. `wanderPets.motion` makes it calm or still for good.
 3. **Stop when out of sight.** Scrolled away, in another tab or in a closed panel, it does nothing at all.
 4. **Load late.** Every look is a file of its own, and a clip is fetched when the dog wants to play it.
 5. **Take the lighter way when it is too much.** With the look `auto`, a weak or busy computer gets pixels instead of films. The looks that are drawn while they move get coarser before they give up.
 6. **Respect other work.** Painting a home-made dog in a browser uses half of the cores at most, and never more than three, or two on a phone. In VS Code it uses one, at the lowest priority of all.
-7. **Hold still for people who want that.** If the system asks for less motion, nothing moves by itself.
+7. **Hold still for people who want that.** If the system asks for less motion, nothing moves by itself. In VS Code the dog says so, and the setting `wanderPets.motion` overrules it.
 
 ## The numbers
 

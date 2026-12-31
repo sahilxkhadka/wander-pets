@@ -5,8 +5,8 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Agents, Pal, Sign } from './agent';
+import { homeIs, homeOf, isSession, sessions, stateOf, watch } from './claude';
 import { Diary, isOurs, written } from './diary';
-import { isSession, SESSIONS, stateOf, watch } from './claude';
 import {
   agentOf,
   Ear,
@@ -63,6 +63,7 @@ const COMMANDS = [
   'makeDog',
   'diary',
   'bone',
+  'sees',
 ] as const;
 export type Command = (typeof COMMANDS)[number];
 
@@ -150,74 +151,122 @@ export class Dog {
   saves(doc: vscode.TextDocument): void {
     if (this.counts(doc)) this.diary.saves(doc.uri.fsPath);
   }
-  /** Claude has changed a file. result: what the tool said. id: of the call. */
-  wrote(file: string, result: unknown, id: string): void {
-    if (!this.near(file) || !isOurs(vscode.workspace.asRelativePath(file, false))) return;
-    this.diary.add({ ai: written(result) }, id);
+  /** Claude has changed a file, or has made one with a command. root: the folder it works in. id: of the call. Says how
+   * many lines are new. */
+  wrote(file: string, root: string, result: unknown, id: string): number {
+    const name = this.near(file)
+      ? vscode.workspace.asRelativePath(file, false)
+      : path.relative(root, file);
+    const ai = isOurs(name) ? written(result) : 0;
+    this.diary.add({ ai }, id);
+    return ai;
   }
 
   // ---- the agents
   sign?: Sign;
   private agency?: Agents;
   private watcher?: { close(): void };
+  /** The folder of Claude Code is there, but no session has ever been in it. */
+  private hopes?: { close(): void };
+  private tried = 0;
   get agents(): Agents {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return (this.agency ??= new (require('./agent.js') as typeof import('./agent')).Agents(this));
+    return (this.agency ??= new (require('./agent.js') as typeof import('./agent')).Agents(
+      this,
+      homeOf(),
+    ));
   }
   get pals(): Pal[] {
     return this.agency?.pals ?? [];
   }
-  /** Claude Code keeps a small file for each of its sessions. The first one that belongs to this window wakes the part
-   * that follows it. */
-  follow(): void {
+  /** Claude Code keeps a small file for each of its sessions. The first one wakes the part that follows it. again: news
+   * of a folder can get lost, so it is looked at anew when somebody comes back. */
+  follow(again = false): void {
     const on = vscode.workspace.getConfiguration('wanderPets').get('followAgents', true);
     if (!on) {
-      this.watcher?.close();
-      this.watcher = undefined;
+      this.unfollow();
       this.agency?.stop();
       this.agency = undefined;
       return;
     }
-    if (this.watcher) return;
+    if (this.watcher && !again) return;
+    this.unfollow();
+    homeIs(this.claudeHome);
+    this.agency?.homeIs(homeOf());
+    this.tried = Date.now();
     try {
-      this.watcher = watch(SESSIONS, (f) => this.spot(f));
+      this.watcher = watch(sessions(), (f) => this.spot(f));
     } catch {
-      return; // there is no Claude Code here, or not yet
+      this.hope();
+      return;
     }
-    fs.readdir(SESSIONS, (_, all) => all?.forEach((f) => this.spot(f)));
+    this.spotAll();
+  }
+  /** There is no Claude Code here, or not yet: this looks again when something happens where its folder will be. */
+  private hope(): void {
+    const home = homeOf();
+    const there = fs.existsSync(home);
+    try {
+      this.hopes = watch(there ? home : path.dirname(home), () => {
+        if (fs.existsSync(there ? sessions() : home)) this.follow();
+      });
+    } catch {
+      /* see seek() */
+    }
+  }
+  /** Somebody does something here. Perhaps there is a Claude Code by now. */
+  private seek(): void {
+    if (!this.watcher && Date.now() - this.tried > 5000) this.follow();
+  }
+  private unfollow(): void {
+    this.watcher?.close();
+    this.hopes?.close();
+    this.watcher = this.hopes = undefined;
+  }
+  /** The folder that the extension of Claude Code was told to use, if it was. */
+  get claudeHome(): string | undefined {
+    const all = vscode.workspace
+      .getConfiguration('claudeCode')
+      .get<unknown>('environmentVariables');
+    if (!Array.isArray(all)) return undefined;
+    const v = (all as { name?: unknown; value?: unknown }[]).find(
+      (v) => v?.name === 'CLAUDE_CONFIG_DIR',
+    )?.value;
+    return typeof v === 'string' ? v : undefined;
+  }
+  private spotAll(): void {
+    fs.readdir(sessions(), (_, all) => all?.filter(isSession).forEach((f) => this.spot(f)));
   }
   private spot(f?: string): void {
-    if (this.agency) {
+    if (!f) {
+      this.spotAll(); // not every system says which file it was
+    } else if (this.agency) {
       this.agency.spot(f);
     } else if (isSession(f)) {
       void stateOf(f).then((s) => {
-        if (s && this.near(s.cwd)) this.agents.spot(f);
+        if (s) this.agents.spot(f);
       });
     }
   }
   /** Is this one of the open folders, or in one? */
   near(dir: string): boolean {
-    const within = (root: string) => {
-      const rel = path.relative(root, dir);
-      return !/^\.\.(?:[\\/]|$)/.test(rel) && !path.isAbsolute(rel);
-    };
-    return (vscode.workspace.workspaceFolders ?? []).some(({ uri }) => {
-      if (within(uri.fsPath)) return true;
-      try {
-        return within(fs.realpathSync.native(uri.fsPath));
-      } catch {
-        return false;
-      }
-    });
+    return roots().some((r) => within(r, dir));
+  }
+  /** Does what happens in this folder belong to this window? That may also be the folder around the open one, and
+   * everything if none is open. */
+  ours(dir: string): boolean {
+    const all = roots();
+    return !all.length || all.some((r) => within(r, dir) || within(dir, r));
   }
   /** The view has been opened or closed. */
   looked(on: boolean): void {
     this.looking = on;
+    if (on) this.seek();
     this.agency?.looked(on);
   }
   looking = false;
   forget(): void {
-    this.watcher?.close();
+    this.unfollow();
     this.agency?.stop();
   }
   /** Something about the agents is new. */
@@ -260,7 +309,7 @@ export class Dog {
       this.worker?.running(command);
     } else {
       this.agents.opened(run);
-      if (!this.watcher) setTimeout(() => this.follow(), 3000);
+      setTimeout(() => this.seek(), 3000);
     }
     run.heard = (async () => {
       for await (const s of e.read()) {
@@ -336,11 +385,13 @@ export class Dog {
   went(to: vscode.TextEditor | undefined): void {
     if (this.last) this.mark(this.last);
     this.last = to;
+    this.seek();
     if (to) this.reads(to.document);
     this.worker?.stir();
   }
   stored(doc: vscode.TextDocument): void {
     this.saved = Date.now();
+    this.agency?.byHand(doc.uri.fsPath);
     this.worker?.stored(doc);
     if (this.counts(doc)) this.diary.saved(doc.uri.fsPath, doc);
     this.worker?.stir();
@@ -376,6 +427,7 @@ export class Dog {
     if (on) {
       this.diary.write(); // another window may have written into it, and it may be another day
       this.dayChanged();
+      this.follow(true);
     }
     this.agency?.focus(on);
     this.worker?.there(on);
@@ -407,6 +459,28 @@ export class Dog {
 }
 
 const join = (lines: string[]) => lines.filter(Boolean).join('\n');
+
+/** Two names for one folder may differ: macOS and Windows do not care about capitals. */
+const plain = (p: string) => {
+  const s = p.normalize('NFC');
+  return process.platform === 'linux' ? s : s.toLowerCase();
+};
+function within(root: string, dir: string): boolean {
+  const rel = path.relative(plain(root), plain(dir));
+  return !/^\.\.(?:[\\/]|$)/.test(rel) && !path.isAbsolute(rel);
+}
+/** The open folders, by the names they were opened with and by their real ones. */
+function roots(): string[] {
+  const all = (vscode.workspace.workspaceFolders ?? []).map(({ uri }) => uri.fsPath);
+  const real = (p: string) => {
+    try {
+      return fs.realpathSync.native(p);
+    } catch {
+      return p;
+    }
+  };
+  return [...new Set([...all, ...all.map(real)])];
+}
 
 /** What a task runs, and where. */
 function commandOf(task: vscode.Task): { command: string; cwd: string } {
@@ -454,6 +528,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     workspace.onDidSaveTextDocument((d) => dog.stored(d)),
     workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('wanderPets.followAgents')) dog.follow();
+      if (e.affectsConfiguration('claudeCode.environmentVariables')) dog.follow(true);
       if (e.affectsConfiguration('wanderPets.diary')) dog.dayChanged();
     }),
     { dispose: () => dog.forget() },

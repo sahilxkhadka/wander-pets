@@ -96,7 +96,7 @@ The side panel is a React app in `src/panel/`. What has to go on while the panel
 
 Loaded in four steps, because people already have a lot running:
 
-1. `src/main.ts` with VS Code: 18 KB. It hears commands start and end, follows agents, and keeps the diary (`src/diary.ts`).
+1. `src/main.ts` with VS Code: 20 KB. It hears commands start and end, follows agents, and keeps the diary (`src/diary.ts`).
 2. `src/work.ts` and `src/agent.ts` when a command fails or an agent begins.
 3. `page/`, the dog in the side bar, when somebody opens the view. This page has no framework, because it is open the whole day beside everything else.
 4. `maker/`, the page where dogs are made, when somebody asks for it. This one is React. `paint/` then paints the dog in a process of its own, at the lowest priority.

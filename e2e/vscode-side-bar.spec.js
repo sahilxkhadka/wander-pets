@@ -225,6 +225,10 @@ test.describe('the dog', () => {
     await bar.tell(broken);
     expect(await bar.drawnIn(60)).toBeLessThanOrEqual(2);
     expect((await bar.look('red')).count, 'the sign').toBeGreaterThan(0);
+    // they may want the dog to move all the same
+    await bar.tell({ dog: 'bodhi', name: 'Bodhi', look: 'pixels', motion: 'lively', moves: true });
+    await bar.tell({ pack: [agent()] });
+    expect(await bar.drawnIn(60)).toBeGreaterThan(60);
   });
 
   test('stays in its colours, in dots and in letters', async ({ bar, page }) => {
@@ -379,8 +383,21 @@ test.describe('while coding agents work', () => {
     expect((await bar.kept()).dog).toBe('bodhi');
   });
 
-  test('nothing moves with the window in the back', async ({ bar, page }) => {
+  test('the dog goes on in a window in the back, until they are done', async ({ bar }) => {
     await bar.open({ kept: sitting });
+    await bar.tell({ there: false });
+    await bar.run(15); // it ends what it is doing
+    expect(await bar.drawnIn(60), 'with nobody at work').toBeLessThanOrEqual(2);
+    await bar.tell({ pack: [agent()] });
+    await bar.run(5);
+    expect(await bar.drawnIn(60), 'with somebody at work').toBeGreaterThan(60);
+    await bar.tell({ pack: [agent({ job: 'done', took: 60 })] });
+    await bar.run(15);
+    expect(await bar.drawnIn(120), 'afterwards').toBeLessThanOrEqual(2);
+  });
+
+  test('a calm dog holds still in a window in the back', async ({ bar, page }) => {
+    await bar.open({ kept: sitting, motion: 'calm' });
     await bar.tell({ there: false });
     await bar.tell({ pack: [agent()] });
     await bar.run(1);
