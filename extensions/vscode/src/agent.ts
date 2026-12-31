@@ -339,32 +339,24 @@ function signOf(seen: Seen[], t: number): Sign | undefined {
 }
 
 /** The terminal in which a process runs, if it was there before this window was opened again. */
-async function terminalOf(pid: number): Promise<vscode.Terminal | undefined> {
+async function terminalOf(pid: number, line = family(pid)): Promise<vscode.Terminal | undefined> {
   const shells = new Map<number, vscode.Terminal>();
   for (const t of vscode.window.terminals) {
     const p = await t.processId;
     if (p) shells.set(p, t);
   }
   if (!shells.size) return undefined;
-  return (await family(pid)).map((p) => shells.get(p)).find(Boolean);
+  return (await line).map((p) => shells.get(p)).find(Boolean);
 }
 /** A process, the one that has started it, and so on. */
 async function family(pid: number): Promise<number[]> {
-  const [program, args] =
+  const list = 'Get-CimInstance Win32_Process | % { "$($_.ProcessId) $($_.ParentProcessId)" }';
+  const [program, args]: [string, string[]] =
     process.platform === 'win32'
-      ? [
-          'powershell.exe',
-          [
-            '-NoProfile',
-            '-Command',
-            'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId)" }',
-          ],
-        ]
+      ? ['powershell.exe', ['-NoProfile', '-Command', list]]
       : ['ps', ['-axo', 'pid=,ppid=']];
   const rows = await new Promise<string>((ok) =>
-    execFile(program as string, args as string[], { windowsHide: true, timeout: 15000 }, (e, out) =>
-      ok(e ? '' : out),
-    ),
+    execFile(program, args, { windowsHide: true, timeout: 15000 }, (e, out) => ok(e ? '' : out)),
   );
   const parent = new Map(
     rows.split('\n').map((r) => r.trim().split(/\s+/).map(Number) as [number, number]),
@@ -374,5 +366,7 @@ async function family(pid: number): Promise<number[]> {
   return all;
 }
 /** Was it started in this window, in a terminal or by the extension of Claude Code? */
-const startedHere = async (pid: number) =>
-  !!(await terminalOf(pid)) || (await family(pid)).includes(process.pid);
+async function startedHere(pid: number): Promise<boolean> {
+  const line = family(pid);
+  return (await line).includes(process.pid) || !!(await terminalOf(pid, line));
+}
