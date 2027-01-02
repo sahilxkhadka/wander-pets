@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/league-spartan": "^5.3.1",
+    "@fontsource-variable/league-spartan": "^6.0.1",
     "@wander-pets/engine": "1.9.2",
     "@wander-pets/react": "1.9.2",
     "react": "^19.3.0"
