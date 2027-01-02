@@ -11,7 +11,7 @@
     "./group.webp": "./src/images/group.webp"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@fontsource-variable/league-spartan": "^5.3.1",
     "@wander-pets/engine": "1.9.2",
     "@wander-pets/react": "1.9.2",
