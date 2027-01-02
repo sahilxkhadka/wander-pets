@@ -21,8 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, app: code, cases: inside }
-          - { os: macos-latest, app: code, cases: inside }
+          - { os: windows-latest, app: code, cases: second nofile }
+          - { os: macos-latest, app: code, cases: inside second nofile }
     name: ${{ matrix.app }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -49,8 +49,7 @@ jobs:
         run: |
           Add-Type -AssemblyName PresentationFramework
           "animations " + [System.Windows.SystemParameters]::ClientAreaAnimation
-      - env: { BARE: 1 }
-        run: node mac/run.mjs "${{ github.workspace }}/dog.vsix" ${{ matrix.app }} ${{ matrix.cases }}
+      - run: node mac/run.mjs "${{ github.workspace }}/dog.vsix" ${{ matrix.app }} ${{ matrix.cases }}
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'pictures-${{ matrix.app }}-${{ matrix.os }}', path: mac/out, if-no-files-found: ignore }

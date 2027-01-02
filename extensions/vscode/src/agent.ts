@@ -4,7 +4,7 @@
 import { execFile } from 'child_process';
 import * as vscode from 'vscode';
 import type { Job } from './calls';
-import { homeIs, isSession, type State, stateOf } from './claude';
+import { idOf, isSession, type State, stateIn, stateOf } from './claude';
 import { repoOf, useGit } from './git';
 import type { Dog, Shell } from './main';
 import { Meter } from './meter';
@@ -24,6 +24,7 @@ const MINUTE = 60_000;
 /** So long an agent waits before the status bar calls, and so long the bar says that one is done. */
 const CALLS = 2000;
 const TELLS = 8000;
+const GONE = 10 * MINUTE;
 const GLYPH: Record<Job, string> = {
   think: 'sparkle',
   talk: 'comment',
@@ -50,10 +51,12 @@ const alive = (pid: number) => {
 };
 
 export class Agents {
-  /** Sessions of Claude Code, by the name of their small file, and agents by the command that has started them. */
+  /** Sessions of Claude Code, by their small file or else their log, and agents by the command that has started them. */
   private sessions = new Map<string, Session>();
   private screens = new Map<Shell, Screen>();
   private due = new Set<string>();
+  /** Sessions that are nobody's business. */
+  private strange = new Set<string>();
   private reading = Promise.resolve();
   private timer?: NodeJS.Timeout;
   private at = Infinity;
@@ -66,15 +69,9 @@ export class Agents {
   looking: boolean;
   focused = vscode.window.state.focused;
 
-  constructor(
-    readonly dog: Dog,
-    home: string,
-  ) {
+  constructor(readonly dog: Dog) {
     this.looking = dog.looking;
-    this.homeIs(home);
   }
-  /** Where Claude Code keeps its files. */
-  readonly homeIs = homeIs;
   /** The logs are only read if somebody wants to know what is in them. */
   get curious(): boolean {
     const c = vscode.workspace.getConfiguration('wanderPets');
@@ -106,13 +103,51 @@ export class Agents {
       const shell = this.shellOf(s);
       if (!alive(s.pid)) return;
       const guest = !shell && !this.dog.ours(s.cwd) && !(await startedHere(s.pid));
-      if (guest && s.kind && s.kind !== 'interactive') return; // a program that uses Claude for itself
+      if (guest && s.kind && s.kind !== 'interactive') {
+        this.strange.add(s.sessionId); // a program that uses Claude for itself
+        return;
+      }
       x = new Session(this, s, shell, guest);
       this.sessions.set(f, x);
       if (shell) this.opened(shell).session = x;
     }
     x.told(s);
+    this.lose(s.sessionId, x);
     this.changed();
+  }
+  knows(id: string): boolean {
+    return this.strange.has(id) || [...this.sessions.values()].some((x) => x.from.sessionId === id);
+  }
+  /** Something works that no small file tells of. Its log does. */
+  trail(log: string): void {
+    this.reading = this.reading.then(() => this.take(log)).catch(() => undefined);
+  }
+  private async take(log: string): Promise<void> {
+    if (this.knows(idOf(log)!)) return;
+    const s = await stateIn(log);
+    if (!s) return;
+    const shell = this.dog
+      .shells()
+      .find((r) => r.who === 'Claude' && r.cwd === s.cwd && !this.screens.get(r)?.session);
+    const guest = !shell && !this.dog.ours(s.cwd);
+    if (guest && !/^(?:cli|claude-vscode)$/.test(s.entrypoint ?? 'cli')) {
+      this.strange.add(s.sessionId);
+      return;
+    }
+    const x = new Session(this, s, shell, guest);
+    this.sessions.set(log, x);
+    if (shell) this.opened(shell).session = x;
+    x.told(s);
+  }
+  /** A session that was only known by its log is not needed any more: there is a small file after all, or its terminal
+   * is free. */
+  private lose(id: string, but?: Session): void {
+    for (const [f, x] of this.sessions) {
+      if (x === but || x.from.pid || x.from.sessionId !== id) continue;
+      x.stop();
+      this.sessions.delete(f);
+      for (const y of this.screens.values()) if (y.session === x) y.session = but;
+    }
   }
   /** The terminal a session was started in: the command that began a moment before it. It may be another name that the
    * person has given to Claude Code. */
@@ -140,8 +175,10 @@ export class Agents {
     return x;
   }
   closed(shell: Shell): void {
-    this.screens.get(shell)?.stop();
+    const x = this.screens.get(shell);
+    x?.stop();
     this.screens.delete(shell);
+    if (x?.session && !x.session.from.pid) this.lose(x.session.from.sessionId);
     this.changed();
   }
 
@@ -209,10 +246,12 @@ export class Agents {
 
   // ---- what is told about them
   private all(): Agent[] {
-    return [
-      ...this.sessions.values(),
-      ...[...this.screens.values()].filter((x) => !x.session?.known),
-    ];
+    // what the terminal shows says more than a log alone
+    const screens = [...this.screens.values()].filter(
+      ({ session, turn }) => !session?.known && (turn || !session?.turn),
+    );
+    const shown = new Set(screens.map((x) => x.session));
+    return [...[...this.sessions.values()].filter((x) => !shown.has(x)), ...screens];
   }
   /** Something is new, or will be at that time. */
   changed(at = Date.now() + 50): void {
@@ -255,10 +294,20 @@ export class Agents {
   private visit(t: number): number {
     let next = Infinity;
     for (const [f, x] of this.sessions) {
-      if (!x.busy) continue;
+      if (!x.busy) {
+        // nobody says when one is closed that is only known by its log
+        if (x.from.pid || !x.over) continue;
+        if (t - x.over < GONE) {
+          next = Math.min(next, x.over + GONE);
+        } else {
+          x.stop();
+          this.sessions.delete(f);
+        }
+        continue;
+      }
       if (t - x.checked >= MINUTE) {
         x.checked = t;
-        if (!alive(x.from.pid)) {
+        if (x.from.pid && !alive(x.from.pid)) {
           x.stop();
           this.sessions.delete(f);
           continue;

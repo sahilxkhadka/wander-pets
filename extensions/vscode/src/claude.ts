@@ -5,17 +5,37 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-/** The folder of Claude Code. Its extension for VS Code may be told to use another one. */
-let home = '';
-export const homeIs = (dir?: string) => {
-  home = dir || process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-};
-homeIs();
-export const homeOf = () => home;
-export const sessions = () => path.join(home, 'sessions');
+/** The folders of Claude Code. Its extension for VS Code may be told to use another one: dir. Somebody with two accounts
+ * has one for each, such as ~/.claude-work, and only the terminal knows of it. So all that look like one are taken. The
+ * first is the one it should use. */
+export function homes(dir?: string): string[] {
+  const user = os.homedir();
+  const first = dir || process.env.CLAUDE_CONFIG_DIR || path.join(user, '.claude');
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(user).filter((n) => n.startsWith('.claude'));
+  } catch {
+    /* then there is only the first */
+  }
+  const others = [...names, path.join('.config', 'claude')]
+    .map((n) => path.join(user, n))
+    .filter((d) =>
+      ['projects', 'sessions', '.claude.json'].some((n) => fs.existsSync(path.join(d, n))),
+    );
+  const real = (d: string) => {
+    try {
+      return fs.realpathSync.native(d);
+    } catch {
+      return path.resolve(d);
+    }
+  };
+  return [...new Set([first, ...others].map(real))];
+}
+export const sessions = (home: string) => path.join(home, 'sessions');
 /** The files with the state are named after the process. What else lies beside them is not for others. */
-export const isSession = (f?: string): f is string => !!f && /^\d+\.json$/.test(f);
+export const isSession = (f?: string): f is string => !!f && /^\d+\.json$/.test(path.basename(f));
 
+/** pid: 0 if only the log is known. */
 export interface State {
   pid: number;
   sessionId: string;
@@ -29,14 +49,18 @@ export interface State {
   entrypoint?: string;
   kind?: string;
   version?: string;
+  /** The folder of Claude Code it belongs to. */
+  home: string;
+  log?: string;
 }
 
-/** What one of the small files says now, or nothing when it is gone. */
+/** What one of the small files says now, or nothing when it is gone. f: its whole path. */
 export async function stateOf(f: string): Promise<State | undefined> {
   for (let i = 0; i < 4; i++) {
     try {
-      const s = JSON.parse(await fs.promises.readFile(path.join(sessions(), f), 'utf8')) as State;
-      return typeof s.sessionId === 'string' && typeof s.cwd === 'string' ? s : undefined;
+      const s = JSON.parse(await fs.promises.readFile(f, 'utf8')) as State;
+      if (typeof s.sessionId !== 'string' || typeof s.cwd !== 'string') return undefined;
+      return { ...s, home: path.dirname(path.dirname(f)), log: undefined };
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code) return undefined;
     }
@@ -45,11 +69,12 @@ export async function stateOf(f: string): Promise<State | undefined> {
   return undefined;
 }
 
-const projects = () => path.join(home, 'projects');
-const logs = (s: State) => path.join(projects(), s.cwd.replace(/[^a-zA-Z0-9]/g, '-'));
+export const projects = (home: string) => path.join(home, 'projects');
+const logs = (s: State) => path.join(projects(s.home), s.cwd.replace(/[^a-zA-Z0-9]/g, '-'));
 /** The log of a session. Its folder is named after the one in which Claude Code was started. */
 export async function logOf(s: State): Promise<string | undefined> {
-  const all = projects();
+  if (s.log) return s.log;
+  const all = projects(s.home);
   const name = `${s.sessionId}.jsonl`;
   const there = (f: string) =>
     fs.promises.access(f).then(
@@ -90,9 +115,91 @@ export function watch(what: string, changed: (file?: string) => void): { close()
   };
 }
 
+/** The session that a log is of, if it is the log of one: those of its helpers lie deeper. */
+export const idOf = (log: string) =>
+  /[\\/]projects[\\/][^\\/]+[\\/]([\w-]{30,})\.jsonl$/.exec(log)?.[1];
+
+/** Calls with the log that grows, of any session. macOS and Windows tell that of a whole tree at no cost. Elsewhere only
+ * the folders in which something was begun lately are watched, and new ones. */
+export function watchLogs(home: string, grows: (log: string) => void): { close(): void } {
+  const all = projects(home);
+  const open = new Map<string, fs.FSWatcher>();
+  const add = (dir: string, recursive = false) => {
+    if (open.has(dir)) return;
+    try {
+      const w = fs.watch(dir, { persistent: false, recursive }, (_, f) => {
+        if (!f) return;
+        const file = path.join(dir, f);
+        if (idOf(file)) grows(file);
+        else if (!recursive && dir === all) add(file);
+      });
+      w.on('error', () => {
+        w.close();
+        open.delete(dir);
+      });
+      open.set(dir, w);
+    } catch {
+      /* it is not there, or not a folder */
+    }
+  };
+  const tree = process.platform === 'darwin' || process.platform === 'win32';
+  add(all, tree);
+  if (!tree) {
+    const at = (d: string) => fs.statSync(d, { throwIfNoEntry: false })?.mtimeMs ?? 0;
+    const names = open.size ? fs.readdirSync(all).map((n) => path.join(all, n)) : [];
+    const late = names.map((d) => ({ d, t: at(d) })).sort((a, b) => b.t - a.t);
+    for (const { d } of late.slice(0, 30)) add(d);
+  }
+  return {
+    close() {
+      for (const w of open.values()) w.close();
+    },
+  };
+}
+
+/** The logs that have grown in the last minutes. */
+export async function lately(home: string): Promise<State[]> {
+  const { readdir } = fs.promises;
+  const all: string[] = [];
+  for (const d of await readdir(projects(home)).catch(() => [])) {
+    const dir = path.join(projects(home), d);
+    for (const f of await readdir(dir).catch(() => [])) {
+      if (idOf(path.join(dir, f))) all.push(path.join(dir, f));
+    }
+  }
+  return (await Promise.all(all.map(stateIn))).filter((s) => !!s);
+}
+
+/** What a log says about its session, if that has done something in the last minutes. */
+export async function stateIn(log: string): Promise<State | undefined> {
+  const h = await fs.promises.open(log, 'r').catch(() => undefined);
+  if (!h) return undefined;
+  try {
+    const { size, mtimeMs } = await h.stat();
+    if (Date.now() - mtimeMs > 10 * 60_000) return undefined;
+    const b = Buffer.alloc(Math.min(size, PIECE));
+    await h.read(b, 0, b.length, size - b.length);
+    for (const l of b.toString().split('\n').reverse()) {
+      if (!l.includes('"cwd":')) continue;
+      try {
+        const { cwd, version, entrypoint } = JSON.parse(l) as State;
+        if (typeof cwd !== 'string') continue;
+        const home = path.dirname(path.dirname(path.dirname(log)));
+        const sessionId = idOf(log)!;
+        return { pid: 0, sessionId, cwd, version, entrypoint, startedAt: mtimeMs, home, log };
+      } catch {
+        /* only the end of a line */
+      }
+    }
+  } finally {
+    await h.close();
+  }
+  return undefined;
+}
+
 /** Calls when there may be a log that was not there before. */
 export function awaitLog(s: State, changed: () => void): { close(): void } | undefined {
-  for (const dir of [logs(s), projects(), home]) {
+  for (const dir of [logs(s), projects(s.home), s.home]) {
     try {
       return watch(dir, changed);
     } catch {

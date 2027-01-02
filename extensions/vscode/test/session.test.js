@@ -7,6 +7,7 @@ import { playground, write } from './lib.js';
 
 const HERE = playground();
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const ID = '01234567-89ab-cdef-0123-456789abcdef';
 let n = 0;
 let agents;
 afterEach(() => agents.stop());
@@ -15,30 +16,27 @@ afterEach(() => agents.stop());
 function claude(state, { ours = true, log = true } = {}) {
   const home = join(HERE, `home-${++n}`);
   const cwd = join(HERE, `shop-${n}`);
-  const file = join(home, 'projects', cwd.replace(/[^a-zA-Z0-9]/g, '-'), 's.jsonl');
+  const file = join(home, 'projects', cwd.replace(/[^a-zA-Z0-9]/g, '-'), `${ID}.jsonl`);
   const added = [];
   const told = { pals: [], sign: undefined };
   mkdirSync(cwd, { recursive: true });
-  agents = new Agents(
-    {
-      looking: true,
-      shells: () => [],
-      ours: () => ours,
-      wrote(name, root, result, id) {
-        added.push({ wrote: name, id });
-        return 1;
-      },
-      done() {},
-      diary: { add: (add, id) => added.push({ ...add, id }) },
-      told: (pals, sign) => Object.assign(told, { pals, sign }),
+  agents = new Agents({
+    looking: true,
+    shells: () => [],
+    ours: () => ours,
+    wrote(name, root, result, id) {
+      added.push({ wrote: name, id });
+      return 1;
     },
-    home,
-  );
+    done() {},
+    diary: { add: (add, id) => added.push({ ...add, id }) },
+    told: (pals, sign) => Object.assign(told, { pals, sign }),
+  });
   const say = (more) => {
     write(join(home, 'sessions'), {
       [`${process.ppid}.json`]: JSON.stringify({
         pid: process.ppid,
-        sessionId: 's',
+        sessionId: ID,
         cwd,
         startedAt: 1,
         kind: 'interactive',
@@ -47,7 +45,7 @@ function claude(state, { ours = true, log = true } = {}) {
         ...more,
       }),
     });
-    agents.spot(`${process.ppid}.json`);
+    agents.spot(join(home, 'sessions', `${process.ppid}.json`));
   };
   const logs = (...lines) => {
     mkdirSync(join(file, '..'), { recursive: true });
@@ -57,7 +55,7 @@ function claude(state, { ours = true, log = true } = {}) {
     }
   };
   if (log) logs({ type: 'user', message: { content: 'Long ago' } }, says('end_turn', 'Yes.'));
-  return { cwd, say, logs, told, added, job: () => told.pals[0]?.job };
+  return { cwd, file, say, logs, told, added, job: () => told.pals[0]?.job };
 }
 const says = (stop_reason, text) => ({
   type: 'assistant',
@@ -92,7 +90,7 @@ describe('Claude Code', () => {
     c.say({ status: 'idle' });
     await until(c.job).toBe('done');
     expect(c.added).toContainEqual({ wrote: join(c.cwd, 'a.js'), id: 't-Write' });
-    expect(c.added).toContainEqual({ turns: 1, ms: expect.any(Number), id: 's u0' });
+    expect(c.added).toContainEqual({ turns: 1, ms: expect.any(Number), id: `${ID} u0` });
   });
 
   for (const log of [true, false]) {
@@ -117,6 +115,27 @@ describe('Claude Code', () => {
       await until(c.job).toBe('rest');
     });
   }
+
+  it('without a small file is followed by its log, until there is one', async () => {
+    const c = claude();
+    agents.trail(c.file);
+    await wait(400);
+    expect(c.told.pals).toEqual([]);
+    c.logs(asks, uses('Write', { file_path: join(c.cwd, 'a.js') }));
+    await until(() => c.told.pals[0]?.what).toBe('writes a.js');
+    c.logs(gets('Write', { type: 'create', content: 'x' }));
+    await until(() => c.added).toContainEqual({ wrote: join(c.cwd, 'a.js'), id: 't-Write' });
+    c.say({ status: 'busy' });
+    await until(() => c.told.pals.map((p) => p.id)).toEqual([`claude-${process.ppid}`]);
+    c.logs(says('end_turn', 'Done.'));
+    c.say({ status: 'idle' });
+    await until(c.job).toBe('done');
+    // the diary counts a call only once
+    expect(new Set(c.added.filter((a) => a.wrote).map((a) => a.id)).size).toBe(1);
+    agents.trail(c.file);
+    await wait(200);
+    expect(c.told.pals).toHaveLength(1);
+  });
 
   it('in another project is shown with its name, and does not call', async () => {
     const c = claude({ status: 'busy' }, { ours: false });

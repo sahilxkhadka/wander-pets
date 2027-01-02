@@ -2,7 +2,7 @@
 
 One version counts for everything in this repository. The [VS Code extension](extensions/vscode/CHANGELOG.md) also has a list of its own.
 
-## 1.9.1
+## 1.9.2
 
 - VS Code: the dog no longer sits still beside a Claude Code that works. It goes on in a window in the back, finds sessions it did not see before, counts lines that Claude writes with commands and helpers, and says what keeps it still. See [its own list](extensions/vscode/CHANGELOG.md).
 
