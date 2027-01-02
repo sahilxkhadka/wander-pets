@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Agents, Pal, Sign } from './agent';
-import { homeIs, homeOf, isSession, sessions, stateOf, watch } from './claude';
+import { homes, idOf, isSession, projects, sessions, stateOf, watch, watchLogs } from './claude';
 import { Diary, isOurs, written } from './diary';
 import {
   agentOf,
@@ -165,16 +165,15 @@ export class Dog {
   // ---- the agents
   sign?: Sign;
   private agency?: Agents;
-  private watcher?: { close(): void };
-  /** The folder of Claude Code is there, but no session has ever been in it. */
-  private hopes?: { close(): void };
+  private watchers: { close(): void }[] = [];
+  /** Logs that have grown a moment ago. */
+  private grown = new Set<string>();
+  /** Folders of Claude Code in which something is still missing. */
+  private hopes: { close(): void }[] = [];
   private tried = 0;
   get agents(): Agents {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return (this.agency ??= new (require('./agent.js') as typeof import('./agent')).Agents(
-      this,
-      homeOf(),
-    ));
+    return (this.agency ??= new (require('./agent.js') as typeof import('./agent')).Agents(this));
   }
   get pals(): Pal[] {
     return this.agency?.pals ?? [];
@@ -189,39 +188,45 @@ export class Dog {
       this.agency = undefined;
       return;
     }
-    if (this.watcher && !again) return;
+    if (this.watchers.length && !again) return;
     this.unfollow();
-    homeIs(this.claudeHome);
-    this.agency?.homeIs(homeOf());
     this.tried = Date.now();
-    try {
-      this.watcher = watch(sessions(), (f) => this.spot(f));
-    } catch {
-      this.hope();
-      return;
+    for (const home of homes(this.claudeHome)) {
+      const dir = sessions(home);
+      try {
+        this.watchers.push(watch(dir, (f) => this.spot(dir, f)));
+        this.spotAll(dir);
+      } catch {
+        /* see hope() */
+      }
+      this.watchers.push(watchLogs(home, (log) => this.grows(log)));
+      this.hope(home);
     }
-    this.spotAll();
   }
-  /** There is no Claude Code here, or not yet: this looks again when something happens where its folder will be. */
-  private hope(): void {
-    const home = homeOf();
+  /** Claude Code has not been at work with this folder yet: this looks again when something happens where its files
+   * will be. */
+  private hope(home: string): void {
+    const all = [sessions(home), projects(home)].filter((d) => !fs.existsSync(d));
+    if (!all.length) return;
     const there = fs.existsSync(home);
     try {
-      this.hopes = watch(there ? home : path.dirname(home), () => {
-        if (fs.existsSync(there ? sessions() : home)) this.follow();
-      });
+      this.hopes.push(
+        watch(there ? home : path.dirname(home), () => {
+          if (there ? all.some((d) => fs.existsSync(d)) : fs.existsSync(home)) this.follow(true);
+        }),
+      );
     } catch {
       /* see seek() */
     }
   }
   /** Somebody does something here. Perhaps there is a Claude Code by now. */
   private seek(): void {
-    if (!this.watcher && Date.now() - this.tried > 5000) this.follow();
+    if (this.hopes.length && Date.now() - this.tried > 5000) this.follow(true);
   }
   private unfollow(): void {
-    this.watcher?.close();
-    this.hopes?.close();
-    this.watcher = this.hopes = undefined;
+    for (const w of [...this.watchers, ...this.hopes]) w.close();
+    this.watchers = [];
+    this.hopes = [];
   }
   /** The folder that the extension of Claude Code was told to use, if it was. */
   get claudeHome(): string | undefined {
@@ -234,19 +239,29 @@ export class Dog {
     )?.value;
     return typeof v === 'string' ? v : undefined;
   }
-  private spotAll(): void {
-    fs.readdir(sessions(), (_, all) => all?.filter(isSession).forEach((f) => this.spot(f)));
+  private spotAll(dir: string): void {
+    fs.readdir(dir, (_, all) => all?.filter(isSession).forEach((f) => this.spot(dir, f)));
   }
-  private spot(f?: string): void {
-    if (!f) {
-      this.spotAll(); // not every system says which file it was
+  private spot(dir: string, f?: string): void {
+    const file = f && path.join(dir, f);
+    if (!file) {
+      this.spotAll(dir); // not every system says which file it was
     } else if (this.agency) {
-      this.agency.spot(f);
-    } else if (isSession(f)) {
-      void stateOf(f).then((s) => {
-        if (s) this.agents.spot(f);
+      this.agency.spot(file);
+    } else if (isSession(file)) {
+      void stateOf(file).then((s) => {
+        if (s) this.agents.spot(file);
       });
     }
+  }
+  /** Somebody writes into this log. If no small file tells of the session by now, the log is all there is to go by. */
+  private grows(log: string): void {
+    if (this.grown.has(log) || this.agency?.knows(idOf(log)!)) return;
+    this.grown.add(log);
+    setTimeout(() => {
+      this.grown.delete(log);
+      if (this.watchers.length) this.agents.trail(log);
+    }, 2000);
   }
   /** Is this one of the open folders, or in one? */
   near(dir: string): boolean {
@@ -309,7 +324,7 @@ export class Dog {
       this.worker?.running(command);
     } else {
       this.agents.opened(run);
-      setTimeout(() => this.seek(), 3000);
+      setTimeout(() => this.follow(true), 3000); // it may have a folder that was not there before
     }
     run.heard = (async () => {
       for await (const s of e.read()) {

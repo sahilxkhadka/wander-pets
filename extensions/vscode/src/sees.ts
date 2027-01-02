@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
-import { homeIs, isSession, logOf, sessions, type State, stateOf } from './claude';
+import { homes, isSession, lately, logOf, sessions, type State, stateOf } from './claude';
 import type { Dog } from './main';
 import type { View } from './view';
 
@@ -30,7 +30,7 @@ async function session(dog: Dog, s: State): Promise<string> {
     `Claude Code ${s.version ?? 'of an unknown version'}${s.entrypoint ? ` (${s.entrypoint})` : ''}`,
     s.status
       ? `says it is ${s.status}`
-      : 'does not say what it does, so the dog learns it from the log',
+      : `${s.pid ? 'does not say what it does' : 'has no session file'}, so the dog learns it from the log`,
     last ? `last step ${ago(Date.now() - last.mtimeMs)}` : 'no log yet',
   ].join(', ');
 }
@@ -48,28 +48,37 @@ export async function sees(dog: Dog, view?: View): Promise<string> {
     still.push('The setting `wanderPets.motion` is `calm`, so it moves only for a few seconds.');
   }
 
-  homeIs(dog.claudeHome);
-  const names = await fs.readdir(sessions()).catch(() => undefined);
-  const all = await Promise.all((names ?? []).filter(isSession).map(stateOf));
-  const now = all.filter((s): s is State => !!s && alive(s.pid));
-  const folder = sessions().replace(os.homedir(), '~');
+  const now: State[] = [];
+  const looked: string[] = [];
+  for (const home of homes(dog.claudeHome)) {
+    const dir = sessions(home);
+    const names = await fs.readdir(dir).catch(() => undefined);
+    const all = (names ?? []).filter(isSession).map((f) => stateOf(path.join(dir, f)));
+    const here = (await Promise.all(all)).filter((s): s is State => !!s && alive(s.pid));
+    const logs = await lately(home);
+    here.push(...logs.filter((l) => !here.some((s) => s.sessionId === l.sessionId)));
+    now.push(...here);
+    looked.push(
+      `\`${home.replace(os.homedir(), '~')}\`${names || logs.length ? '' : ' (no sessions there)'}`,
+    );
+  }
   const agents: string[] = [];
   if (!c.get('followAgents', true)) {
     agents.push('The setting `wanderPets.followAgents` is off, so the dog looks at no agents.');
-  } else if (!names) {
-    agents.push(
-      `There is no folder \`${folder}\`. Claude Code has not run on this computer, or it keeps its files elsewhere.`,
-    );
   } else if (!now.length) {
     agents.push(
-      `No Claude Code runs on this computer: \`${folder}\` names none. What runs in the cloud, in WSL or on another computer can't be seen from here.`,
+      `No Claude Code was found at work on this computer. What runs in the cloud, in WSL or on another computer can't be seen from here.`,
     );
   } else {
     agents.push(...(await Promise.all(now.map((s) => session(dog, s)))));
   }
+  agents.push('', `Looked in ${looked.join(', ')}.`);
   const pals = dog.pals.map(
     (p) => `${p.who}${p.where ? ` in ${p.where}` : ''} (${p.what || p.job})`,
   );
+  const { terminals } = vscode.window;
+  const heard = terminals.filter((t) => t.shellIntegration).length;
+  const claudes = dog.shells().filter((r) => r.who === 'Claude').length;
   const folders = vscode.workspace.workspaceFolders ?? [];
   const old = vscode.extensions.all.filter(
     ({ id }) => /good-dog/i.test(id) && id !== dog.ctx.extension.id,
@@ -92,6 +101,7 @@ export async function sees(dog: Dog, view?: View): Promise<string> {
     '## This window',
     '',
     `- Open: ${folders.map((f) => `\`${path.basename(f.uri.fsPath)}\``).join(', ') || 'no folder'}`,
+    `- Terminals: ${terminals.length}, of which ${heard} tell what runs in them. Claude Code was seen to start in ${claudes}.`,
     `- ${dog.today || (c.get('diary', true) ? 'Nothing in the diary yet.' : 'The diary is off.')}`,
     ...old.map(
       ({ id }) =>

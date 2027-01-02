@@ -91,7 +91,7 @@ When nobody works, a dog that finds something to do by itself takes about 4 %. F
 ## What it knows about your code stays with you
 
 - Nothing goes to the internet. No account, no telemetry, no AI.
-- To follow Claude Code, the dog reads what Claude Code itself writes down on your computer in `~/.claude`: the small files that say whether a session is at work, and the log of the sessions. It changes nothing there and installs no hooks. If you do not want that, turn off `wanderPets.followAgents`.
+- To follow Claude Code, the dog reads what Claude Code itself writes down on your computer in `~/.claude`, and in folders beside it such as `~/.claude-work`: the small files that say whether a session is at work, and the log of the sessions. It changes nothing there and installs no hooks. If you do not want that, turn off `wanderPets.followAgents`.
 - To count lines, it asks git what has changed. Only the number is kept.
 - It writes nothing into your git repository: no commits, no stash, no branches, no hooks. What it remembers is in VS Code's own storage for the folder. Files that git ignores and new files over 1 MB are left out. When it has grown to 200 MB, the dog starts afresh.
 - Tracking runs your own command again, so it asks you the first time for each command. If the command does something outside of the project, such as writing to a database, it does that every time.

@@ -1,12 +1,13 @@
 # Changelog
 
-## 1.9.1
+## 1.9.2
 
 For everybody whose dog only sat there and looked at them while Claude worked.
 
 - **It goes on in a window in the back.** Until now it held still as soon as another window was in front, even when it could be seen beside that one. Now it goes on at half the pace for as long as an agent works.
 - **It says when your system keeps it still.** If animations are turned off in Windows, macOS or Linux, the dog holds still. Now it says so above its picture, and asks once whether it may move all the same.
 - **It sees more of Claude Code.** Also sessions in any terminal of the window, whatever folder they are in, in the folder around the open one, with no folder open, in a folder whose name is written with other capitals, and of versions that do not say themselves whether they are at work. It also notices a Claude Code that is used for the first time after VS Code has started, and it knows the folder that `claudeCode.environmentVariables` names.
+- **It looks in every folder of Claude Code.** Somebody with two accounts has one for each, such as `~/.claude-work`, and the dog knew only the first. And when Claude Code leaves no file about a session, its log is enough.
 - **Claude Code in other projects.** While nobody works in this one, the dog shows what Claude does elsewhere on this computer, with the name of the folder.
 - **More of Claude's lines count.** Those that Claude writes with shell commands and through its helpers were missing from the diary. In a project with git they count now, a few seconds later than the others.
 - **_What Does the Dog See?_** is a new command, also in the menu of the dog in the status bar. It says what keeps the dog still, which sessions of Claude Code it has found and what they say, in words that you can copy into a bug report.

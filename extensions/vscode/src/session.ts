@@ -83,13 +83,13 @@ export class Session extends Agent {
     guest = false,
   ) {
     super(agents, shell);
-    this.id = `claude-${state.pid}`;
+    this.id = `claude-${state.pid || state.sessionId}`;
     this.guest = guest;
     this.mute = !state.status;
     this.name();
   }
-  /** Older versions of Claude Code do not say in the small file what they are doing. In a terminal that can be seen,
-   * and otherwise the log shows it. */
+  /** Older versions of Claude Code do not say in the small file what they are doing, and there may be no such file.
+   * The log shows it, and so does the terminal. */
   private mute: boolean;
   get known(): boolean {
     return !this.mute || !this.shell;
@@ -113,7 +113,7 @@ export class Session extends Agent {
    * rests. */
   told(s: State, sure = false): void {
     this.mute = !s.status;
-    if (this.mute && !this.shell) {
+    if (this.mute) {
       if (s.sessionId !== this.state.sessionId) this.other();
       this.state = this.latest = s;
       this.checked = Date.now();
@@ -168,10 +168,11 @@ export class Session extends Agent {
   }
   /** The log has been read, or nothing has been heard of it for a while. */
   read(): void {
-    if (this.mute && !this.shell) {
+    if (this.mute) {
       const t = Date.now();
       // a command may take long, but nothing else does
-      const on = this.going && (this.calls.size > 0 || t - this.heard < SILENT);
+      const on =
+        this.going && ((this.calls.size > 0 && this.state.pid > 0) || t - this.heard < SILENT);
       if (on !== this.busy) this.goes({ ...this.state, status: on ? 'busy' : 'idle' });
     }
     this.agents.changed();

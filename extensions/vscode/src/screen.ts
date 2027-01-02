@@ -168,7 +168,7 @@ export class Screen extends Agent {
   }
   private finish(): void {
     this.ends();
-    this.kept();
+    if (!this.session) this.kept();
     this.step = undefined;
     this.set('done', '');
   }
